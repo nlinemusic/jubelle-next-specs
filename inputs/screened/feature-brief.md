@@ -902,3 +902,23 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
   - an audio-output abstraction;
   - PDF download instead of printing;
   - no native plugins.
+
+## AL. Testing register (DRF = Development Roadmap, feature-complete first, 14 Nov §9). Only items not already captured above.
+- **Chord Identifier:** works on a selection or the **whole score**; **Roman numerals**; highlighting; undo.
+- **Linked passages:** in a part (not the full score), the dialog explains that links are set up in the full score. "Show" highlights a linked staff's bars.
+- **Title-page alignment:** each command; relative to Margins, Page or Each other; distribute; undo; **refusals** with messages.
+- **Proofreading:** each check; jump to the problem; dismiss; mark as intentional.
+- **Live tempo:** steady, rit., accel. and rubato; re-record a section; five storage conditions (from the requirements); follow-me playback; tests on real hardware.
+- **Page turns:** suggestions, review, apply; manual breaks are kept.
+- **Magnetic layout:** on/off; manual positions are kept.
+- **Video export:** page ranges; repeats, D.C., D.S. and Coda; quality settings; rendering in the background.
+- **Large scores:** the owner's 39-staff score and larger; long sessions.
+- **Order of the owner's process:**
+  - feature-complete first;
+  - then a comprehensive build;
+  - then **stabilisation and optimisation** (profiling, large scores, fewer recalculations, memory);
+  - then macOS;
+  - live condensing revisited only after that.
+- **Owner's hands-on checklist format:** for each test, where to find the feature, what to do, what you should see, what would mean something is wrong, a pass/fail box and space for notes. Critical work comes first (create, save, reopen, compatibility), and dependencies between tests are marked.
+- **Later capability:** MIDI pedal input for live tempo.
+- **Backlog, approval-dependent:** a YouTube connection (sign-in screen and permission to be approved); Learning Center content in the final phase.
