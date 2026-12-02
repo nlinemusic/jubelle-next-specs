@@ -66,3 +66,6 @@ The owner's claude.ai project ("Developing a custom music notation software appl
 - Jubelle - Phase 2 Progress; Phase 2 Handoff (legacy implementation status)
 
 The excluded documents describe MuseScore internals or the legacy implementation. The coordinator uses the licensing facts from the audits only for `LEGAL_RISKS.md` and `DEPENDENCIES.md`, which record licences of third-party products, not MuseScore internals.
+
+## Screening status (coordinator, 1 Dec 2026, late evening)
+All 33 allowlisted documents have been read and screened into `inputs/screened/` (feature brief sections A–AL, the big-band harmony requirements, the condensing requirements). The excluded documents were not used as specification input. The withheld items are listed in each section's notes.
