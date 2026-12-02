@@ -812,3 +812,34 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
   - inserting or deleting bars outside a link shifts it; inserting inside extends it; deleting the whole passage removes the link.
 - **Condensing setting** as first designed: "Condense instruments automatically", **off by default**, with per-group and per-passage overrides; staff names and labels automatic but editable.
 - **Coexistence and app checks** that existed: accented (non-ASCII) file names; save-over; exports and re-imports.
+
+## AG. Linked passages, courtesy rules, condensed copy: behaviour as delivered (G2 = G2 Report, 14 Nov)
+*Requirement-level behaviour only. Implementation notes from that report are excluded (they describe the legacy code).*
+- **Linked passages:**
+  - Linking changes nothing at the moment of linking.
+  - The sync options can be changed after linking.
+  - Unlinking one staff leaves the others linked; unlinking the leading staff makes the next staff lead.
+  - Links move with bars inserted before them, shrink when bars inside are deleted, and move with cut-and-paste; a pasted copy is not a second link.
+  - Hand-edited target notes are remembered across save and reopen.
+  - A rhythm change involving tuplets or grace notes in a linked passage is **refused with a message**, never guessed.
+  - Links are never printed; they are visible on screen only.
+  - Limits accepted for that version, to be lifted in the new design where feasible: voice 1 only; full score only.
+- **Courtesy accidental rules** (each separate; none acts while courtesy accidentals are off):
+  - for how many bars after the change: 1–4 (default 1);
+  - also after changes on the instrument's other staves (piano right and left hand), default off;
+  - show in parentheses, default off: display only, never stored; user-added parentheses kept; needed accidentals never parenthesised.
+- **Condensed copy** (owner decision 14 Nov, 18:51):
+  - An app setting "Enable condensed scores", **off** until switched on; never stored in a score; nothing switches it on by itself.
+  - "Condensed score…" lists the player pairs that can share a staff and where the copy will be saved (`<name> (condensed)` next to the score). The copy is made or updated only on Create or Update.
+  - **The original score is never changed** (byte-for-byte; nothing added to undo).
+  - Per system: unison → one voice with **a2**; same rhythm → chords on one stem; different rhythms → two voices; one player alone → **1.** or **2.**; both resting → rests.
+  - Divisi: where the music doesn't fit, both players get their own staves back **on that system only** (crossing parts, several voices, tuplets that would have to move).
+  - System breaks are fixed first, so sharing never reflows the music.
+  - The second player's markings (ties, slurs, hairpins, dynamics, texts) move with their notes; dynamics are not doubled.
+  - Staff named "Trumpet 1.2" on shared systems; its own name on separate ones.
+  - Update replaces the copy after a warning and a confirmation tick; it refuses while the copy is open; it never replaces a different file with the same name; it writes through a temporary file.
+  - Manual overrides in the copy: Keep these bars separate / Condense these bars / Condense automatically (undoable, saved in the copy, reused at the next update, applied per system).
+  - Only neighbouring single-staff woodwind and brass pairs of the same instrument; strings, keyboards, voices and percussion are never condensed.
+  - Accepted limits then: pairs only; no parts; multimeasure rests off in the copy; cross-system second-player lines left out and **counted in a report**; overrides remembered by bar number.
+  - **Live condensing in the full score** is a long-term goal, to be revisited after the planned features are complete; not guaranteed. (The later Condensing Specification, 18 Nov, in `condensing-requirements.md`, supersedes this where they differ.)
+- **Test expectation carried forward:** a 48-bar mixed four-trumpet case where every note keeps its time and pitch in the condensed result.
