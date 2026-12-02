@@ -4,12 +4,12 @@
 |---|---|
 | ID | SPEC-001 |
 | Title | Score data model |
-| Status | **Draft** |
-| Version | 0.1 |
+| Status | **Reviewed (agent)** (not yet approved by the owner) |
+| Version | 0.2 |
 | Date | 1 Dec 2026 |
 | Authoring session | A3 (`sessions/2026-12-01-A3-SPEC-001-score-model.prompt.md`), fresh specification agent, environment ENV-A |
-| Reviewers | none yet (an agent review is required before "Reviewed (agent)") |
-| Inventory items covered | From `sessions/2026-12-01-A1-draft0-FEATURE_INVENTORY.md` (draft 0; the final `FEATURE_INVENTORY.md` did not exist when this was written, so IDs must be re-checked) `[confirm]`: NOT-002 to NOT-030, NOT-036 to NOT-056, ENG-013, ENG-014, ENG-017 to ENG-019, ENG-020 (data only), ENG-026 to ENG-030 (data only), ENG-035, ENG-036, PLY-011 to PLY-017, PLY-024, PLY-031 (drum components), FIL-029, APP-009 (timeline data), APP-050 (proofread dismissals), NOT-001 and NOT-031 (Big Band Harmony output records). Every feature named in the A3 prompt is traced in Appendix A. |
+| Reviewers | R1 (`sessions/2026-12-01-R1-review-SPEC-001.prompt.md`), fresh agent; review in `reviews/SPEC-001-review-R1.md`. Blocker and Major findings applied in version 0.2; Minor findings open. |
+| Inventory items covered | Re-checked in review R1 against the final `FEATURE_INVENTORY.md` (draft 1, session A1b), closing Q-19. "(data)" = this specification defines only the stored data; the behaviour belongs to a later specification. **Core:** NOT-082; NOT-083 and NOT-028 (data: transactions, undo model, selection addressing, copy semantics); NOT-057 (open, Q-01). **Notation:** NOT-004 to NOT-013, NOT-015 to NOT-026, NOT-029, NOT-036 to NOT-047 (NOT-045 partial: figured-bass host only), NOT-050 (data), NOT-051, NOT-052 (partial: feathered beams only), NOT-053 (partial), NOT-054, NOT-055, NOT-056 (data: written-spelling overrides), NOT-058, NOT-059, NOT-061, NOT-066 (data), NOT-073, NOT-076 (partial: flow-level tacet), NOT-084 (aligned local meters; non-aligned reserved), NOT-085 (partial). **Engraving and layout (data):** ENG-003, ENG-004 (staff-distance overrides), ENG-010, ENG-011, ENG-013, ENG-014, ENG-020, ENG-023 (applied-preset provenance), ENG-026 to ENG-030, ENG-033, ENG-034, ENG-035, ENG-036, ENG-042 to ENG-045, ENG-052, ENG-053, ENG-058, ENG-060 to ENG-065, ENG-067, ENG-068 to ENG-073 (frame-item data), ENG-074, ENG-075, ENG-078, ENG-092, ENG-104. **Condensing (data):** ENG-017 to ENG-019, CND-006, CND-008, CND-014, CND-033 to CND-044, CND-054, CND-056, CND-064. **Playback (data):** PLY-011 to PLY-015, PLY-017, PLY-024, PLY-036, PLY-037, PLY-040 to PLY-042, PLY-044, PLY-045, PLY-050, PLY-051, PLY-054, PLY-059 to PLY-061, PLY-068 to PLY-070, PLY-074, PLY-075, PLY-079 to PLY-081, PLY-084, PLY-086, PLY-089, PLY-091, PLY-092, PLY-099, PLY-131 to PLY-133, PLY-140. **Files:** FIL-026 (schema version), FIL-029, FIL-049 (validator on load). **Application (data):** APP-009, APP-084, APP-086, APP-088, APP-090 (timeline); APP-035, APP-056, APP-092 (New Score and project metadata); APP-050 (dismissals); APP-143 (value and its source); APP-144. **Arranging (data):** NOT-001, NOT-031, ARR-001, ARR-003, ARR-007, ARR-011 (generation records and tags); NOT-014, ARR-057 (chord-symbol provenance and conventions); NOT-030, ARR-059 to ARR-061, ARR-065, ARR-067 (linked passages). **Removed from the draft-0 list:** NOT-002, NOT-003, NOT-027 (interface and editing features: SPEC-02x, SPEC-09x); PLY-016 (a listening-quality requirement, no model data); PLY-031 (audio export of instrument parts has no model data; the drum-component data is PLY-061, PLY-074, PLY-075). NOT-001, NOT-014, NOT-030 and NOT-031 keep their IDs but are listed under ARR in the final inventory. Known coverage gaps are listed in the review (finding m14). Every feature named in the A3 prompt is traced in Appendix A. |
 
 ## 0. Summary for the owner (plain language)
 
@@ -65,7 +65,7 @@ This specification defines:
 - `inputs/screened/feature-brief.md` [FB], sections C, F, Q, R, S, T, V, W, X, Y, Z, AA, AB, AD (cited by section letter).
 - `inputs/screened/condensing-requirements.md` [CR].
 - `inputs/screened/big-band-harmony-requirements.md` [BBH].
-- `sessions/2026-12-01-A1-draft0-FEATURE_INVENTORY.md` [INV0] (draft 0, for inventory IDs only).
+- `sessions/2026-12-01-A1-draft0-FEATURE_INVENTORY.md` [INV0] (draft 0, for inventory IDs only). Superseded for IDs by `FEATURE_INVENTORY.md` [INV] (draft 1); the `INV0` IDs cited in the body (NOT-042, NOT-052, FIL-029, NOT-057) have the same meaning in [INV] (checked in review R1).
 
 **Public standards and literature (concepts only, restated in our own words):**
 - W3C Music Notation Community Group, *MusicXML 4.0* (W3C Community Final Specification Agreement): the concepts of parts, measures, divisions-based durations, voices, ties vs tied notation, directions, harmony elements (root, kind, degree, bass), frame (fretboard) elements, lyric syllabic types, sound-only playback data. Used for completeness checking and to keep interchange possible (SPEC-01x), not as a design template.
@@ -431,6 +431,8 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 
 **SPEC-001-R-073** Text content MUST be a sequence of runs, each with: plain Unicode text or a **music symbol** (SMuFL glyph name) or a **field token** (metadata, page number, part name), plus optional bold, italic, underline, font family override, size override, superscript/subscript. Text styles (object) are named in the score's library, and runs refer to them.
 
+**SPEC-001-R-215** *(added in review R1)* A **playing-technique** attachment MUST store a **technique identifier** (a built-in catalogue ID such as `strings.pizzicato`, `strings.arco`, `brass.mute.straight`, `brass.mute.open`, `general.ordinario`, or a user-defined ID held in the score library) and the technique's **cancel group** (techniques of one group replace each other, e.g. pizz./arco, mute/open), plus its displayed text (derived from the catalogue, overridable). The playback technique state "until cancelled" (SPEC-001-R-072) MUST be derived from identifiers and cancel groups only, never by interpreting displayed text. An expression text's "explicit playing-technique link" (SPEC-001-R-072) is a reference to a technique identifier. Condensing ("mute" in one player [CR Markings]) and playback (PLY-015, expression maps PLY-022) use the identifier. *Reasoning: P6 and the observed failure where plain text silently changed playback [FB Y]. The catalogue's contents belong to the playback specification (SPEC-06x) `[confirm]` (Q-24).*
+
 **SPEC-001-R-074** A **rehearsal mark** MUST store: `auto` sequencing (label derived from its order in the flow and the style's sequence: A, B, …, Z, AA or A, B, … with I/O skipped; or numeric; or the bar number) or an explicit label; and enclosure (box, circle, none). Rehearsal marks are the source of timeline markers (derived) [REQ Rehearsal mark integration].
 
 #### 5.8.5 Lyrics
@@ -487,6 +489,7 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 | linked passage | time (staff, voice set) | SPEC-001-R-132 |
 | ossia | time (staff), bar-aligned | holds its own cells (SPEC-001-R-088) |
 | cue | time (staff) | SPEC-001-R-089 |
+| bar repeat | time (staff), bar-aligned | group size n ∈ {1, 2, 4}, count label (SPEC-001-R-094) |
 | two-staff arpeggio | event → event | direction |
 | tremolo (two-note across staves) | event → event | strokes (cross-staff only; same-staff uses SPEC-001-R-062) |
 | tuplet bracket override | (none: tuplets are containers) | — |
@@ -512,7 +515,7 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 
 **SPEC-001-R-093** A **jump** (object, system position, normally at a bar end) MUST store: kind (D.C., D.S., D.S.S., D.C./D.S. al Fine, al Coda, al Segno, custom), **references to markers by ID**: jump target (Segno or start), **play-until** (Fine or To Coda), **continue-at** (Coda); a **play repeats after the jump** flag (default false, Gould/common practice: repeats are not taken after D.C./D.S. unless indicated); and a playback switch `play` (default true) [FB AB "D.C. and D.S. jumps keep their own 'play repeats' option"]. The printed text is derived from kind and references, overridable.
 
-**SPEC-001-R-094** **Bar repeats** (one-, two- and four-bar repeat signs) MUST be cell content: a special event kind `barRepeat(n)` occupying voice 1 of n bars, with derived playback of the repeated bars and an optional count label.
+**SPEC-001-R-094** **Bar repeats** (one-, two- and four-bar repeat signs) MUST be stored as a bar-aligned, staff-scoped, time-anchored spanner of kind `barRepeat` with a **group size** n ∈ {1, 2, 4} and a count-label setting (none, or number every k-th repetition). The spanner's length in bars MUST be a positive multiple of n. The music repeated is the n bars on the same staff immediately before the spanner's start, resolved after any earlier bar repeats (derived); playback of the covered bars is derived from it. Cells of the covered bars on that staff MUST be absent or hold only a voice-1 bar rest (SPEC-001-INV-051). On bar deletion the spanner is clipped to the largest remaining multiple of n, or deleted if none remains. *Changed in review R1: version 0.1 made this a multi-bar event, which contradicted SPEC-001-INV-014 (each voice of a cell sums to its own bar) and the event kinds of SPEC-001-R-048.*
 
 **SPEC-001-R-095** Section starts (SPEC-001-R-031) and flow boundaries are the structural "section breaks"; their layout effects are per layout.
 
@@ -549,7 +552,9 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 
 **SPEC-001-R-106** The effective feel at (instrument, time) MUST be resolved by this precedence, highest first: (a) per-instrument override in force; (b) the latest positional change in force that includes the instrument; (c) the score default. `[confirm]` (Q-07: whether a later positional change should win over an earlier instrument override). The model MUST expose the resolved feel **and its source** for the Properties "where does this come from" display (P6).
 
-**SPEC-001-R-107** Text MUST NOT change swing by itself. A positional swing change MAY be **linked** to a visible text item (the **swing marking**); the link is explicit and two-way: the marking's displayed text is generated from the change (style: text only, text plus rhythmic equation in music font, or the user's custom description) and the marking can be hidden. A plain text that says "Swing" without a link has no playback effect [FB Y "a plain 'Swing' text… silently overrode the feel… must never"]. A generated marking MUST be identified as generated so it is never duplicated [FB AB "recognised so it is never duplicated"].
+**SPEC-001-R-107** Text MUST NOT change swing by itself. A positional swing change MAY be **linked** to a visible text item (the **swing marking**); the link is explicit and two-way: the marking's displayed text is generated from the change (style: text only, text plus rhythmic equation in music font, or the user's custom description) and the marking can be hidden. A plain text that says "Swing" without a link has no playback effect [FB Y "a plain 'Swing' text… silently overrode the feel… must never"]. A generated marking MUST be identified as generated so it is never duplicated [FB AB "recognised so it is never duplicated"]. *(Amended in review R1.)* A generated marking is linked to one **swing source**: either the score default feel as it applies at the start of one flow, or one positional swing change. This makes the automatic marking for a score whose whole default feel is swung representable [REQ Automatic swing marking "when swing is enabled"; FB AB "just above the first tempo marking (or at the start)"]; version 0.1 allowed links to positional changes only.
+
+**SPEC-001-R-214** *(added in review R1)* The Score MUST store the **automatic swing marking setting**: enabled (on or off; the default is `[confirm]`, Q-23), style (text only; text plus rhythmic equation in the music font; the user's custom description text), and placement rule (just above the first tempo mark of the flow, else at the flow start) [REQ Automatic swing marking; FB AB]. When enabled, the editing layer creates, updates and removes the generated markings so that SPEC-001-INV-041 holds; when disabled, generated markings are removed in the same transaction. Swing playback never depends on whether a marking exists (SPEC-001-R-107).
 
 ### 5.12 Key signatures
 
@@ -583,7 +588,7 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 **SPEC-001-R-114** Edits to music in any layout MUST change the shared music (P1). Edits that are layout-specific (positions, breaks, visibility in this layout, staff spacing) MUST be stored in that layout only. Commands MUST state which kind they are (editing spec).
 
 #### 5.13.3 Default and per-layout properties
-**SPEC-001-R-115** Each presentation property MUST resolve as: element override in this layout → layout style override → score style → built-in default. (Engraving rules sit between layout style and score style, §5.15.6.)
+**SPEC-001-R-115** Each presentation property MUST resolve, highest first: (1) the element override in this layout (§5.13.6); (2) the value stored on the element itself where §5 gives the element that property (e.g. attachment placement SPEC-001-R-064, stem direction and beam mode SPEC-001-R-048 and SPEC-001-R-051, rest position SPEC-001-R-049), where `auto` or absence means "not set"; (3) the layout style override; (4) engraving rules (SPEC-001-R-145), most specific scope first; (5) the score style; (6) the built-in default. The model MUST expose the winning level for every resolved property (P6; APP-143 "where a value comes from"). *(Amended in review R1: version 0.1 omitted level 2, so the same property stored on the element and in a layout override had no defined order. The relative order of levels 3 and 4 is the author's and is `[confirm]`, Q-21.)*
 
 #### 5.13.4 Breaks, locks and spacers
 **SPEC-001-R-116** Each layout MUST store **breaks** (object): kind (system break, page break, frame break, "no break" (keep with next)), anchored to a **bar ID** (break *after* that bar), and an **origin** (`user`, `page-turn-tool`, `apply-part-layout`) [FB Q "Remove Jubelle's turns"; FB T "Page-turn break placed by the tool: keep as my own break, remove"]. Converting a tool break to a user break changes only its origin.
@@ -602,6 +607,8 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 
 **SPEC-001-R-122** A "reset to default" MUST be expressible as removal of the override record (no "default" value stored).
 
+**SPEC-001-R-213** *(added in review R1)* Element overrides (SPEC-001-R-121) MUST also be able to target **derived items** that have no stored object of their own, because users drag, hide and lock them like any other item [ENG-010; ENG-052; CR Labels "placed like any text"]. A derived item is addressed by a **derived key** = (ID of the stored object it is derived from, role, ordinal). Roles form a closed list defined by the layout specification (SPEC-03x); examples: the bar number shown at bar B; the multi-bar rest starting at bar B and its count; the instrument-change label of instrument-change record C; the courtesy clef or key after the break following bar B on staff S; the beam group starting at event E (beam slope); the bracket and number of tuplet T; the label of cue spanner C; the condensing player label of group G at the phrase starting at Position P; the "To X" warning of record C. An override whose derived key no longer resolves (the item is not derived at the moment, e.g. after an edit) MUST be kept **dormant** and ignored until the key resolves again; it MUST NOT be applied to a different item. It is deleted with its source object (`cascade`, SPEC-001-R-161). *Reasoning: derived items are recomputed after every edit, so they cannot carry IDs; a key built only from stored identities is stable across edits, save and load. Version 0.1 keyed overrides by element ID only, which left beams, labels, bar numbers and multi-bar rests impossible to adjust (see also Q-16).*
+
 #### 5.13.7 Multi-bar rests and bar numbers
 **SPEC-001-R-123** Multi-bar rests MUST be derived per layout; a layout MAY store **multi-bar-rest breaks** (bar IDs where a multi-bar rest must break) in addition to the derived breaks at rehearsal marks, double bars, key/meter/tempo changes [FB S].
 
@@ -616,7 +623,7 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 
 **SPEC-001-R-127** Each layout MUST store **condensing groups**: derived default groups (not stored) unless the user customises; custom groups (object) are ordered lists of 2–4 player IDs (validated: same instrument type, transposition, staff type, unless the option permits).
 
-**SPEC-001-R-128** Each layout MUST store **condensing changes** (object): (Position anchor, group ID or player set, action: `separate-from-here`, `condense-here`, `reset-to-automatic`), and an optional end Position (if absent, the change lasts until the next change or a phrase boundary as the condensing spec defines). Changes are anchored to Positions (bar ID + offset), never bar numbers [CR "Manual changes are anchored to musical time"].
+**SPEC-001-R-128** Each layout MUST store **condensing changes** (object): (Position anchor, group ID or player set, action: `separate-from-here`, `condense-here`, `reset-to-automatic`), and an optional end Position (if absent, the change lasts until the next change or a phrase boundary as the condensing spec defines). Changes are anchored to Positions (bar ID + offset), never bar numbers [CR "Manual changes are anchored to musical time"]. *(Amended in review R1.)* A condensing change MAY also carry a sparse **option-override block**: values for any option of SPEC-001-R-126 except `enabled`, applying to the change's group from the change until the next change [CR Options "per layout, overridable per change"; CND-044]. Version 0.1 had no place for these overrides.
 
 **SPEC-001-R-129** The "View › Show condensing" toggle is **application view state**, not document data [CR].
 
@@ -700,6 +707,8 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 
 **SPEC-001-R-157** IDs MUST be preserved by save and load (file spec), by undo/redo, and by moving objects (e.g. moving bars, reordering players, moving a note between voices if the command chooses to preserve identity).
 
+**SPEC-001-R-216** *(added in review R1)* The native file format (SPEC-010) MUST store every object's ID and the allocator counter unchanged; IDs MUST NOT be renumbered on save or load. A file format MAY encode IDs compactly (e.g. as deltas) provided loading reproduces exactly the same values. *Reasoning: the recovery journal replays primitives that name IDs against the saved base file (ARCHITECTURE ARCH-R-16, ARCH-R-19), and element overrides, links and dismissals refer to IDs; renumbering would break journal replay and make SPEC-001-R-157 untestable. This settles the first point of Q-11.*
+
 **SPEC-001-R-158** IDs are internal. Text shown to the user MUST NOT contain IDs ("no technical text on screen" [FB Y]).
 
 ### 6.2 References
@@ -719,12 +728,19 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 | `forbid` | the deletion is refused (error `E-REFERENCED`) unless the command first removes the referrers | a **navigation marker referenced by a jump** (the command must delete or retarget the jump in the same transaction); a **drum-kit component used by notes** (the command must remap or delete those notes); a **swing feel or text style in use** |
 
 **SPEC-001-R-162** When bars are deleted:
-1. cells of those bars and every staff- or system-position attachment hosted in them are deleted (`cascade`), including rehearsal marks and tempo marks;
+1. cells of those bars and every staff- or system-position attachment hosted in them are deleted (`cascade`), including rehearsal marks, **except state-carrying objects**, which follow SPEC-001-R-211 *(amended in review R1: version 0.1 also deleted tempo marks here, which silently changed the tempo of the music after the cut)*;
 2. time-anchored ranges are clipped; a range lying wholly inside the deleted bars is deleted;
 3. **point anchors that are not musical content** (timeline markers, condensing changes without range, breaks) MUST be moved to the start of the first bar after the deleted range (or to the end of the flow if none), unless an anchor of the same kind already exists there, in which case the moved one is deleted `[confirm]` (Q-10). *Reasoning: such anchors express "from here on" intent; keeping them at the join preserves the state of the music after the cut.*
-4. structure objects in the deleted bars (repeats, voltas, markers, jumps) are deleted, and any jump that referred to a deleted marker MUST be deleted or retargeted by the command in the same transaction, so that SPEC-001-INV-037 holds.
+4. structure objects in the deleted bars (repeats, voltas, markers, jumps) are deleted, and any jump that referred to a deleted marker MUST be deleted or retargeted by the command in the same transaction, so that SPEC-001-INV-037 holds;
+5. *(added in review R1)* ties whose source or target note is deleted are removed (`nullify`), and ties that cross the cut are removed or converted to the tie-from-elsewhere flag as SPEC-02x defines, so that SPEC-001-INV-027 holds.
 
-**SPEC-001-R-163** Moving bars (reordering) MUST preserve bar IDs, so everything anchored to the moved bars moves with them. Spanners whose start would end up after their end MUST be clipped or deleted by the same transaction (SPEC-001-INV-030).
+**SPEC-001-R-163** Moving bars (reordering) MUST preserve bar IDs, so everything anchored to the moved bars moves with them. Spanners whose start would end up after their end MUST be clipped or deleted by the same transaction (SPEC-001-INV-030). State, ties and structure follow SPEC-001-R-212.
+
+**SPEC-001-R-210** *(added in review R1)* **Flow-start objects.** The invariants require these objects at the start of each flow: the first global meter (SPEC-001-INV-011), the first global key (SPEC-001-INV-011), the first tempo mark (SPEC-001-INV-038) and each player's first instrument-change entry (SPEC-001-INV-006). When bars are inserted before the first bar of a flow, the same transaction MUST move these objects to offset 0 of the new first bar, or create equivalents there, so that the invariants hold. By default they are moved, so the inserted bars take the flow's initial meter, key, tempo and instruments; the command MAY add explicit changes at the old first bar to keep the old state there (SPEC-02x). Whether the old first bar keeps its pickup properties is decided by the editing command. When the first bar(s) of a flow are deleted, SPEC-001-R-211 carries these objects to the new first bar. *Reasoning: version 0.1 stated that inserting bars changes no other object, which is false at the flow start and would make "insert bars at bar 1" (SPEC-001-R-192) fail validation.*
+
+**SPEC-001-R-211** *(added in review R1)* **State-carrying objects in deleted bars.** Global and local meter changes, global and local key changes, clef changes, tempo marks, positional swing changes, instrument changes and capo changes each set a state "from here on". When bars containing them are deleted, then for each kind and scope (flow, staff or player) the **last** such object inside the deleted range MUST be moved to offset 0 (grace slot 0) of the first surviving bar after the range, unless that bar already has an object of the same kind and scope at that position, in which case the moved one is deleted. If no bar survives after the range, they are deleted. A moved relative tempo mark whose reference was deleted becomes absolute at the tempo that was in force. So the music after a cut keeps the meter, key, clef, tempo, swing and instrument it had before the cut, and SPEC-001-INV-006, INV-010 and INV-011 keep holding. `[confirm]` (Q-22). *Reasoning: the same "from here on" argument as SPEC-001-R-162 item 3; without this rule, deleting a bar that holds a meter change would leave the following bars with the wrong nominal duration, and the transaction would be rejected.*
+
+**SPEC-001-R-212** *(added in review R1)* **Moving bars.** A move of a range of bars MUST, in the same transaction: (a) keep the meter, key, clef, tempo, swing and instrument state in force at every bar unchanged (both in the moved bars and in the bars after the old and new joins), by creating, moving or deleting state-carrying objects as needed, the editing specification choosing the minimal set; (b) remove ties, or convert them to the tie-from-elsewhere flag, wherever source and target are no longer adjacent (SPEC-001-INV-027); (c) treat time-anchored ranges by bar order after the move: a range contains the bars between its start and end bars in the new order, ranges whose start would follow their end are clipped or deleted, and linked passages and playback passages lying wholly inside the moved bars move with them [REQ Linked "measures being inserted, deleted, or rearranged"]; (d) leave a repeat structure that satisfies SPEC-001-INV-035 to INV-037, or fail with `E-INVARIANT`. `[confirm]` (Q-22).
 
 ### 6.4 Copy semantics
 **SPEC-001-R-164** Copying a selection MUST produce a self-contained **fragment** in which every object receives a fresh ID on paste. References **inside** the fragment MUST be remapped to the new IDs. References to objects **outside** the fragment MUST follow a per-field copy policy:
@@ -736,6 +752,8 @@ Every event MUST have: stable ID; notated value; optional grace data (SPEC-001-R
 | `drop` | omit the reference | tie to a note outside the fragment (becomes a tie-from/to-elsewhere flag or is removed by the paste command), linked-passage membership, generation tag (`[confirm]`), proofread dismissals |
 
 **SPEC-001-R-165** Pasting a fragment from another document MUST rebind or copy library objects (drum kits, tunings, styles, conventions) by value with new IDs when no equivalent exists, and MUST never reuse foreign IDs.
+
+**SPEC-001-R-217** *(added in review R1)* A **new document identifier** (SPEC-001-R-006) MUST be generated when a document is created from a template, saved under a new name or duplicated ("Save As", "Duplicate"), or created by import. Because a file copied outside Jubelle Next keeps its identifier, a paste MUST NOT decide "same document" from the identifier alone: a fragment MUST carry the values of the library objects its `keep` references point to, and the destination MUST keep a reference only if the ID resolves to a live object of the declared kind whose value equals the carried value; otherwise it rebinds or copies by value (SPEC-001-R-165). *Reasoning: two documents made from one template would otherwise share an identifier while their per-document ID counters diverge, so a `keep` reference could silently point to a different object.*
 
 ### 6.5 Element addressing for selections
 **SPEC-001-R-166** A selection (application state) MUST be expressible as: a set of element IDs, or a **range** (flow, start Position, end Position, set of staff IDs, voice filter). The model MUST provide enumeration of the elements within a range in time order.
@@ -806,7 +824,7 @@ Every committed revision MUST satisfy every invariant below. Operations that wou
 - **SPEC-001-INV-038** Every flow has a tempo mark at its start (explicit or a hidden default, created with the flow).
 - **SPEC-001-INV-039** Recorded-tempo takes of a flow do not overlap; points in a take are strictly ordered and lie within the take's range; BPM > 0.
 - **SPEC-001-INV-040** Every swing assignment refers to a feel in the score library or a built-in feel.
-- **SPEC-001-INV-041** Every generated swing marking is linked to exactly one positional swing change, and each change has at most one linked marking.
+- **SPEC-001-INV-041** Every generated swing marking is linked to exactly one swing source (the score default feel at the start of one flow, or one positional swing change; SPEC-001-R-107), and each source has at most one linked marking per flow. *(Amended in review R1.)*
 
 **Layouts and condensing**
 - **SPEC-001-INV-042** Exactly one full-score layout; exactly one part layout per player; every layout's players are score players without duplicates.
@@ -820,6 +838,9 @@ Every committed revision MUST satisfy every invariant below. Operations that wou
 - **SPEC-001-INV-048** Playback passages refer to an existing instrument and have start < end.
 - **SPEC-001-INV-049** In a stem-export setup, each component appears in at most one group and belongs to the instrument's kit.
 - **SPEC-001-INV-050** Every generation tag refers to an existing generation record in the same flow.
+
+**Added in review R1**
+- **SPEC-001-INV-051** Every `barRepeat` spanner is bar-aligned on one staff; its length in bars is a positive multiple of its group size n ∈ {1, 2, 4}; at least n bars precede its start in the same flow; and every covered cell on its staff is absent or holds only a voice-1 bar rest.
 
 ---
 
@@ -841,6 +862,8 @@ Every committed revision MUST satisfy every invariant below. Operations that wou
 
 **SPEC-001-R-169** Each primitive MUST validate its preconditions (target exists, old value matches, index in range) and fail with `E-PRECONDITION` otherwise.
 
+**SPEC-001-R-209** *(added in review R1)* **Identity under `ReplaceItems`.** `ReplaceItems` MUST behave exactly as the equivalent sequence of `Delete`, `Create` and `Set` on the voice's item subtree: (a) an object whose ID appears in both the old and the new items is the **same object**: it keeps its ID, and its changed properties and children are reported as modified in the change summary; (b) an object whose ID appears only in the old items (including its notes, attachments and grace groups) is deleted, and the on-delete policies of every reference to it MUST be applied in the same transaction (SPEC-001-R-161); (c) an ID appearing only in the new items is a creation and MUST have been allocated (SPEC-001-R-156) and not be live anywhere else; (d) an object MUST NOT move into or out of the voice through `ReplaceItems`; moving uses `Move`. Editing commands SHOULD keep the IDs of events and notes whose musical identity survives an edit (e.g. changing a note's duration keeps its event's and notes' IDs), so that ties, spanners, linked-passage correspondence, element overrides and dismissals survive; SPEC-02x defines this per command. *Reasoning: version 0.1 did not say whether `ReplaceItems` preserves identity or triggers delete policies, which left stable IDs, reference integrity and exact undo undefined for the commonest edit.*
+
 ### 8.2 Transactions and change sets
 **SPEC-001-R-170** A **transaction** MUST: begin on the latest revision; apply primitives to a private working state; run the **incremental validator** (§8.6) over the regions touched; on success, commit atomically as revision `r+1` and produce a **change set**; on any failure, discard the working state, leaving revision `r` current and unchanged, and return the error.
 
@@ -848,16 +871,18 @@ Every committed revision MUST satisfy every invariant below. Operations that wou
 
 **SPEC-001-R-172** **Undo** of a change set MUST apply the inverses in reverse order as a new transaction that yields a document **structurally identical** to the revision before the change set (all objects, properties, IDs and order; only the revision number and allocator counter differ). **Redo** MUST re-apply the original primitives and yield a document identical to the revision after it. *The undo/redo stack policy (linear, cleared on new edits, size limits) is SPEC-02x.*
 
+**SPEC-001-R-208** *(added in review R1)* **Document equality.** Wherever this specification says two documents are "identical", "structurally identical" or "equal", it means **canonical equality**: the same live objects with the same IDs, kinds, owners and child order, the same property values (rationals compared in normalised form), the same references and the same extension stores. Revision numbers, derived indexes and caches are excluded. The allocator counter is excluded for undo and redo (SPEC-001-R-172) and **included** for a failed transaction (SPEC-001-R-179), which must leave the document wholly unchanged. The model MUST provide this comparison and a canonical, deterministic text dump of a document, independent of the file format, for tests and diagnostics. The "byte-identical serialisation" in SPEC-001-R-201 item 4 means equal canonical dumps (and, once SPEC-010 exists, equal native serialisations).
+
 **SPEC-001-R-173** Composite commands MUST be able to build one transaction from sub-steps (e.g. a paste plus linked-passage propagation plus condensing-change clipping), so the user sees one undo step [FB Z "one undo step"; FB Q "one Undo removes the whole recording"].
 
 **SPEC-001-R-174** At most one transaction MUST be open at a time per document; transactions MUST be applied on a single **writer** context. Background producers (e.g. the tempo recorder, Big Band Harmony preview) MUST submit their changes as transactions to the writer.
 
-**SPEC-001-R-175** A transaction prepared against revision `r` MAY be submitted after other commits only if it declares itself rebasable; otherwise it MUST fail with `E-STALE` (prevents a long-running background computation from overwriting newer edits).
+**SPEC-001-R-175** A transaction prepared against revision `r` MAY be submitted after other commits only if it declares itself rebasable; otherwise it MUST fail with `E-STALE` (prevents a long-running background computation from overwriting newer edits). *(Amended in review R1.)* **Rebasing** MUST re-check every primitive's preconditions (SPEC-001-R-169) against the latest revision, in particular every `Set`'s old value and the current owner and index of every object deleted or moved, then run the incremental validator; if any check fails, the transaction MUST fail with `E-STALE` and change nothing. The inverse data recorded for undo MUST be taken from the revision the transaction is actually applied to. A transaction prepared off the writer context MUST NOT allocate IDs itself: it uses provisional local IDs, which the writer replaces with freshly allocated IDs (remapping every reference inside the transaction) when it applies the transaction. *Reasoning: version 0.1 did not say what rebasing does, so a background result could overwrite a newer edit or collide with IDs allocated meanwhile.*
 
 ### 8.3 Composite operations (informative list)
 Editing commands are defined in SPEC-02x and SPEC-14x. To check that the primitives suffice, these representative composites were expressed with them:
-- *Insert bars* at index i: `AllocateIds`, `Create` bars in each flow's bar map (cells absent = bar rests), plus `Create` of meter changes if needed. No other object changes, because anchors refer to bar IDs.
-- *Delete bars*: per SPEC-001-R-162: `Delete` cells and hosted attachments, `Set` clipped ranges, `Set` moved point anchors, `Delete` bars.
+- *Insert bars* at index i: `AllocateIds`, `Create` bars in each flow's bar map (cells absent = bar rests), plus `Create` of meter changes if needed. Apart from moving the flow-start objects when i = 0 (SPEC-001-R-210), no other object changes, because anchors refer to bar IDs.
+- *Delete bars*: per SPEC-001-R-162 and SPEC-001-R-211: `Delete` cells and hosted attachments, `Set` clipped ranges, `Set` moved point anchors and state-carrying objects, `Set` removed ties, `Delete` bars.
 - *Change meter from bar k*: `Create`/`Set` meter change; for each affected bar `Set` actual duration; `ReplaceItems` in every affected voice (re-barring is an editing algorithm; the model only requires the result to satisfy SPEC-001-INV-014).
 - *Enter a note*: `ReplaceItems` on one voice; `Set` tie references if tying.
 - *Transpose selection*: `Set` pitches (and remove invalidated written overrides).
@@ -988,6 +1013,8 @@ Each property MUST run ≥ 10 000 cases per CI run and ≥ 1 000 000 in a nightl
 
 **SPEC-001-R-204** **Golden tests**: hand-built documents for: pickups and irregular bars; nested tuplets; grace before/after; two-note tremolo; ties across barlines, voices and into voltas; instrument changes and doublings (alto sax ↔ flute); written overrides; local meters; key changes for transposing instruments (written-key derivation table); repeat structures with voltas, D.S. al Coda and switches off → expected playback order; recorded tempo precedence; swing precedence (each level, with "source" output); articulation-playback precedence (element → passage → instrument → score → built-in, including overlapping passages); delete policies for every reference field.
 
+**SPEC-001-R-218** *(added in review R1)* **Tests for the review-R1 requirements:** golden tests for inserting bars before the first bar (SPEC-001-R-210); deleting bars that hold meter, key, clef, tempo, swing and instrument changes, including the first bar (SPEC-001-R-211); moving bars across changes of state, ties and repeats (SPEC-001-R-212); `ReplaceItems` identity and delete policies (SPEC-001-R-209); dormant and re-resolving derived-key overrides (SPEC-001-R-213); rebased and stale background transactions, including provisional ID remapping (SPEC-001-R-175); paste between two documents created from the same template (SPEC-001-R-217); save and load keeping every ID and the allocator counter (SPEC-001-R-216). The random command sequences of SPEC-001-R-201 MUST include bar moves and bar insertion and deletion at the flow start, and its property 6 applies to anchors in moved bars as well.
+
 **SPEC-001-R-205** **Negative tests**: for each invariant, at least one transaction that would violate it MUST be rejected with `E-INVARIANT` naming that invariant.
 
 **SPEC-001-R-206** **Benchmarks** for every target in §10.2, on RD-1 to RD-4.
@@ -1012,15 +1039,21 @@ Each property MUST run ≥ 10 000 cases per CI run and ≥ 1 000 000 in a nightl
 - **Q-14** Written key for transposing instruments: when a concert key gives a written key with many sharps (e.g. concert B major → C♯ major for B♭ trumpet), should Jubelle switch to the simpler enharmonic key (D♭ major) automatically? Proposed: yes, with a per-instrument override.
 
 **For later specifications `[confirm]`:**
-- **Q-11** File format (SPEC-010): how to serialise IDs (keep 64-bit IDs on disk, or renumber densely on save and keep a mapping); whether the full style is saved or only changes; image assets embedded or referenced.
+- **Q-11** File format (SPEC-010): ~~how to serialise IDs (keep 64-bit IDs on disk, or renumber densely on save and keep a mapping)~~ settled in review R1 by SPEC-001-R-216 (IDs kept unchanged on disk); whether the full style is saved or only changes; image assets embedded or referenced.
 - **Q-12** Tuplets crossing barlines (Gould discusses them as an exceptional notation): needed for import fidelity? Reserved for now.
 - **Q-13** Import repair (SPEC-01x): MusicXML bars whose voices don't sum to the bar length must be repaired on import (padding with spaces, irregular bars, or `irregularNotation` events) with an import report.
 - **Q-15** Editing spec: the exact rule for a tie into a second ending (tie-from-elsewhere flag) and for l.v. ties in playback.
 - **Q-16** Engraving spec: how per-layout element overrides behave when condensing moves an element to a shared staff (offsets relative to which staff?).
 - **Q-17** Playback spec: the parameter schema for swing feels and articulation playback (this model stores sparse parameter maps and needs a schema version per parameter set).
 - **Q-18** SPEC-900: definition of the reference machine for §10.
-- **Q-19** Inventory: re-check the inventory IDs in the header against the final `FEATURE_INVENTORY.md`.
+- **Q-19** ~~Inventory: re-check the inventory IDs in the header against the final `FEATURE_INVENTORY.md`.~~ Done in review R1 (header updated).
 - **Q-20** Whether the generation tag should survive copy and paste (SPEC-001-R-164 proposes `drop`).
+
+**Added in review R1:**
+- **Q-21** `[confirm]` Property precedence (SPEC-001-R-115): should a layout's style override beat a scoped engraving rule (the author's order, kept for now), or should engraving rules beat layout style values?
+- **Q-22** `[owner]` When bars are deleted or moved, should the music after the cut keep the meter, key, clef, tempo, swing and instrument it had (proposed, SPEC-001-R-211 and R-212), or take the state from before the deleted bars?
+- **Q-23** `[owner]` Automatic swing marking (SPEC-001-R-214): on by default whenever swing is on (as in current Jubelle, FB AB), or off until switched on?
+- **Q-24** `[confirm]` Playing-technique catalogue (SPEC-001-R-215): the built-in technique identifiers and cancel groups are for the playback specification (SPEC-06x) to define.
 
 ---
 
@@ -1029,6 +1062,7 @@ Each property MUST run ≥ 10 000 cases per CI run and ≥ 1 000 000 in a nightl
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 1 Dec 2026 | Session A3 (ENV-A) | First draft. |
+| 0.2 | 1 Dec 2026 | Review R1 (fresh agent) | Applied the 13 Major findings of `reviews/SPEC-001-review-R1.md` (no Blockers were found): M1 header inventory IDs re-checked against the final inventory (Q-19 closed); M2 document equality defined (new R-208); M3 `ReplaceItems` identity and delete policies (new R-209); M4 flow-start objects on bar insertion (new R-210, §8.3); M5 state-carrying objects and ties on bar deletion and moves (new R-211, R-212; R-162 items 1 and 5; R-163); M6 overrides on derived items (new R-213); M7 property precedence includes the element's own value (R-115); M8 automatic swing marking for the score-default feel (R-107, new R-214, INV-041); M9 per-change condensing option overrides (R-128); M10 semantic playing-technique identifiers (new R-215); M11 bar repeats as a bar-aligned spanner (R-094, spanner table, new INV-051); M12 rebasing and IDs of background transactions (R-175); M13 IDs kept on disk and document identity on copies (new R-216, R-217; Q-11). Tests for these: new R-218. New questions Q-21 to Q-24. Requirement and invariant numbering unchanged; new IDs only. 24 Minor findings remain open (see the review). Status set to "Reviewed (agent)". |
 
 ---
 
