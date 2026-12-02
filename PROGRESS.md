@@ -15,4 +15,15 @@
 - [ ] Push to GitHub: **blocked**. This session can't create repositories, and the owner has been asked to create them (DN-02).
 - [x] `CLEANROOM.md`, `inputs/SCREENING.md` (allowlist), `specs/SPEC-000-process.md`, `DEPENDENCIES.md`, `LEGAL_RISKS.md`, `DECISIONS.md`, `PROVENANCE.md` written.
 - [x] The owner's 1 Dec brief and messages stored verbatim in `inputs/user/`.
-- [ ] A1 (screening and feature inventory, fresh agent): running.
+- [x] A1 (fresh screening agent) could not read the owner's project documents: subagents have no project tool. It wrote a Draft 0 inventory from `inputs/user/` only, kept in `sessions/` as superseded.
+- [x] Screening done by the coordinator under the allowlist rules (a documented deviation; LR-04): `inputs/screened/feature-brief.md` (sections A–AD), `big-band-harmony-requirements.md`, `condensing-requirements.md`. 24 of the 33 allowlisted documents read; 9 (build checklists and similar) are listed as not yet screened.
+- [x] The owner's 14 Nov authoritative requirements copied verbatim into `inputs/user/`.
+- [ ] A1b (fresh agent): feature inventory and current-Jubelle backlog from all inputs. Running.
+- [ ] A2 (fresh agent): architecture, roadmap, benchmarks and testing. Running.
+- [ ] A3 (fresh agent): SPEC-001 score data model. Running.
+- [x] Review prompts R1 (SPEC-001) and R2 (architecture) prepared.
+
+### Legacy remediation (Stable Jubelle; separate from Jubelle Next)
+- [x] The MSI inspected by a read-only CI run (`46778546131`): `Jubelle.exe` contains the FDK strings; no FDK notice installed.
+- [x] Remediation plan written (legacy records branch and the claude.ai project).
+- [x] Corrected source prepared on `jubelle/stable-fdkfree-4.7.7` (FDK removal plus THIRD-PARTY-NOTICES). **Not built:** starting CI builds was refused to this session; the owner needs to start them (DN-14).

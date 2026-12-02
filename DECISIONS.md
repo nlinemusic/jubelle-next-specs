@@ -17,6 +17,7 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-10 | **Names of the workflow profiles** ("MuseScore-style", "Finale-style", "Noteflight-style") | keep the names · use neutral names | keep the names in the specifications; revisit before release (LR-08) | release only |
 | DN-11 | **Big Band Harmony source material** ("Jazz arranging.txt", Pandemonium Big Band lessons) | supply the file · rely on your written rules and general arranging knowledge | rely on your written rules plus public arranging knowledge; marked [confirm] | the Harmony specification's detail |
 | DN-12 | **19 Nov Stable release remediation** (legacy, separate) | see "Jubelle Stable - Nov 19 Release Remediation Plan" | nothing done to the public release | — |
+| DN-14 | **Start the corrected Stable build** (legacy remediation) | run the Build: Windows and Build: macOS workflows on branch `jubelle/stable-fdkfree-4.7.7`, build mode `testing`; this session was not permitted to start them | not started | the corrected Stable release |
 | DN-13 | **Minimum OS versions** | e.g. Windows 10 22H2+ and macOS 13+ | Windows 10/11 64-bit and macOS 13+ (Apple Silicon and Intel) | platform milestone |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
