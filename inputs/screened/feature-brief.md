@@ -854,3 +854,16 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
 - **Properties panel, articulation playback rows:** a "Set for" scope (passage, instrument or score); a value and a reset; shows "varies" across instruments; hidden for other element types.
 - **Swing:** Basie feel at slow and fast tempos; Straight per instrument; a Swing text with a Heavy feel; automatic swing-marking styles, with update and removal.
 - **Apply Part Layout:** take one part's formatting (breaks, locks, widths, spacers) and apply it to chosen parts. It has a preview, messages, a report and one undo step; the full score and the source part are unchanged.
+
+## AI. Acceptance expectations from the CP1 checklist (14 Nov)
+*Only owner-facing expectations are taken. Build and CI details are excluded.*
+- **The kind of test the owner expects:**
+  - open, edit, save, close and reopen with the edit kept;
+  - save over an existing file;
+  - PDF, MusicXML and MIDI export, then re-import;
+  - a separate data folder;
+  - install and uninstall leave other notation apps alone.
+- **Title-page alignment:** Format → Align → Centre horizontally / Align to Page moves only positions; one undo.
+- **Switching every courtesy option off** returns the score to exactly how it looked before.
+- **"Enable condensed scores"** stays off when a score is created or opened.
+- **Problem reports** give the step number, the action, what was expected and what happened, with an optional screenshot. This informs the Report a Bug design.
