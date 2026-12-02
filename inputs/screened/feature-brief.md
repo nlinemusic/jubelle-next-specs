@@ -768,3 +768,47 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
   - **Linked passages:** hand-changed notes get a magenta dot (on screen only); Re-sync clears it; "All linked passages…".
   - **Plug-in presets:** a Preset list and Open preset file… in every VST3 window; the choice is saved with the score.
   - **Light theme** must stay readable.
+- **RB2** (15 Nov):
+  - The "Jazz handwritten look" and "Standard engraved look" are each **one undo step** and never change notes.
+  - The updater looks only at the product's own releases and contains no other vendor's update addresses (checked automatically).
+  - A crash report is offered only after an abnormal exit.
+
+## AF. Projects, New Score, chord identification, courtesy accidentals (P24 = Phases 2–4 Report, 14 Nov)
+- **Projects page:**
+  - **Recent:** the 10 most recently saved scores, by real last-saved time, newest first, no duplicates; updated after Save and Save As; correct after restart, rename or move.
+  - **Categories with counts:** create, rename, delete (refused while the category still holds projects), reorder by drag or Move up/down, Show in folder.
+  - **Tags:** add; filter by several at once with All / Any matching; remove one filter or clear all; case-insensitive and reused across categories.
+  - A score can be in **several categories** without copying files.
+  - **Project cards** are square, with the user's image or a branded default tile. The ⋯ menu offers Open, Rename, Move, Categories & tags, Card image, Show in folder.
+  - **Card image:** choose an image; drag to position it in a square crop or use Auto Center; exact preview; one stored image; Cancel keeps the old one, Remove restores the default; the score file is never touched.
+  - **Rename** updates the folder, the score file and the project information, and can optionally change the printed title as an undoable edit.
+- **Home:** Projects, Plug-ins, Template Library (start a new score from any template), Learning Center, Settings. No account features, no online-conversion service.
+- **New Score:**
+  - Everything a standard new-score flow offers: instruments (one up to a full ensemble), templates, title and score information, key, time, tempo, pickup.
+  - Plus a **Project row**:
+    - Composition name (defaults to the title);
+    - Category, with "New category…" inline; the last category used is remembered;
+    - "Will be saved in: [Product] Projects › Category › Name";
+    - a note when a number will be added because the name exists; existing projects are never overwritten.
+  - Templates for the chosen category are listed first ("Suggested for Big Band - Jazz Band").
+  - Done creates the project folder and all subfolders, then saves the score into it with a crash-safe save. If creation fails, the empty folder is removed.
+- **Courtesy accidentals:**
+  - "Add courtesy accidentals automatically", **off by default**, with "Also in other octaves" (e.g. after F♯ in bar 1, the next F in bar 2 shows ♮);
+  - updated live as the user edits; switching off removes them;
+  - later: rule types such as "only across a system break" and "keep for two bars".
+- **Identify chords** (Tools and right-click):
+  - adds a chord symbol per beat of the selection, above the top staff;
+  - names triads, 6ths, 7ths, 9/11/13, sus and altered dominants (♭9, ♯9, ♯11, ♭13, ♯5, ♭5, alt);
+  - handles an omitted fifth; inversions as slash chords (C/E); follows the written enharmonic spelling;
+  - works across staves at concert pitch; never replaces an existing symbol; one undo step;
+  - writes a standard spelling (e.g. m7b5, maj7), with the display following the chord-symbol style;
+  - unusual clusters are not named (nothing is guessed).
+- **Engraving presets:** save the score's whole style as a named preset; apply presets to any score (undoable); presets are plain style files in the user's Styles folder.
+- **Linked passages, the full design as stated to the owner:**
+  - select a passage → Link to… → pick the target staves → tick what to sync (rhythm and positions, durations, articulations, dynamics and expressions, slurs, ties and other markings);
+  - each edit is copied **in the same undo step**, and targets keep their own pitches and octave;
+  - hand-changed target notes are marked as the user's own and skipped by syncing; Re-sync brings them back;
+  - an on-screen bracket and link icon (never printed); a Linked Passages panel;
+  - inserting or deleting bars outside a link shifts it; inserting inside extends it; deleting the whole passage removes the link.
+- **Condensing setting** as first designed: "Condense instruments automatically", **off by default**, with per-group and per-passage overrides; staff names and labels automatic but editable.
+- **Coexistence and app checks** that existed: accented (non-ASCII) file names; save-over; exports and re-imports.
