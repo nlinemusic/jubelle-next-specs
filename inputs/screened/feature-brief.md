@@ -892,3 +892,13 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
   - doits, scoops and glissandos also smooth;
   - still to come: instrument-specific fall shapes and fall lengths in real time.
 - **About** dialog; installer artwork in the product's own branding.
+
+## AK. Web version (WEB = Web Version Feasibility Assessment, 17 Nov)
+*The legacy findings depend on the MuseScore code base's own web configuration, so they are **excluded** as technical input. Only the owner's intent is kept.*
+- A browser version is a **future track** and must not delay the desktop product.
+- The direction recommended then: a **browser companion** first (open, view, play, comment, light edits), using the same file format and the same engine. A full browser editor would come only if measurements justify it.
+- **Implication for the new architecture (a requirement, not a design):** the notation core should be buildable without the GUI toolkit and without threads, so that a later WebAssembly target stays possible. Constraints a web target imposes:
+  - a file-access abstraction (browser storage, import and export);
+  - an audio-output abstraction;
+  - PDF download instead of printing;
+  - no native plugins.
