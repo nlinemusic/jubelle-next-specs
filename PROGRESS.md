@@ -16,12 +16,13 @@
 - [x] `CLEANROOM.md`, `inputs/SCREENING.md` (allowlist), `specs/SPEC-000-process.md`, `DEPENDENCIES.md`, `LEGAL_RISKS.md`, `DECISIONS.md`, `PROVENANCE.md` written.
 - [x] The owner's 1 Dec brief and messages stored verbatim in `inputs/user/`.
 - [x] A1 (fresh screening agent) could not read the owner's project documents: subagents have no project tool. It wrote a Draft 0 inventory from `inputs/user/` only, kept in `sessions/` as superseded.
-- [x] Screening done by the coordinator under the allowlist rules (a documented deviation; LR-04): `inputs/screened/feature-brief.md` (sections A–AD), `big-band-harmony-requirements.md`, `condensing-requirements.md`. 24 of the 33 allowlisted documents read; 9 (build checklists and similar) are listed as not yet screened.
+- [x] Screening done by the coordinator under the allowlist rules (a documented deviation; LR-04): `inputs/screened/feature-brief.md` (sections A–AD), `big-band-harmony-requirements.md`, `condensing-requirements.md`. Screening is now complete: all 33 allowlisted documents read (sections A–AL).
 - [x] The owner's 14 Nov authoritative requirements copied verbatim into `inputs/user/`.
-- [ ] A1b (fresh agent): feature inventory and current-Jubelle backlog from all inputs. Running.
-- [ ] A2 (fresh agent): architecture, roadmap, benchmarks and testing. Running.
-- [ ] A3 (fresh agent): SPEC-001 score data model. Running.
-- [x] Review prompts R1 (SPEC-001) and R2 (architecture) prepared.
+- [x] A1b (fresh agent): `FEATURE_INVENTORY.md` (771 items, open owner decisions OD-01..32) and `BACKLOG_CURRENT_JUBELLE.md` (BL-001..040). Draft.
+- [x] A2 (fresh agent): `architecture/ARCHITECTURE.md`, `architecture/BENCHMARKS-AND-TESTING.md`, `ROADMAP.md` (22 milestones). Draft.
+- [x] A3 (fresh agent): `specs/SPEC-001-score-data-model.md` (207 requirements, 50 invariants, owner questions Q-01..Q-20). Draft.
+- [ ] R1 (fresh reviewer) for SPEC-001 and R2 for the architecture and roadmap: running.
+- [ ] Fresh agents for SPEC-010 (native project format), SPEC-020 (editing operations), SPEC-021 (undo, journal, recovery): running.
 
 ### Legacy remediation (Stable Jubelle; separate from Jubelle Next)
 - [x] The MSI inspected by a read-only CI run (`46778546131`): `Jubelle.exe` contains the FDK strings; no FDK notice installed.

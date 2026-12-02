@@ -19,14 +19,27 @@ Records where every document in this repository came from: who or what wrote it,
 | `inputs/user/2026-12-01 Owner messages (verbatim).md` | ENV-O (transcribed by ENV-C) | conversation of 1 Dec | — | — | verbatim |
 | `DEPENDENCIES.md`, `LEGAL_RISKS.md`, `DECISIONS.md`, `PROGRESS.md`, `ROADMAP.md` (initial), `specs/SPEC-000-process.md` | ENV-C | 2026-12-01 coordinator | public licence pages (cited in the files) | — | process |
 
+| `inputs/screened/*` | ENV-C (screening deviation, LR-04) | 2026-12-01 coordinator | the 33 allowlisted project documents | — | screened input |
+| `FEATURE_INVENTORY.md`, `BACKLOG_CURRENT_JUBELLE.md` | ENV-A | A1b | `inputs/` | — | Draft |
+| `architecture/*`, `ROADMAP.md` | ENV-A | A2 | `inputs/`, inventory, public sources | R2 (running) | Draft |
+| `specs/SPEC-001-score-data-model.md` | ENV-A | A3 | `inputs/`, inventory, architecture | R1 (running) | Draft |
+
 Further entries are added as each agent session completes (see below).
 
 ## Session log
 | Session | Date | Role | Prompt file | Output | Notes |
 |---|---|---|---|---|---|
-| A1 | 2026-12-01 | screening and inventory (ENV-S) | `sessions/2026-12-01-A1-screening-and-inventory.prompt.md` | (pending) | |
+| A1 | 2026-12-01 | screening and inventory (ENV-S) | `sessions/2026-12-01-A1-screening-and-inventory.prompt.md` | Draft 0 inventory and backlog (kept in `sessions/`, superseded) | had no project tool, so it couldn't read the owner's documents; see LR-04 |
+| A1b | 2026-12-01 | feature inventory and backlog (ENV-A) | `sessions/2026-12-01-A1b-feature-inventory.prompt.md` | `FEATURE_INVENTORY.md`, `BACKLOG_CURRENT_JUBELLE.md` (commit 1b95ad1; SHA-256 ae668fd7…, 5ca07d3c…) | inputs: `inputs/` only |
+| A2 | 2026-12-01 | architecture, roadmap, benchmarks (ENV-A) | `sessions/2026-12-01-A2-architecture-roadmap.prompt.md` | `architecture/ARCHITECTURE.md`, `architecture/BENCHMARKS-AND-TESTING.md`, `ROADMAP.md` (commit a703b69; b747bf19…, f2765ded…, 97ac0c91…) | paused at the usage limit and resumed; told to use WebSearch when WebFetch was refused |
+| A3 | 2026-12-01 | SPEC-001 score data model (ENV-A) | `sessions/2026-12-01-A3-SPEC-001-score-model.prompt.md` | `specs/SPEC-001-score-data-model.md` Draft (commit 5a8cf78; ac1ec6cb…) | |
+| R1 | 2026-12-01 | review of SPEC-001 (ENV-A) | `sessions/2026-12-01-R1-review-SPEC-001.prompt.md` | running | |
+| R2 | 2026-12-01 | review of the architecture and roadmap (ENV-A) | `sessions/2026-12-01-R2-review-architecture.prompt.md` | running | |
+| A-SPEC-010 | 2026-12-01 | native project format (ENV-A) | `sessions/2026-12-01-A-SPEC-010-native-project-format.prompt.md` | running | |
+| A-SPEC-020 | 2026-12-01 | editing operations (ENV-A) | `sessions/2026-12-01-A-SPEC-020-editing-operations.prompt.md` | running | |
+| A-SPEC-021 | 2026-12-01 | undo, journal, recovery (ENV-A) | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` | running | |
 
 ## Human contributions (ENV-O)
 Recorded here to support human authorship (LR-01):
 - **1 Dec 2026:** the owner set the product vision, scope and clean-room strategy (brief, verbatim in `inputs/user/`), chose fresh agents for specification authoring, and authorized autonomous work.
-- **Requirements authored by the owner before 1 Dec:** see `inputs/user/2026-11-14 Requirements (authoritative).md` (once copied by A1).
+- **Requirements authored by the owner before 1 Dec:** see `inputs/user/2026-11-14 Requirements (authoritative).md` (copied verbatim by the coordinator; two trees reformatted, as noted in the file).
