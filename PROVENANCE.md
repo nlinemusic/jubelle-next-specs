@@ -36,8 +36,9 @@ Further entries are added as each agent session completes (see below).
 | R1 | 2026-12-01 | review of SPEC-001 (ENV-A) | `sessions/2026-12-01-R1-review-SPEC-001.prompt.md` | `reviews/SPEC-001-review-R1.md`; SPEC-001 v0.2 (commit 4766025; SHA-256 aa1d27b8…) | 0 Blockers, 13 Majors (applied), 24 Minors (open); no web sources used |
 | R2 | 2026-12-01 | review of the architecture and roadmap (ENV-A) | `sessions/2026-12-01-R2-review-architecture.prompt.md` | running | |
 | A-SPEC-010 | 2026-12-01 | native project format (ENV-A) | `sessions/2026-12-01-A-SPEC-010-native-project-format.prompt.md` | running | |
-| A-SPEC-020 | 2026-12-01 | editing operations (ENV-A) | `sessions/2026-12-01-A-SPEC-020-editing-operations.prompt.md` | running | |
-| A-SPEC-021 | 2026-12-01 | undo, journal, recovery (ENV-A) | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` | running | |
+| A-SPEC-020 | 2026-12-01 | editing operations (ENV-A; output renumbered SPEC-021 per D-009) | `sessions/2026-12-01-A-SPEC-020-editing-operations.prompt.md` | running | |
+| A-SPEC-021 | 2026-12-01 | undo, journal, recovery (ENV-A; output renumbered SPEC-020 per D-009) | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` | running | |
+| A-SPEC-002 | 2026-12-01 | engine runtime (ENV-A) | `sessions/2026-12-01-A-SPEC-002-engine-runtime.prompt.md` | running | |
 
 ## Human contributions (ENV-O)
 Recorded here to support human authorship (LR-01):
