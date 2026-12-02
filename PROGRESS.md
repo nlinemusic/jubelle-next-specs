@@ -21,7 +21,8 @@
 - [x] A1b (fresh agent): `FEATURE_INVENTORY.md` (771 items, open owner decisions OD-01..32) and `BACKLOG_CURRENT_JUBELLE.md` (BL-001..040). Draft.
 - [x] A2 (fresh agent): `architecture/ARCHITECTURE.md`, `architecture/BENCHMARKS-AND-TESTING.md`, `ROADMAP.md` (22 milestones). Draft.
 - [x] A3 (fresh agent): `specs/SPEC-001-score-data-model.md` (207 requirements, 50 invariants, owner questions Q-01..Q-20). Draft.
-- [ ] R1 (fresh reviewer) for SPEC-001 and R2 for the architecture and roadmap: running.
+- [x] R1 (fresh reviewer): SPEC-001 → **v0.2, Reviewed (agent)**. 0 Blockers; 13 Majors applied; 24 Minors open; new questions Q-21..Q-24. Copied to `jubelle-next/specs/approved/` with its SHA-256 (awaiting the owner's approval).
+- [ ] R2 (fresh reviewer) for the architecture and roadmap: running.
 - [ ] Fresh agents for SPEC-010 (native project format), SPEC-020 (editing operations), SPEC-021 (undo, journal, recovery): running.
 
 ### Legacy remediation (Stable Jubelle; separate from Jubelle Next)
