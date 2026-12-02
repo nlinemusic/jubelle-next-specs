@@ -27,3 +27,5 @@ Use numbered requirements `SPEC-020-R-xx` (MUST / SHOULD / MAY), measurable perf
 Reply briefly with the main design choices and the open questions.
 
 **Coordinator note added at launch (1 Dec, late evening):** SPEC-001 is under agent review (R1) in parallel and may change slightly; cite its requirement IDs as they are now. SPEC-010, SPEC-020 and SPEC-021 are being written at the same time by separate agents; where your spec depends on another of them, state the interface you assume and mark it `[confirm]`.
+
+**Coordinator correction sent to the running agent (1 Dec, late evening):** numbering per D-009 (editing = SPEC-021; undo, journal and recovery = SPEC-020, which also replaces SPEC-022; SPEC-010 also covers SPEC-011; MusicXML = SPEC-012, MIDI = SPEC-013).
