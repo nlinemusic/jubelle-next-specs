@@ -25,3 +25,5 @@ Base it on:
 Use numbered requirements `SPEC-020-R-xx` (MUST / SHOULD / MAY), measurable performance targets, test obligations, and open questions (`[owner]`, `[confirm]`). Cite the inventory IDs each section covers. Design from first principles and public standards only.
 
 Reply briefly with the main design choices and the open questions.
+
+**Coordinator note added at launch (1 Dec, late evening):** SPEC-001 is under agent review (R1) in parallel and may change slightly; cite its requirement IDs as they are now. SPEC-010, SPEC-020 and SPEC-021 are being written at the same time by separate agents; where your spec depends on another of them, state the interface you assume and mark it `[confirm]`.
