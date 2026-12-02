@@ -43,6 +43,13 @@ Maintained by the coordinator. **Nothing in this register is legal advice.** The
 | D-23 | Licensing and activation | subscription and lifetime keys | own implementation; Ed25519 via libsodium (ISC) **or** Monocypher (BSD-2 / CC0) | static | Candidate | payment and storefront provider: **Needs owner** (DN-08) |
 | D-24 | Installers | Windows MSI, macOS DMG/pkg | WiX Toolset (MS-RL, build-time only) **or** Inno Setup (own permissive licence); macOS `hdiutil`/`pkgbuild` (OS) | not shipped | Candidate | MS-RL applies to modified WiX sources only. Check whether the WiX runtime bits in the MSI create a notice duty [confirm] |
 | D-25 | Code signing | Windows Authenticode, Apple Developer ID and notarisation | paid certificates and membership | — | **Needs owner** (DN-09) | costs money; the owner must approve |
+| D-26 | SQLite | project library index (a rebuildable cache, never the source of truth) | public domain | static | Candidate | proposed by A2 (§12.8). Source: sqlite.org/about.html |
+| D-27 | Crashpad | crash capture (out-of-process minidumps, stored locally) | Apache-2.0 | static | Candidate | proposed by A2. Apache-2.0 has NOTICE-file duties; check the bundled `third_party` licences [confirm] |
+| D-28 | Sparkle 2 | macOS updater with EdDSA (Ed25519) signatures | MIT | dynamic (framework) | Candidate | proposed by A2; the Windows updater is our own client |
+| D-29 | QuickJS or quickjs-ng | plug-in scripting | MIT | static | Candidate | proposed by A2; check the fork's licence [confirm]; sandboxing to be specified |
+| D-30 | CLAP SDK | plug-in hosting, after VST3 | MIT | static | Candidate | proposed by A2 |
+| D-31 | Skia | 2D rendering, PDF | BSD-3-Clause | static | Candidate | narrows D-22 (A2's recommendation) |
+| R-07 | "MS Basic" SoundFont as shipped with the legacy product | — | its own licence file in the legacy installer | — | **Rejected** | it was supplied with the MuseScore-based product, so its provenance in the legacy package is tied to MuseScore. A General MIDI bank must be sourced independently, with a clear licence (to be specified in the playback spec) |
 | R-01 | FDK AAC | — | FDK licence | — | **Rejected** | patent-exclusion clause; GPL-incompatible |
 | R-02 | Any MuseScore code, data tables, fonts' metadata extracted from MuseScore, `share/` resources, icon font | — | GPL-3.0 | — | **Rejected** | clean-room rule |
 | R-03 | KDDockWidgets | docking | GPL-2/3 or KDAB commercial | — | **Rejected** (open-source option) | the commercial option is possible only with the owner's approval |
