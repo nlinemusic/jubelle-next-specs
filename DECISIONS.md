@@ -1,0 +1,32 @@
+# Jubelle Next: decisions
+
+## Part 1: Decisions awaiting the owner (DN)
+Work continues around each of these. Each one lists the provisional default used meanwhile (reversible) and what it blocks.
+
+| ID | Decision | Options | Provisional default (until you decide) | Blocks |
+|---|---|---|---|---|
+| DN-01 | **Application UI framework** | Qt 6 (LGPL-3, dynamic linking; or a paid commercial licence) · wxWidgets (wxWindows Library Licence) · Slint (licence terms to verify) · native UI per platform · others found by the architecture study | The engine is UI-independent (plain C++), so no UI code is written until you decide. The architecture study compares the options. | the application layer milestones |
+| DN-02 | **Repositories** | create `nlinemusic/jubelle-next` and `nlinemusic/jubelle-next-specs`, both private and empty | built locally now; pushed when they exist | backups off the session machine |
+| DN-03 | **Spec approval mode while you're away** | as authorised on 1 Dec: implementation may start from specifications in "Reviewed (agent)" status, provisional until you approve | in use | — |
+| DN-04 | **MuseScore file import/export** (`.mscz`) in Jubelle Next | (a) no MuseScore format at all (MusicXML only) · (b) import only, from a black-box format study · (c) import and export | (a) for now; not in early milestones | the FIL milestone for `.mscz` |
+| DN-05 | **ASIO on Windows** | sign Steinberg's free proprietary ASIO agreement · rely on WASAPI exclusive mode only | WASAPI only, until you decide | low-latency audio milestone |
+| DN-06 | **LGPL components** (FluidSynth, FFmpeg; Qt if chosen) | allow, with dynamic linking and a compliance checklist · avoid (permissive or own alternatives, platform encoders) | avoid | SoundFont playback; video export |
+| DN-07 | **Default music font** | Bravura (Steinberg, OFL) · Leland (MuseScore Ltd, OFL) · other OFL fonts | Bravura in development | the look of the engraving |
+| DN-08 | **Payment, storefront and licence server** | e.g. Paddle, Lemon Squeezy, FastSpring (merchant of record, handles tax) · your own server | none chosen; the licensing architecture is designed to be provider-neutral | commercial infrastructure milestone |
+| DN-09 | **Code-signing certificates and Apple Developer membership** (cost money) | buy when release-ready | not bought | signed public releases |
+| DN-10 | **Names of the workflow profiles** ("MuseScore-style", "Finale-style", "Noteflight-style") | keep the names · use neutral names | keep the names in the specifications; revisit before release (LR-08) | release only |
+| DN-11 | **Big Band Harmony source material** ("Jazz arranging.txt", Pandemonium Big Band lessons) | supply the file · rely on your written rules and general arranging knowledge | rely on your written rules plus public arranging knowledge; marked [confirm] | the Harmony specification's detail |
+| DN-12 | **19 Nov Stable release remediation** (legacy, separate) | see "Jubelle Stable - Nov 19 Release Remediation Plan" | nothing done to the public release | — |
+| DN-13 | **Minimum OS versions** | e.g. Windows 10 22H2+ and macOS 13+ | Windows 10/11 64-bit and macOS 13+ (Apple Silicon and Intel) | platform milestone |
+
+## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
+
+| ID | Date | Decision | Why | Reversible? |
+|---|---|---|---|---|
+| D-001 | 1 Dec | Two environments: `jubelle-next-specs` (specification) and `jubelle-next` (implementation), separate git repositories with no legacy history | owner's brief §2 | yes |
+| D-002 | 1 Dec | Specifications are written by fresh AI agents; the coordinator (contaminated) writes only process documents | owner's answer, 1 Dec ("Fresh agents") | yes |
+| D-003 | 1 Dec | Owner-project documents are screened by a fresh agent under an allowlist (`inputs/SCREENING.md`) before use | to keep MuseScore internals out | yes |
+| D-004 | 1 Dec | The core engine is written in C++20, with no dependency on a UI framework | portability; performance; keeps DN-01 open | yes (before implementation) |
+| D-005 | 1 Dec | Conservative dependency policy (`DEPENDENCIES.md`): permissive licences only without approval; no GPL; LGPL only with approval | brief §9, §12 | yes |
+| D-006 | 1 Dec | The native project format is a Jubelle-own format (designed in the file-handling specification), not MuseScore's | clean room; LR-05 | yes |
+| D-007 | 1 Dec | Legacy work preserved as `legacy/*` branches in the old repository; `engine/next` frozen (freeze marker branch) | brief §11 items 1–3 | n/a (additive) |
