@@ -867,3 +867,28 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
 - **Switching every courtesy option off** returns the score to exactly how it looked before.
 - **"Enable condensed scores"** stays off when a score is created or opened.
 - **Problem reports** give the step number, the action, what was expected and what happened, with an optional screenshot. This informs the Report a Bug design.
+
+## AJ. Templates, plugins, falls (RB1 = RB1 Build Results, 15 Nov)
+- **Templates as requested by the owner** (the instrument lists and layouts are owner requirements; the legacy template *files* came from MuseScore and are **excluded** — every template must be authored anew):
+  - **Big Band:**
+    - 11×17 landscape (A3 when the default page is A4);
+    - order: saxes, trumpets, trombones (the 4th is **Bass Trombone**), then Piano, Guitar, Bass, Drums;
+    - section brackets, a piano brace, bar numbers shown, a jazz/handwritten look;
+    - an open question: whether 8 bars of dense writing per system is too tight.
+  - **Solo + Piano:** 11 templates (e.g. Clarinet, Horn, Viola), US Letter, with the right transposition and clef, and the piano on two staves.
+  - **Chamber Music:** Piano Trio and String Trio, 9×12; the strings bracketed.
+  - **Page size** follows the user's default: US or international.
+  - **Parts don't inherit the full-score spacing or page:** a Big Band part is portrait Letter at normal size.
+  - Earlier open owner questions, to carry forward:
+    - T6: Big Band + Vocal, Little Big Band, Jazz Octet and Studio Orchestra instrumentation; the Jazz Lead Sheet look;
+    - Blank Custom Score: use the product's general style.
+- **Startup:** no first-launch setup; no warnings about third-party sound services at start.
+- **Plugins page** (on the home sidebar): Install plugin from file…, Open plugins folder, enable / disable / remove.
+- **Swing marking:** the same size as a tempo marking. An ordinary "Swing" text uses the feel chosen in the Swing dialog, and the Light, Heavy and Basie feels must sound different. The presets are to be redesigned (legacy R5).
+- **Falls (built-in sounds):**
+  - no snap back at the end;
+  - a fade as they drop;
+  - a smooth pitch path;
+  - doits, scoops and glissandos also smooth;
+  - still to come: instrument-specific fall shapes and fall lengths in real time.
+- **About** dialog; installer artwork in the product's own branding.
