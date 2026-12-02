@@ -749,3 +749,22 @@ One layout system combines three things: improved collision avoidance, rule-base
 Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17 Nov); Decisions Adopted (15 Nov); Release Candidate 2 (18 Nov); Complete Build 1 checklist (17 Nov); Requirements to Phase Mapping; Build 1 Feedback Assessment (17 Nov); Big Band Harmony proposal and implemented (18 Nov); Condensing Specification (18 Nov); Engraving Standards Audit (17 Nov); Menu and Properties Reorganisation (17 Nov); Handoff (17 Nov); Phase 6 Decisions; Development Roadmap Decisions; Phase 6 Plan (expanded); Additional Requirements Assessment (15 Nov); Windows Build Refinement Phase plan (15 Nov); Apply Part Layout; Title Page Alignment; Articulation Playback Passage Overrides; G3 Joint Layout Design; Phase 5 Plan; Playback Libraries Evaluation; Outstanding Work Audit (17 Nov).
 
 **Allowlisted but not yet screened** (for the next screening pass): Phase 5 Status; Phases 2–4 Report; G2 Report; CP1, RB1, RB2, RB3 checklists; Release Candidate 1 Results; Web Version Feasibility Assessment; Development Roadmap (feature-complete first). These are mostly build checklists of features already covered above; a follow-up pass should confirm nothing is missing `[confirm]`.
+
+## AE. Later screening pass (coordinator, 1–2 Dec): RC1 and RB3
+- **RC1** (Release Candidate 1 Results, 18 Nov):
+  - **MP4 check targets:** white printed pages (≥ 96% white), no cursor, sound 0 ms offset with correlation 1.000 against a WAV export.
+  - **A defect found and fixed:** the encoder's start-up delay made the video sound 38 ms late. Requirement: compensate for encoder priming so the audio is sample-accurate. Checks compare loudness envelopes.
+  - **Installation:** installs alongside other notation programs; uninstalls cleanly; other programs' files, settings and registry untouched. These are verified with negative controls.
+  - **Release signature:** a one-byte-damaged file and an altered checksum list are both refused, before and after publishing.
+  - **The updater must contain the release public key.** A packaging check unpacks the installer to confirm it.
+  - **macOS:** no in-app updater in the legacy build. Jubelle Next needs one on both platforms.
+  - **Editing target:** entering one note on a 39-staff score in under 100 ms (legacy: ~73 ms with every layout feature on).
+  - **Testing channel:** Testing releases are offered only when switched on in Preferences.
+- **RB3** (15 Nov), the owner-approved redesign mockups as built:
+  - **Home:** a top bar with the Jubelle logo and name; tabs Scores, Templates, Extensions (plug-ins), Learning; a Settings cog.
+  - **Controls:** rounded corners on buttons, fields, dropdowns, popups and dialogs.
+  - **Score window:** panel titles in purple capitals; Properties sections as rounded cards; palettes as rounded tiles; a purple underline on the open score's tab; a filled purple Play button; a charcoal desk behind the page in the dark theme.
+  - **A status-bar line** says which sound source plays the score, with details on hover.
+  - **Linked passages:** hand-changed notes get a magenta dot (on screen only); Re-sync clears it; "All linked passages…".
+  - **Plug-in presets:** a Preset list and Open preset file… in every VST3 window; the choice is saved with the score.
+  - **Light theme** must stay readable.
