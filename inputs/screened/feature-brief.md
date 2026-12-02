@@ -843,3 +843,14 @@ Read in full: Requirements (authoritative, 14 Nov); Outstanding Requirements (17
   - Accepted limits then: pairs only; no parts; multimeasure rests off in the copy; cross-system second-player lines left out and **counted in a report**; overrides remembered by bar number.
   - **Live condensing in the full score** is a long-term goal, to be revisited after the planned features are complete; not guaranteed. (The later Condensing Specification, 18 Nov, in `condensing-requirements.md`, supersedes this where they differ.)
 - **Test expectation carried forward:** a 48-bar mixed four-trumpet case where every note keeps its time and pitch in the condensed result.
+
+## AH. Phase 5 behaviour decisions (P5S = Phase 5 Status, 14 Nov)
+*Implementation notes excluded.*
+- **Overlapping articulation-playback passages** on the same instrument: the later-starting passage wins, decided separately for each articulation.
+- **Two articulations on one note** (e.g. accented staccato): the legacy rule averaged their lengths, with an accent counting as 100%. That rule came from the legacy engine, so it is **not adopted**; the new playback spec must decide this independently and raise it as an owner question.
+- **MIDI export** did not use the articulation-playback settings, but audio export did. Carried forward as an owner question, not as a rule.
+- **Repeats…** sits in a top-level **Playback** menu.
+- **Play this repeat:** set on a repeat barline or a volta (Properties panel), and in Playback → Repeats… with Play all / Play none. The repeat signs stay printed.
+- **Properties panel, articulation playback rows:** a "Set for" scope (passage, instrument or score); a value and a reset; shows "varies" across instruments; hidden for other element types.
+- **Swing:** Basie feel at slow and fast tempos; Straight per instrument; a Swing text with a Heavy feel; automatic swing-marking styles, with update and removal.
+- **Apply Part Layout:** take one part's formatting (breaks, locks, widths, spacers) and apply it to chosen parts. It has a preview, messages, a report and one undo step; the full score and the source part are unchanged.
