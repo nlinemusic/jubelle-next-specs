@@ -35,8 +35,9 @@
 - [x] Prompts stored and fresh agents started (at most 3 at a time): R2b (finish the architecture review), A-SPEC-021b (finish SPEC-021 from §7.13), A-SPEC-010b (SPEC-010 completeness check).
 - [x] R2b: architecture review completed. ARCH-001, BENCH-T and ROADMAP v0.3 are **Reviewed (agent)**: 0 Blocker, 11 Major (all applied), 37 Minor. New owner decisions DN-20..DN-25; D-24 (WiX) set to "Needs owner"; DN-17 items 13–15 added.
 - [x] SPEC-010 v0.2 (Draft): completeness check done (A-SPEC-010b). Review R3 running.
-- [x] SPEC-020 v0.2 (Draft): completeness check done (A-SPEC-020b). Review R4 running.
-- [x] SPEC-021 v0.2 (Draft): completed from §7.13 (A-SPEC-021b); 24 owner questions with proposed answers in use. Review R5 prompt ready, queued.
+- [x] SPEC-020 v0.2 (Draft): completeness check done (A-SPEC-020b).
+- [x] R4: SPEC-020 v0.3 **Reviewed (agent)** (1 Blocker and 8 Majors fixed; 29 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean). Its M9 and C-20/C-21 need changes on SPEC-010's side, after R3.
+- [x] SPEC-021 v0.2 (Draft): completed from §7.13 (A-SPEC-021b); 24 owner questions with proposed answers in use. Review R5 running.
 - [ ] SPEC-002 (restart, A-SPEC-002r): running.
 - [ ] Follow-ups from R2b, queued: next draft of the inventory to give FB §AE–§AL items IDs and fill its `M?` targets (fresh agent); R2's m-26 and m-36 to SPEC-001's next revision; register RapidCheck, minizip, simdjson (and Lua if chosen) in `DEPENDENCIES.md` before use.
 

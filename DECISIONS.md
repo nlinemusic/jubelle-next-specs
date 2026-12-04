@@ -30,6 +30,8 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-23 | **Scope and timing** (ARCH Q21) of audio tracks, OMR and MNX (OD-27), and which "professional baseline" items you accept (OD-01) | as listed | audio tracks, OMR and MNX in M23; baseline items scheduled provisionally where they belong | ROADMAP M23 |
 | DN-24 | **ICU** (Unicode License v3) if Qt, Skia or localisation want it (ARCH Q22) | allow · avoid | avoid unless a need is shown | localisation |
 | DN-25 | **How two articulations on one note should sound** (FB §AH; raised again by review R2b) | to be decided afresh in SPEC-062; the old program's rule is not adopted | none | SPEC-062 |
+| DN-26 | **Undo history after saving** (review R4, m15): the inventory (NOT-057) says history is "optionally kept after saving". SPEC-020 keeps it across a save always, and treats keeping it across close and reopen as the option (SPEC-020 Q-01) | as listed | SPEC-020's reading (follows ARCH-R-15) | — |
+| DN-27 | **Order at start-up** (review R4, m14): when the recovery window and the crash-report offer are both due, which comes first? | recovery first · crash report first | recovery first | — |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 
