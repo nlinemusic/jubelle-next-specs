@@ -29,3 +29,5 @@ Use numbered requirements `SPEC-002-R-xx` (MUST / SHOULD / MAY), measurable targ
 Reply briefly (under 300 words) with the main design choices and the open questions.
 
 **Coordinator note (4 Dec 2026, session 2):** this is a restart. The first agent commissioned with this prompt on 1 Dec was interrupted at a usage limit before it wrote anything, so `specs/SPEC-002-engine-runtime.md` does not exist yet. Since then, `specs/SPEC-010-native-project-format.md`, `specs/SPEC-020-undo-journal-recovery.md` and `specs/SPEC-021-editing-operations.md` have been drafted (still Draft; other agents may be revising them while you work), and the architecture review R2 is being completed. Cite them where relevant and mark dependencies on them `[confirm]`. Write the file in stages so partial work is saved.
+
+**Coordinator note (4 Dec, at launch):** correction to the note above: the architecture review is now complete; `architecture/ARCHITECTURE.md`, `architecture/BENCHMARKS-AND-TESTING.md` and `ROADMAP.md` are v0.3, "Reviewed (agent)". SPEC-010 v0.2, SPEC-020 v0.2 and SPEC-021 v0.2 are Drafts; SPEC-010 and SPEC-020 are under review (R3, R4) while you work.
