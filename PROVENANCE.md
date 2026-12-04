@@ -22,7 +22,7 @@ Records where every document in this repository came from: who or what wrote it,
 
 | `inputs/screened/*` | ENV-C (screening deviation, LR-04) | 2026-12-01 coordinator | the 33 allowlisted project documents | — | screened input |
 | `FEATURE_INVENTORY.md`, `BACKLOG_CURRENT_JUBELLE.md` | ENV-A | A1b | `inputs/` | — | Draft |
-| `architecture/*`, `ROADMAP.md` | ENV-A | A2 | `inputs/`, inventory, public sources | R2 (running) | Draft |
+| `architecture/*`, `ROADMAP.md` | ENV-A | A2 | `inputs/`, inventory, public sources | R2, completed by R2b | Reviewed (agent), v0.3 |
 | `specs/SPEC-001-score-data-model.md` | ENV-A | A3 | `inputs/`, inventory, architecture | R1 (13 Majors applied) | Reviewed (agent), v0.2 |
 
 Further entries are added as each agent session completes (see below).
@@ -40,9 +40,11 @@ Further entries are added as each agent session completes (see below).
 | A-SPEC-020 | 2026-12-01 | editing operations (ENV-A; output renumbered SPEC-021 per D-009) | `sessions/2026-12-01-A-SPEC-020-editing-operations.prompt.md` | partial work in commit aae4f76 | interrupted at the usage limit, 1 Dec ~23:40 CT |
 | A-SPEC-021 | 2026-12-01 | undo, journal, recovery (ENV-A; output renumbered SPEC-020 per D-009) | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` | partial work in commit aae4f76 | interrupted at the usage limit, 1 Dec ~23:40 CT |
 | A-SPEC-002 | 2026-12-01 | engine runtime (ENV-A) | `sessions/2026-12-01-A-SPEC-002-engine-runtime.prompt.md` | nothing written | interrupted at the usage limit, 1 Dec ~23:40 CT |
-| R2b | 2026-12-04 | completion of review R2 (ENV-A) | `sessions/2026-12-04-R2b-complete-architecture-review.prompt.md` | running | commissioned by ENV-C2; verifies R2's edits (a703b69..aae4f76) rather than starting over |
+| R2b | 2026-12-04 | completion of review R2 (ENV-A) | `sessions/2026-12-04-R2b-complete-architecture-review.prompt.md` | R2's work verified and completed; R2b found 0 Blocker, 1 Major, 11 Minor (totals 0/11/37). ARCH-001, BENCH-T, ROADMAP v0.3 **Reviewed (agent)** (commit 553d687; SHA-256 20cccf51…, 467ee887…, aeff17fd…; review 16919955…) | commissioned by ENV-C2; verifies R2's edits (a703b69..aae4f76) rather than starting over |
 | A-SPEC-021b | 2026-12-04 | SPEC-021 completion from §7.13 (ENV-A) | `sessions/2026-12-04-A-SPEC-021b-editing-operations-completion.prompt.md` | running | commissioned by ENV-C2 |
-| A-SPEC-010b | 2026-12-04 | SPEC-010 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-010b-completeness.prompt.md` | running | commissioned by ENV-C2 |
+| A-SPEC-010b | 2026-12-04 | SPEC-010 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-010b-completeness.prompt.md` | SPEC-010 v0.2 Draft, requirements renumbered (table in its change log); disagreements with SPEC-020 recorded as C-15..C-19 (commit 1b4c418; SHA-256 321a42e7…) | commissioned by ENV-C2 |
+| A-SPEC-020b | 2026-12-04 | SPEC-020 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-020b-completeness.prompt.md` | running | commissioned by ENV-C2 |
+| R3 | 2026-12-04 | review of SPEC-010 (ENV-A) | `sessions/2026-12-04-R3-review-SPEC-010.prompt.md` | running | commissioned by ENV-C2; also handles R2's m-23 |
 
 ## Legacy tasks done by coordinator sessions (kept apart from the specification work)
 | Date | Session | Task | Repository touched | Notes |
