@@ -20,4 +20,6 @@ Read the whole existing document first and continue in the same style, numbering
 
 Base it on `specs/SPEC-001-score-data-model.md` v0.2 (cite its requirement IDs as they now stand; the existing text may cite v0.1 IDs, so check and correct), `specs/SPEC-020-undo-journal-recovery.md`, `architecture/ARCHITECTURE.md`, `FEATURE_INVENTORY.md` and all of `inputs/`.
 
+The document will be long: write it in stages (append section by section with edits) rather than in one huge write, so partial progress is saved if you are interrupted.
+
 Write only that file. Reply briefly with the main design choices you added and the open questions.
