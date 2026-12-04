@@ -6,6 +6,7 @@ Records where every document in this repository came from: who or what wrote it,
 | ID | Environment | Description | Contamination status |
 |---|---|---|---|
 | ENV-C | Coordinator session | The Claude session that ran the legacy Jubelle work (Nov–Dec 2026) and set up Jubelle Next on 1 Dec 2026 (session 01JFtWNBvxDd4FmbdMyxWJaj) | **Contaminated** (read MuseScore source). Writes process documents only. |
+| ENV-C2 | Coordinator session 2 (4 Dec 2026, session 01JFtWNB6dN3ag6EVXrqtp8W) | Continues ENV-C's role from the 4 Dec handoff. Has read only the handoff document, this repository and the implementation repository. It does not clone or read the legacy repository; the one legacy task it was asked to do (starting the Stable CI builds, DN-14) is recorded separately below as a legacy task. | Not known to be contaminated, but treated like ENV-C: writes process documents only, never specification content or product code. |
 | ENV-A | Fresh specification agents | New AI agents with no inherited context. Each agent's full prompt is in `sessions/`. Permitted inputs only (`CLEANROOM.md`). | Clean by construction; see LR-03 for residual risk |
 | ENV-S | Fresh screening agent | As ENV-A, plus allowlisted reading of the owner's project documents | Screened inputs only; reads documents that may mention implementation names, and filters them out |
 | ENV-O | Owner | Nick (owner): requirements, decisions, approvals | — |
@@ -34,13 +35,21 @@ Further entries are added as each agent session completes (see below).
 | A2 | 2026-12-01 | architecture, roadmap, benchmarks (ENV-A) | `sessions/2026-12-01-A2-architecture-roadmap.prompt.md` | `architecture/ARCHITECTURE.md`, `architecture/BENCHMARKS-AND-TESTING.md`, `ROADMAP.md` (commit a703b69; b747bf19…, f2765ded…, 97ac0c91…) | paused at the usage limit and resumed; told to use WebSearch when WebFetch was refused |
 | A3 | 2026-12-01 | SPEC-001 score data model (ENV-A) | `sessions/2026-12-01-A3-SPEC-001-score-model.prompt.md` | `specs/SPEC-001-score-data-model.md` Draft (commit 5a8cf78; ac1ec6cb…) | |
 | R1 | 2026-12-01 | review of SPEC-001 (ENV-A) | `sessions/2026-12-01-R1-review-SPEC-001.prompt.md` | `reviews/SPEC-001-review-R1.md`; SPEC-001 v0.2 (commit 4766025; SHA-256 aa1d27b8…) | 0 Blockers, 13 Majors (applied), 24 Minors (open); no web sources used |
-| R2 | 2026-12-01 | review of the architecture and roadmap (ENV-A) | `sessions/2026-12-01-R2-review-architecture.prompt.md` | running | |
-| A-SPEC-010 | 2026-12-01 | native project format (ENV-A) | `sessions/2026-12-01-A-SPEC-010-native-project-format.prompt.md` | running | |
-| A-SPEC-020 | 2026-12-01 | editing operations (ENV-A; output renumbered SPEC-021 per D-009) | `sessions/2026-12-01-A-SPEC-020-editing-operations.prompt.md` | running | |
-| A-SPEC-021 | 2026-12-01 | undo, journal, recovery (ENV-A; output renumbered SPEC-020 per D-009) | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` | running | |
-| A-SPEC-002 | 2026-12-01 | engine runtime (ENV-A) | `sessions/2026-12-01-A-SPEC-002-engine-runtime.prompt.md` | running | |
+| R2 | 2026-12-01 | review of the architecture and roadmap (ENV-A) | `sessions/2026-12-01-R2-review-architecture.prompt.md` | partial work in commit aae4f76 | interrupted at the usage limit, 1 Dec ~23:40 CT |
+| A-SPEC-010 | 2026-12-01 | native project format (ENV-A) | `sessions/2026-12-01-A-SPEC-010-native-project-format.prompt.md` | partial work in commit aae4f76 | interrupted at the usage limit, 1 Dec ~23:40 CT |
+| A-SPEC-020 | 2026-12-01 | editing operations (ENV-A; output renumbered SPEC-021 per D-009) | `sessions/2026-12-01-A-SPEC-020-editing-operations.prompt.md` | partial work in commit aae4f76 | interrupted at the usage limit, 1 Dec ~23:40 CT |
+| A-SPEC-021 | 2026-12-01 | undo, journal, recovery (ENV-A; output renumbered SPEC-020 per D-009) | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` | partial work in commit aae4f76 | interrupted at the usage limit, 1 Dec ~23:40 CT |
+| A-SPEC-002 | 2026-12-01 | engine runtime (ENV-A) | `sessions/2026-12-01-A-SPEC-002-engine-runtime.prompt.md` | nothing written | interrupted at the usage limit, 1 Dec ~23:40 CT |
+| R2b | 2026-12-04 | completion of review R2 (ENV-A) | `sessions/2026-12-04-R2b-complete-architecture-review.prompt.md` | running | commissioned by ENV-C2; verifies R2's edits (a703b69..aae4f76) rather than starting over |
+| A-SPEC-021b | 2026-12-04 | SPEC-021 completion from §7.13 (ENV-A) | `sessions/2026-12-04-A-SPEC-021b-editing-operations-completion.prompt.md` | running | commissioned by ENV-C2 |
+| A-SPEC-010b | 2026-12-04 | SPEC-010 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-010b-completeness.prompt.md` | running | commissioned by ENV-C2 |
+
+## Legacy tasks done by coordinator sessions (kept apart from the specification work)
+| Date | Session | Task | Repository touched | Notes |
+|---|---|---|---|---|
 
 ## Human contributions (ENV-O)
 Recorded here to support human authorship (LR-01):
 - **1 Dec 2026:** the owner set the product vision, scope and clean-room strategy (brief, verbatim in `inputs/user/`), chose fresh agents for specification authoring, and authorized autonomous work.
+- **4 Dec 2026:** the owner created both private GitHub repositories (DN-02), asked a new coordinator session to continue from the handoff, and approved starting the Stable CI builds in testing mode (DN-14).
 - **Requirements authored by the owner before 1 Dec:** see `inputs/user/2026-11-14 Requirements (authoritative).md` (copied verbatim by the coordinator; two trees reformatted, as noted in the file).
