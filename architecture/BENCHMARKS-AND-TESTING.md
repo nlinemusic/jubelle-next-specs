@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft** |
-| Version | 0.1, 1 Dec 2026 |
+| Status | **Draft**, reviewed by R2 (fresh agent; `reviews/ARCHITECTURE-review-R2.md`); Major fixes applied |
+| Version | 0.2, 1 Dec 2026 |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Related | `architecture/ARCHITECTURE.md` (ARCH-001; budgets in §9.2), `ROADMAP.md`; to be refined into SPEC-900 (performance) and SPEC-901 (testing) |
 | Inputs | BR §8 (benchmarks, equivalence, corpus, regression suite); FB §M, §R (performance plan), §U (never weaken tests), §V (hands-on checklist); CR test obligations; BBH test material |
@@ -27,13 +27,14 @@
 
 | Rule | Requirement |
 |---|---|
-| E1 Same document | The same music in both programs, by one of these paths: **(a) identical input file:** both programs import the same MusicXML file (the strongest form); **(b) native-to-native:** each opens its own native file, and the two files are shown to hold the same music by an **equivalence check**: both programs export MusicXML and the normalised note content matches (pitches, durations, voices, markings in scope), or the two MIDI exports match in notated-rhythm mode. The path used is recorded. |
+| E1 Same document | The same music in both programs, by one of these paths: **(a) identical input file:** both programs import the same MusicXML file (the strongest form); **(b) native-to-native:** each opens its own native file, and the two files are shown to hold the same music by an **equivalence check**: both programs export MusicXML and the normalised note content matches (pitches, durations, voices, markings in scope), or the two MIDI exports match in notated-rhythm mode. For path (b) the files must also match in what affects the measured work but not the notes (v0.2, R2 m-10): the same number of parts or layouts, the same page and staff size, no embedded images or sound data in one file only, and the same playback setup where playback is measured. Any remaining difference is listed in the report. The path used is recorded, and path (b) results are labelled "native-to-native". |
 | E2 Same operation | A written, step-by-step procedure, identical for both programs: the same start state (cold or warm), the same selection, the same keystrokes or commands, the same end condition. |
-| E3 Same output requirement | The same output: the same page size, staff size and number of pages laid out (or pages listed per program when engraving differs); the same PDF scope (all pages vs first page); the same audio format and sample rate; "first page visible" defined identically. |
+| E3 Same output requirement | The same output: the same page size, staff size and number of pages laid out; the same PDF scope (all pages vs first page); the same audio format and sample rate; "first page visible" defined identically. When the two programs' engraving produces page counts that differ by more than 5%, layout, PDF and opening times are reported in the "not comparable" table (with pages listed per program), never as a speed-up (v0.2, R2 m-10). A "first page visible" time is always reported together with the "all pages laid out" time, because Jubelle Next shows the first page before finishing the rest; the first is a user-perceived latency, not a measure of layout speed. |
 | E4 Same machine and conditions | The same machine, OS build, power plan (AC power, "best performance"), display scaling, antivirus state, no other user apps, disk state; the program versions recorded. |
 | E5 Same measurement method | **External** measurement for both programs where an internal timer would favour one side: process start to the window's first paint (OS event tracing), input injection to pixel change (screen-capture timing), file timestamps for exports. Our internal counters are used only for Jubelle-Next-only diagnostics. |
 | E6 Statistics | At least 10 runs (warm) and 5 cold runs (after a reboot or cache flush); median and p95; a 95% bootstrap confidence interval. A **difference is claimed only if the intervals don't overlap and the difference is ≥ 5%**. Every raw number is kept. |
 | E7 Fidelity | A speed-up achieved by doing less (lower quality layout, skipped pages, lower sample rate) is not a speed-up. Output equivalence (E3) is checked, and quality is not traded for benchmark gains (FB §M). |
+| E8 Same sound sources (added in v0.2, R2 M-9) | Playback start, playback under load, audio export and memory depend heavily on the sounds loaded. Comparisons of B-PLAY-1/2/3, B-AUDIO and B-MEM-1 are made only when both programs play **the same sound sources**: the same SoundFont file loaded in both, or the same VST3 instruments with the same presets, or sound disabled (for memory). "Each program's own built-in sounds" is never a comparison: those rows go in the "not comparable" table. Plug-in comparisons also need the same plug-in versions and buffer size. Current Jubelle hosts VST3 on Windows only, so plug-in comparisons are Windows-only. |
 
 The current Jubelle can be driven through its user interface and through the **command-line export options** documented in the base program's published user handbook (black-box, user-level knowledge; LR-16). Its outputs are only measured, never copied into our product.
 
@@ -62,11 +63,13 @@ Each benchmark has an ID, a document set (§2), a procedure, a metric and an out
 | B-RENDER-1 | Rendering (screen) | ORCH-40×300 | scripted scroll through all pages at 100% and 200% zoom; zoom steps | frame times p50/p95/p99; dropped frames |
 | B-RENDER-2 | PDF export | all sets | export the full score (and all parts for BB) to PDF | wall time; page count; PDF validates |
 | B-MIDI | MIDI export | all sets | export | wall time |
-| B-PLAY-1 | Playback start | ORCH-40×300 built-in sounds; BB-18×200 with the same plug-ins in both apps where possible | press Play at bar 1, then at bar 200 | press → first sample at the output (loopback capture) |
+| B-PLAY-1 | Playback start | ORCH-40×300 and BB-18×200, with the same SoundFont file in both apps, or the same plug-ins (E8); built-in sounds only for Jubelle-Next-only gating | press Play at bar 1, then at bar 200 | press → first sample at the output (loopback capture) |
 | B-PLAY-2 | Playback under load | ORCH-40×300 | play 5 minutes while editing | dropouts (loopback analysis); CPU |
 | B-PLAY-3 | Re-preparation | BB-18×200 | edit during playback | edit → changed sound audible |
-| B-AUDIO | Audio export | BB-18×200 | export WAV 44.1 kHz/24-bit, built-in sounds | wall time; file verified |
-| B-MEM-1 | Memory | each set | open; lay out all pages; play 30 s | peak and steady-state resident memory |
+| B-AUDIO | Audio export | BB-18×200 | export WAV 44.1 kHz/24-bit, the same SoundFont in both apps (E8) | wall time; file verified |
+| B-MEM-1 | Memory | each set | open; lay out all pages (sound disabled); then, separately, play 30 s with the same SoundFont in both apps (E8) | peak and steady-state resident memory, reported with and without sound data |
+| B-PRINT (added in v0.2) | Printing (Jubelle Next only) | ORCH-40×300 | print all pages to a virtual PDF/XPS printer | wall time; page count and page geometry equal to the PDF export (ARCH-R-61) |
+| B-BULK (added in v0.2) | Large transactions (Jubelle Next only) | ORCH-40×300 | import the MusicXML; transpose the whole score; apply BBH to 32 bars | longest UI-thread block (ARCH-R-58); completion time |
 | B-MEM-2 | Leaks | ORCH-40×300 | open/close 50× | memory growth |
 | B-RECOVER | Recovery (Jubelle Next only) | ORCH-40×300 + 5,000 journalled edits | kill; restart | time to a restored document |
 | B-COND | Condensing (Jubelle Next only) | ORCH-40×300, BB-18×200 | condensing on vs off: B-LAYOUT and B-EDIT-1 | added time (budgets ≤ 10% and ≤ 2 ms) |
@@ -248,7 +251,7 @@ Each runs for 24 h before a release, and continuously at low priority where CI b
 **A milestone is "built and tested" only when:**
 1. all unit, property, golden, fuzz-smoke and fault-injection tests in its scope pass on Windows and macOS;
 2. its performance budgets are met (or a recorded owner decision changes them);
-3. provenance records are complete (SPEC references, dependency licences verified);
+3. provenance records are complete (SPEC references, dependency licences verified, including transitive components; ARCH-R-59), and the similarity scan (ARCH-R-60) reports no unreviewed match;
 4. its owner hands-on checklist is delivered.
 
 **It becomes "done" only after the owner confirms the checklist** (FB §U). The status is reported in separate steps: code written → local tests → builds → owner's hands-on test.
@@ -279,3 +282,4 @@ Delivered with every test build, in plain language, with no developer commands (
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | first draft |
+| 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: E8 "same sound sources" and the affected benchmarks (M-9); E1b and E3 strengthened (m-10); B-PRINT and B-BULK added; milestone gate 3 includes transitive licences and the similarity scan (M-6, M-10) |

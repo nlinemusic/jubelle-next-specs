@@ -4,12 +4,12 @@
 |---|---|
 | ID | ARCH-001 |
 | Title | Product architecture: engine, application, commercial infrastructure |
-| Status | **Draft** |
-| Version | 0.1 |
+| Status | **Reviewed (agent)** (not yet approved by the owner) |
+| Version | 0.2 |
 | Date | 1 Dec 2026 |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), environment ENV-A |
-| Reviewers | none yet (an agent review is needed before "Reviewed (agent)") |
-| Inventory areas covered | all: NOT, ENG, PLY, FIL, APP, WFP, ARR, CND, COM, BUG (the final IDs come from `FEATURE_INVENTORY.md`, session A1b, which wasn't written when this draft was; §16 maps the feature-brief sections instead) |
+| Reviewers | R2 (`sessions/2026-12-01-R2-review-architecture.prompt.md`; findings in `reviews/ARCHITECTURE-review-R2.md`; Blocker and Major fixes applied in v0.2) |
+| Inventory areas covered | all: NOT, ENG, PLY, FIL, APP, WFP, ARR, CND, COM, BUG. §16 maps the feature-brief sections to layers; the ID-level mapping of `FEATURE_INVENTORY.md` (Draft 1) to milestones is in `ROADMAP.md` §7a and, item by item, in `reviews/ARCHITECTURE-review-R2.md` Appendix A |
 | Companion documents | `ROADMAP.md`; `architecture/BENCHMARKS-AND-TESTING.md` |
 
 This document follows the section structure of `specs/SPEC-000-process.md`, adapted for an architecture. Its requirements are numbered `ARCH-R-xx`. Later SPECs refine them and may not contradict them unless this document is revised first.
@@ -114,8 +114,8 @@ The names below are our own working names for build targets.
 | L4 | `engrave` | the staged layout pipeline (§4.6), caches, incremental relayout, collision and magnetic layout | `present`, `model`, `analysis`, `text` |
 | L4 | `text` | font manager, SMuFL metadata, glyph metrics, text shaping (HarfBuzz), line breaking for text | `core`, FreeType, HarfBuzz |
 | L5 Rendering | `render` | display list; back-ends: screen raster, PDF, SVG, PNG; hit-testing index | `engrave`, `text`, Skia |
-| L4 | `perform` | playback interpretation: repeat unrolling, tempo map, swing, articulations, ornaments and jazz articulations, dynamics, expression maps, chord-symbol playback → performance events | `model`, `analysis`, `present` (for repeat switches only), `core` |
-| L5 | `audio` | real-time engine, graph and mixer, built-in sampler, SFZ, plug-in host client, MIDI I/O, offline render, limiter, dither | `core`, `platform`, audio deps |
+| L4 | `perform` | playback interpretation: repeat unrolling, tempo map, swing, articulations, ornaments and jazz articulations, dynamics, expression maps, tuning and temperaments, seeded humanisation (off by default), chord-symbol playback, audio-track sync points → performance events | `model`, `analysis`, `core` (repeat switches are model data, so `perform` does not depend on `present`; R2 m-2) |
+| L5 | `audio` | real-time engine, graph and mixer, built-in sampler, SFZ, built-in effects (reverb, EQ, compressor), audio-file playback (audio tracks), plug-in host client, MIDI I/O, offline render, limiter, dither | `core`, `platform`, audio deps |
 | L5 | `pluginhost` (separate executable) | loads VST3 (later CLAP, AU) plug-ins out of process | VST3 SDK, `core` |
 | L5 | `export` | jobs for PDF / SVG / PNG / MusicXML / MIDI / audio / stems / video / librarian export | `render`, `audio`, `perform`, `interchange`, `persist` |
 | L4 | `arrange` | Big Band Harmony, explode and implode, fill with slashes, realise chords: generators that produce *proposed transactions* | `edit`, `analysis`, `model` |
@@ -124,10 +124,12 @@ The names below are our own working names for build targets.
 | L7 Commercial | `commercial` | licensing and activation, updater client, crash reporter, diagnostics bundle, telemetry, third-party notices | `core`, `platform`, crypto |
 
 **ARCH-R-01:** Dependencies MUST point only downwards or sideways within the same layer, as in the table. A build check MUST reject:
-- any engine module (L0–L5, `arrange`, `scripting`) that links or includes the UI toolkit;
+- any engine module (L0–L5 and `arrange`) or `scripting` (L6, but toolkit-free) that links or includes the UI toolkit;
 - any include of `app` from below.
 
 **ARCH-R-02:** The engine (L0–L5 plus `arrange` and `analysis`) MUST build and pass its tests with no UI toolkit installed, on Windows and macOS. It SHOULD also build on Linux for CI and fuzzing convenience (not a shipped platform).
+
+**ARCH-R-64 (added in v0.2, R2 m-9):** The engine's task scheduler MUST also run in a **single-threaded mode** (every job run inline or on one cooperative loop), and engine file access MUST go only through the `platform` file interface. This keeps the future browser companion (FB §AK: "buildable without the GUI toolkit and without threads") possible. It is tested by running the engine test suite once in single-threaded mode.
 
 **ARCH-R-03:** A command-line harness (`jubelle-cli`, not shipped to customers initially) MUST expose import, save, load, layout, PDF/PNG/SVG export, MIDI and audio render, and benchmarks over the engine, so that every engine milestone can be tested and benchmarked before the UI exists.
 
@@ -246,13 +248,16 @@ The model is **not** the home of derived data: layout geometry, the condensed pr
 - **Editing operations library** (SPEC-021): every editing command (note input steps, delete, copy and paste with merge rules, transpose, respell, regroup rhythms, explode and implode…) is a pure function from (snapshot, selection, parameters) to a list of primitive operations, so it is testable without UI.
 - **Linked passages** (REQ): links are model data. Propagation is an edit-layer rule. After an operation on a linked source, the edit layer computes the follower operations for the enabled edit categories (rhythm, durations, articulations, dynamics, slurs…). It adds them to **the same transaction** and preserves "your own" differences. This keeps propagation undoable as one step and keeps the model free of behaviour.
 - **Condensing edits** (CR "Editing"): clicks on condensed staves resolve to the real notes through the presentation's mapping (§5.5). Edits always change the real music.
+- **Large edits** (MusicXML or MIDI import, Big Band Harmony apply, Apply Part Layout to all parts, whole-score transpose, large pastes, Find and Select bulk changes) follow ARCH-R-58 (§6): their operations are computed off the UI thread and only applied there.
+- **Numbering (D-009):** editing operations are SPEC-021; transactions, undo, the journal and recovery are one specification, SPEC-020 (which absorbs the roadmap's former SPEC-022).
 
 ### 5.3 Autosave, journal and recovery
 Design reasoning: periodic "autosave a full copy" loses up to one interval of work and costs a full serialisation each time. A **write-ahead journal** of committed transactions loses at most the last un-flushed transaction, costs time proportional to the edit, and doubles as a crash-forensics aid. This is the classic database recovery technique (write-ahead logging), restated for documents.
 
 - **ARCH-R-16:** For every open document, the `persist` layer MUST keep a **journal**: an append-only file in local application data, not in the project folder. Reasons: speed, and keeping it away from cloud-sync clients. Contents:
   - a header with the document identity and the base file's content hash;
-  - one record per committed transaction: the serialized primitive operations, a sequence number and a CRC-32C.
+  - one record per committed transaction: the serialized primitive operations, a sequence number and a CRC-32C;
+  - the journal **format version** and the model **schema version** (ARCH-R-11) in the header. A journal written by a different application version (for example, a crash followed by an update before the next start) is replayed only if the running version can read that schema; otherwise the user is told plainly, and the journal and checkpoint are kept untouched for the matching version (R2 m-4).
 - **ARCH-R-17:** Journal appends happen on a background I/O thread. They are flushed (fsync, or `F_FULLFSYNC` on macOS) at most **1 s** after a commit, and immediately on idle, on focus loss and before risky actions (loading a plug-in, starting an export). Target: ≤ 1 ms of UI-thread cost per transaction (only an enqueue).
 - **ARCH-R-18:** **Checkpoints:** every N transactions or T minutes (defaults 500 or 5 min `[confirm]`), a full snapshot is serialized in the background to a recovery checkpoint. The journal then restarts from it, which bounds recovery time.
 - **ARCH-R-19:** **Recovery:** at start-up, journals without a clean-close marker are found. For each one, Jubelle loads the base file (or the checkpoint), replays the records up to the last valid CRC, validates the invariants, and offers the user a plain choice:
@@ -268,18 +273,22 @@ Design reasoning: periodic "autosave a full copy" loses up to one interval of wo
   - a plug-in host crash (which doesn't touch the document at all).
 
   These are tested by fault injection (BENCH-T §3.6).
+- **Saving with plug-ins (R2 m-13):** plug-in state is requested from the host process at save time with a short deadline. If the host is hung or crashed, the save uses the last state the host reported (or the state loaded from the file) and says so; a plug-in never blocks or fails a save.
+- **Temporary files** left by an interrupted save are recognised by name and removed (or offered for recovery if newer than the target) at the next start.
 - **Safe mode:** after two consecutive crashes within 60 s of start-up, the app offers to start with plug-ins disabled and the default workspace. Recovery still runs.
 
 ### 5.4 File I/O
 | Area | Design | SPEC |
 |---|---|---|
 | Native project format | §11 | SPEC-010 |
-| Project folders and library | §11.4 | SPEC-011 |
+| Project folders and library | §11.4 | SPEC-010 (absorbs the former SPEC-011, D-009) |
+| Printing to system printers, print preview, booklet and two-sided options (ENG-038) | §5.7 print back-end (ARCH-R-61) | SPEC-052 |
+| Audio tracks: a recording aligned to the score (PLY-018) | §5.9 (ARCH-R-63) | SPEC-065 |
 | MusicXML import and export | §13.1 | SPEC-012 |
 | MIDI import and export | §13.2 | SPEC-013 |
 | PDF, SVG, PNG export | through `render` back-ends; vector PDF with embedded font subsets (OFL fonts permit embedding; LR-07) | SPEC-051 |
 | Audio export | offline render of the same audio graph; WAV (own writer), FLAC (libFLAC), Ogg Vorbis and Opus (BSD libraries), MP3 and AAC through OS encoders where available (see the MP3-on-macOS gap in §14); 16-bit dithered with a seeded generator; repeated exports bit-identical; stems and drum-component stems (REQ §6) | SPEC-073 |
-| Video export | static pages rendered by `render` at the chosen resolution; audio from offline render following the page sequence, with ~20 ms crossfades at joins; muxed with **platform encoders** (Media Foundation on Windows, AVFoundation on macOS), avoiding FFmpeg (LGPL, DN-06) and bundled patented codecs (LR-10) | SPEC-053 |
+| Video export | static pages rendered by `render` at the chosen resolution; audio from offline render following the page sequence, with ~20 ms crossfades at joins; muxed with **platform encoders** (Media Foundation on Windows, AVFoundation on macOS), avoiding FFmpeg (LGPL, DN-06) and bundled patented codecs (LR-10). The encoder's start-up delay (priming) MUST be compensated so that the sound is sample-aligned with the WAV export (FB §AE). Windows "N" editions ship without Media Foundation codecs unless the Media Feature Pack is installed: the app detects this and explains it plainly, for video, MP3 and AAC alike `[confirm]` (R2 m-8) | SPEC-053 |
 | Librarian export | numbered part files, instrumentation list, folder index (FB §R) | SPEC-054 |
 
 **ARCH-R-22:** Every export is a background **job**:
@@ -305,6 +314,7 @@ Exports never happen automatically (REQ).
 
   Layout interaction is bounded: at most 3 re-layout passes, then the result is frozen (CR "Layout interaction"). Never in parts. Never saved, played or exported to MusicXML or MIDI.
   - Budgets (CR goal 6): ≤ 2 ms added per edit; ≤ 10% added to full layout of a 39-staff score.
+- **Build order (R2 M-2):** the minimal `present` needed by engraving (the full-score layout, the style model and the settings resolver below) is built in roadmap milestone M06, before any engraving stage uses it. Parts, custom layouts, house styles and part preparation extend it in M08; condensing extends it in M16.
 - **Settings resolution** follows one pattern everywhere, so that the Properties panel can show "value / default / Use default" (FB §AD): built-in default → house style → score → instrument or family → layout → passage → element. Each resolved value records its **source level**. The same resolver serves articulation playback (passage → instrument → score → default; FB §Z).
 
 ### 5.6 Engraving and layout pipeline
@@ -322,20 +332,29 @@ Stage order follows how a copyist works: draw the symbols, space each bar, decid
 | S2 Horizontal spacing | S1 | per measure: a spring-and-rod model (ideal widths from duration, minimum widths from shapes, cross-staff alignment of simultaneous events) | Gourlay 1987; Gould ch. "Spacing"; owner's "custom spacing" controls feed the spacing parameters |
 | S3 Line breaking | S2 widths, breaks and locks, "measures per system" rules | system boundaries | total-fit dynamic programming over measure sequences (Hegazy & Gourlay; Knuth & Plass), cost = deviation from ideal stretch plus penalties; forced and forbidden breaks; Apply Part Layout breaks honoured |
 | S4 System finishing | S3, S1 | per system: justified x positions; beams (slopes, cross-staff), ties, slurs (curves avoiding shapes), tuplets, articulations, ornaments, jazz-articulation symbols, spanner segments, lyrics, chord symbols, fretboards, multimeasure rests | Gould for each element |
-| S5 Vertical layout | S4 | per system: staff distances from **skylines** (upper and lower outline profiles), minimum distances by house style, hide empty staves, condensed staff sets | skyline approach chosen for exactness and speed (O(width)) |
+| S5 Vertical layout | S4 | per system: staff distances from the **upper and lower envelopes** of each staff's shapes (piecewise-constant outline profiles, sometimes called "skylines" in computational geometry), minimum distances by house style, hide empty staves, condensed staff sets | the envelope of a set of boxes is a textbook computational-geometry construction (the "skyline problem"; upper envelopes, de Berg et al., *Computational Geometry: Algorithms and Applications*); the closest distance between two staves is then the minimum gap between one staff's lower envelope and the next staff's upper envelope, computed by merging the two sorted breakpoint lists in O(width). Chosen for exactness (real outlines, not bounding boxes) and speed |
 | S6 Collision and magnetic layout | S4–S5 | final positions of markings | the joint layout system (FB §AA): priority table, small vertical moves then limited sideways nudges (default ½ space, max 2), magnetic rows, "keep my position" locks; deterministic from defaults each time (no creep); bounded passes |
 | S7 Page layout | S5–S6, frames, page settings | pages: system placement, vertical justification, page breaking (DP), frames and title pages, headers and footers, page numbers; parts: page-turn plans (FB §W) | page-turn optimisation is a solver over S7 inputs, applied as model edits (breaks) only after the user's review |
 
 - **ARCH-R-24, caching:** each stage's output is cached with a key = (input revisions of its scope, relevant style hash, font hash). A change set invalidates by region:
   - S0–S2 for the measures and staves touched (plus the measure after, for courtesy accidentals and ties);
-  - S3 from the first affected system onwards, **stopping when the new break sequence re-joins the old one** (the classic "re-synchronisation" trick);
-  - S4–S6 for affected systems;
+  - S3 as described below;
+  - S4–S6 for systems whose measures, breaks or widths changed;
   - S7 for affected pages.
+
+  **S3 and incremental line breaking (corrected in v0.2, R2 M-7).** v0.1 said S3 could stop "when the new break sequence re-joins the old one". That shortcut is only valid for a *first-fit* (greedy, left-to-right) breaker. With *total-fit* breaking (Knuth & Plass; Hegazy & Gourlay), the chosen breaks are the cheapest path through the whole segment, so a change late in a segment can move breaks *earlier* than the edit, and the shortcut would make incremental layout differ from from-scratch layout (breaking ARCH-R-24's own test). The correct incremental scheme is:
+  - line breaking runs independently per **break segment**: the stretch between two forced breaks (user system or page breaks, section breaks, flow starts, locked systems);
+  - within the affected segment, the dynamic-programming table for the measures before the first changed measure is reused (forward costs there do not depend on later measures); the table is recomputed from the first changed measure to the segment end, and the optimal path is re-traced. This is exact, and cheap (linear in the segment length times the maximum measures per system);
+  - systems whose break positions are unchanged keep their S4–S6 results;
+  - the same reasoning applies to page breaking in S7 if it uses a total-fit method.
+
+  **Owner trade-off `[owner]` (Q18):** a total-fit breaker may move systems *before* an edit, which can conflict with the owner's "only affected systems move" (ENG-051). SPEC-034 MUST offer and compare, deterministically (layout stays a function of the snapshot and style only, never of edit history): (a) total-fit per segment (best spacing; earlier systems in the same segment may move); (b) first-fit (systems before an edit never move; spacing is less even); (c) total-fit with short segments created by the user's own locks. The default is decided by the owner after seeing PDFs of both on their own charts.
 - **ARCH-R-25, priority:** the layout scheduler lays out **visible pages first**. It finishes the rest in the background, cancels stale work when a newer snapshot arrives, and never blocks the UI thread beyond its frame budget.
 - **ARCH-R-26, determinism:**
   - layout uses `double` arithmetic with value-changing compiler optimisations off (no fast-math, no FMA contraction);
   - **all break and placement decisions compare quantised values** (fixed-point at 1/1024 staff space `[confirm]` in SPEC-032), so tiny floating-point differences between compilers or platforms can't flip a system break;
-  - no iteration over unordered containers affects output.
+  - no iteration over unordered containers affects output;
+  - no platform math-library transcendental functions (`sin`, `cos`, `pow`, `exp`, `atan2`…) in any value that feeds a break or placement decision, because MSVC's and Apple's libraries may differ in the last bit; such decision paths use our own deterministic implementations or exact arithmetic, and ties at a quantum boundary are broken by a fixed rule (R2 m-5).
 - **ARCH-R-27, convergence:** every iterative stage (condensing ↔ layout, collision passes) has a fixed maximum number of passes and freezes the last result. Layout must never loop (CR).
 - **Manual adjustments** (offsets, locks, breaks) are model data. They always win, and they become obstacles for automatic placement (FB §AA).
 
@@ -351,6 +370,7 @@ Stage order follows how a copyist works: draw the symbols, space each bar, decid
 - **ARCH-R-28:** The **same display list** feeds the screen, PDF, SVG, PNG and video frames. Only the back-end differs, so the screen matches print (WYSIWYG) by construction. Never-printed layers are dropped by the print and export back-ends (FB §Z, §AA: hidden lines, timeline markers).
 - **Screen:** tiles of the page are rasterised per zoom level on worker threads (Skia CPU raster, or GPU where available), and the canvas composites them. Selection and hover overlays are drawn separately so that a selection change doesn't re-rasterise music.
 - **Hit testing:** a spatial index (R-tree or uniform grid) per page, built from display-list bounds and exact outlines, maps a point or rectangle to model IDs and to condensed-note resolution (CR "Selection").
+- **ARCH-R-61, printing (added in v0.2, R2 M-4):** printing to system printers (ENG-038; BR §3 "professional PDF and print output") is a fifth back-end of the same display list. Print preview shows the display list's pages as they will print. Preferred route: the platform print system (Windows print dialog and XPS/GDI print path; macOS `NSPrintOperation`) receives either our vector PDF (where the platform accepts PDF) or vector drawing commands from the display list, never a screen raster. Booklet imposition and two-sided printing (odd and even page handling, as already used for page turns) are page-arrangement steps before the back-end. Printing never changes layout. Specified in SPEC-052; built in M12 (print and preview) and M15 (print dialog options).
 - **Fonts:** all music and score text is shaped with HarfBuzz and rasterised from FreeType outlines (or Skia's equivalent) from **bundled** font files. This gives the same metrics on Windows and macOS. A missing font produces a visible notice and is never silently replaced in the saved score (FB §X).
 
 ### 5.8 Playback interpretation (`perform`)
@@ -365,6 +385,9 @@ Converts a snapshot into a **performance**: per-instrument streams of note and c
 | P4 Dynamics | ppp–fff to dB per instrument family; hairpins as continuous curves; VST3 instruments follow the same steps | FB §C |
 | P5 Device mapping | per instrument: built-in sampler parameters, or for plug-ins: key switches and expression maps, CC, **per-note expression** (VST3 Note Expression; MIDI 2.0 per-note pitch bend, or MPE where needed) so that a bend never affects other notes on the same instrument (FB §X); glide range limits per plug-in, with stepped fallback (FB §R) | FB §D, §R |
 | P6 Chord-symbol and rhythm playback | optional | inventory baseline |
+| P7 Tuning and temperaments (added in v0.2) | each note's sounding pitch in cents from the chosen tuning system or temperament and from microtonal accidentals (NOT-051); delivered as per-note pitch offsets through the same per-note expression path as P5 | PLY-032, NOT-051 (professional baseline, OD-01) |
+| P8 Humanisation (added in v0.2) | seeded timing and velocity variation, off by default; never changes notation | PLY-023 |
+| P9 Audio-track sync (added in v0.2) | sync points (score position ↔ recording time) become tempo-map constraints so that the score follows a recording, or the recording is played against the score | PLY-018; ARCH-R-63 |
 
 - **ARCH-R-29:** `perform` MUST be a pure function of (snapshot, playback settings, seed), so that it is deterministic and testable through onset-time assertions. Any humanisation is seeded and off by default (FB §Y: "no random timing").
 - **ARCH-R-30, incremental:** after an edit, only the affected time range (after repeat unrolling) is re-interpreted. Target ≤ 50 ms to have updated events ready, with no audible glitch during playback. The audio thread switches to new event blocks at block boundaries.
@@ -377,7 +400,7 @@ Converts a snapshot into a **performance**: per-instrument streams of note and c
   - buses (reverb and so on) feed the master, then a look-ahead **limiter** that never goes above −1 dBFS and leaves quiet music untouched (FB §J), then the device.
 - **Levels:** a per-instrument gain table targeting about −20 dBFS RMS on a defined test note (owner decision P1, FB §D). Ensemble trim. Plug-in trims.
 - **Instrument hosting:**
-  - built-in sampler for SF2/SF3 (an own implementation from the public SoundFont 2 specification, which avoids FluidSynth's LGPL, DN-06);
+  - built-in sampler for SF2/SF3 (an own implementation from the public SoundFont 2 specification, which avoids FluidSynth's LGPL, DN-06). **Clean-room note (R2 m-7):** SF3 (SoundFont with Ogg Vorbis-compressed samples) is a de facto extension that originated in another notation program's project. SPEC-071 MUST describe it only from public, non-source documentation and from example files, cite that documentation, and never consult any program's SF3 reading code `[confirm]` that such public documentation exists; otherwise SF3 is specified from black-box study of files only;
   - SFZ through sfizz (BSD-2);
   - VST3 instruments and effects out of process (§12.7);
   - CLAP later (MIT); Audio Units on macOS later; VST2 never (not licensable).
@@ -385,6 +408,9 @@ Converts a snapshot into a **performance**: per-instrument streams of note and c
 - **MIDI I/O:** device enumeration and hot-plug; input for note entry, step-time and real-time recording, and tempo tapping (with delay calibration); output to external devices; through libremidi.
 - **Offline render:** the same graph, driven by a render clock faster than real time (or real time for plug-ins that require it). Bit-identical for the built-in sampler; plug-in determinism depends on each plug-in, and this is documented.
 - **Stems and drum components:** each stem or component group is a separately routed render of the relevant voices. Drum-kit components are mapped through the drum-kit definition (REQ §6).
+- **Built-in effects (added in v0.2, R2 M-5; PLY-028):** reverb, EQ and compressor as our own DSP (from public DSP literature, e.g. feedback-delay-network reverbs and the RBJ "Audio EQ Cookbook" biquads), usable as channel inserts and on buses, real-time safe under ARCH-R-34. Third-party VST3 effects remain available through the plug-in host. Specified in SPEC-076; built in M10.
+- **ARCH-R-63, audio tracks (added in v0.2, R2 M-5; PLY-018, BR §3 "audio synchronization … where feasible"):** a score MAY hold audio tracks: a reference to an audio file stored in the project folder (project-relative path, never inside the score file), a gain and mute, and a list of **sync points** anchored to musical time (ARCH-R-05). The model stores only the reference and the sync points (SPEC-001 extension `[confirm]`); `audio` plays the file as a source in the graph, streamed from disk on a non-RT thread with RT-safe hand-over; `perform` P9 uses the sync points. Manual sync points come first; automatic alignment (tempo detection) is a later extension. Specified in SPEC-065; built in M23 (scope per OD-27).
+- **Hybrid audio (FB §M; PLY-137):** real-time rendering wherever interaction needs it; a cached offline render of unchanged regions MAY be used for heavy plug-in sets, keyed by the snapshot region, the instrument setup and the plug-in states, and invalidated automatically by any change set touching it. Never used when invalidation can't be proved.
 - **Device and latency:** WASAPI shared and exclusive on Windows, CoreAudio on macOS; ASIO only if the owner signs Steinberg's agreement (DN-05). Buffer size and sample rate are configurable; the default buffer is 256 frames `[confirm]`.
 
 ### 5.10 The application
@@ -393,7 +419,7 @@ Converts a snapshot into a **performance**: per-instrument streams of note and c
 | Windows and documents | several documents open; each document can have several views (score, a part, split views); a document-level controller owns the transaction manager and the snapshot publisher | SPEC-090 |
 | **Command registry** | **every user action is a registered command**: ID, plain-language name, category, icon, enabled and checked predicates, parameters, scripting exposure, Learning Center link. Menus, toolbars, shortcuts, the command search, context menus, profiles, scripting and accessibility all read the registry. Its completeness test is the "no command disappears" test (FB §T, §P) | SPEC-090 |
 | Score canvas | page view and continuous view; tiled rendering (§5.7); smooth scroll and zoom; selection overlays; drag editing with live preview against a scratch transaction | SPEC-091 |
-| Note input | computer keyboard, mouse, MIDI step-time, MIDI real-time; input state machine in `edit` (testable headless); profile-specific key maps | SPEC-093 |
+| Note input | computer keyboard, mouse, MIDI step-time, MIDI real-time, on-screen piano keyboard and fretboard (NOT-086); input state machine in `edit` (testable headless); profile-specific key maps; out-of-range note colouring from the instrument ranges in `analysis` (APP-049) | SPEC-093 |
 | Menus, shortcuts, toolbars | data-driven by the active workflow profile | SPEC-092 |
 | Workflow profiles | a **profile is data**: shortcut map, menu arrangement, toolbar order, note-input preferences, default settings; Jubelle, "MuseScore-style", "Finale-style", "Noteflight-style" (names pending DN-10); user changes stored per profile, with "Restore defaults"; anything unplaced goes to a fallback menu (FB §P). Profiles imitate *behaviour only*: no copied artwork, icons, wording or screen designs (LR-08) | SPEC-092 |
 | Palettes | searchable item catalogue (e.g. "jazz turn") applying commands | SPEC-094 |
@@ -403,6 +429,10 @@ Converts a snapshot into a **performance**: per-instrument streams of note and c
 | Project library | browse categories and projects; New Score dialog integrated with categories and templates; "Add to Projects" for outside files (copies, never moves); duplicate detection; project pictures | SPEC-095 |
 | Templates | data packages (instruments, order, brackets, house style, page format); re-authored independently (FB §X); Save as Template (the source score is never modified) | SPEC-099 |
 | Preferences | §8.6 | SPEC-090 |
+| **Workspaces and customisation** (added in v0.2, R2 M-4; APP-011, APP-027, APP-037; BR §7 "accessibility and customization") | **ARCH-R-62:** a *workspace* is data: which panels are shown, docked or floating, their sizes and positions, toolbar contents and order, palette selection and order, and the canvas view settings. Workspaces are named, saved per user (not in the score), switchable at any time, with "Restore defaults". A workspace is independent of the workflow profile (which owns shortcuts, menu arrangement and note-input preferences), so the two combine freely. The shortcut editor edits the active profile's shortcut map and reports conflicts. Panel docking comes from the UI toolkit (DN-01); the workspace format is toolkit-neutral, so it survives a toolkit change (ARCH-R-57) | SPEC-092 (shortcuts), SPEC-105 (workspaces and customisation) |
+| Recent files, version history (added in v0.2; FIL-027, FIL-025) | Recent: the last saved scores by real save time (FB §AF), kept in user settings. Version history: a browsable list of the project's Backups (§11.3) with "Open as copy" and "Restore as current" (never overwriting without a backup); no separate version store | SPEC-095 |
+| Tooltips, tips and sample scores (added in v0.2; APP-045, APP-046) | tooltips and tips come from the command registry and the settings schema (ARCH-R-43), so every command and setting has one; sample and tutorial scores are bundled content with verified licences (BENCH-T BT-R-05) | SPEC-100 |
+| Dialog memory (APP-048) | export and print dialogs remember their last settings per score and per user, through the settings schema | SPEC-094 |
 | Learning Center | bundled offline content (guides, tutorials, shortcuts, instrument ranges and transpositions with ensemble presets read from templates); full-text search index built at build time; guides can highlight or run commands | SPEC-100 |
 | Report a Bug | §10.6 | SPEC-101 |
 | Accessibility | §8.9 | SPEC-902 |
@@ -444,6 +474,12 @@ flowchart TB
 ```
 
 - **ARCH-R-31, single writer:** the model is mutated only on the UI thread. Reasons: edits are short (budget ≤ 2 ms of model work); this removes all write-write races; and readers on other threads use immutable snapshots, so they never need locks on the model.
+- **ARCH-R-58, large transactions (added in v0.2, R2 M-8).** ARCH-R-31's ≤ 2 ms holds for ordinary edits, but some single user actions produce tens of thousands of primitive operations (MusicXML import of a large score, BBH apply, Apply Part Layout to all parts, whole-score transpose, large pastes, bulk Find and Select edits). Running them wholly on the UI thread would freeze the window for seconds. Therefore:
+  1. **Compute off the UI thread.** The operation list is computed on a worker from an immutable snapshot (editing operations are already pure functions of the snapshot, §5.2), with progress and Cancel shown to the user.
+  2. **Apply on the owner thread, with a revision check.** If the document's revision is unchanged, the ready list is applied as one transaction. If the user edited meanwhile, the computation is re-run on the new snapshot (or the user is asked), never applied blindly. While a large edit is being computed, further edits to the same document are either queued or the editor is put in a clearly shown "working…" state `[confirm]` in SPEC-020.
+  3. **New documents are built off the UI thread.** An import into a new document builds the model on a worker as an unpublished document and is adopted by the UI thread with one pointer swap; it needs no UI-thread transaction at all.
+  4. **Apply cost** is bounded by the primitives' apply speed: target ≤ 100 ms on the UI thread for 100,000 primitives `[confirm]` in SPEC-020 after measurement; above that, the UI shows a progress state rather than freezing. Undo of such a transaction has the same budget.
+  5. **Memory:** the undo record of a large transaction counts against the undo budget (ARCH-R-15); an import into a new document starts with an empty undo history.
 - **ARCH-R-32, snapshot publication:** an atomic pointer swap to a reference-counted snapshot. Reclamation is deferred; snapshots are freed on a non-real-time thread.
 - **ARCH-R-33, background work:** layout, rasterisation, playback preparation, analysis and export run on a work-stealing pool with **priorities**: interactive (visible-page layout, tiles) > preparation > background (full-document layout, proofread) > export. Every job carries the snapshot revision and checks a cancellation token, so stale work is cancelled when a newer revision supersedes it. Editing always runs ahead of background work (FB §M).
 - **ARCH-R-34, real-time audio thread:** MUST NOT:
@@ -455,7 +491,8 @@ flowchart TB
   - call into code that may do any of these.
 
   Communication uses wait-free single-producer single-consumer queues and atomics. New event blocks and graph changes are prepared off the RT thread and swapped in at buffer boundaries. Retired objects go back to a non-RT thread for freeing. (Bencina 2011.) Enforcement: an RT-safety test build that traps allocation on the audio thread.
-- **ARCH-R-35, plug-ins:** plug-in DSP runs in the plug-in host process on its own RT thread, synchronised per buffer through shared memory and a wake-up primitive. This costs one buffer of latency in out-of-process mode (§12.7). A plug-in crash or hang (detected by a watchdog with a deadline per buffer) silences that plug-in, keeps the rest of the mix playing, and shows a plain message.
+- **ARCH-R-35, plug-ins:** plug-in DSP runs in the plug-in host process on its own RT thread, synchronised per buffer through shared memory and a wake-up primitive. This costs one buffer of latency in out-of-process mode (§12.7). The main audio thread never waits for a host process: it signals the host and reads the block the host completed for the previous buffer (pipelining), so ARCH-R-34 holds. A host that misses its deadline contributes silence for that buffer (counted and reported as a dropout of that plug-in only). A plug-in crash or hang (detected by a watchdog) silences that plug-in, keeps the rest of the mix playing, and shows a plain message.
+- **Third-party DSP inside our process** (sfizz, codecs) must also pass the RT-allocation trap; if it can't, it runs in the plug-in host process like a plug-in (R2 note).
 - **MIDI input** is timestamped at arrival and routed both to the RT thread (for live monitoring) and to the UI thread (for note input).
 
 ---
@@ -557,7 +594,7 @@ See §9.2.
 - Target: WCAG 2.2 AA principles applied to desktop software `[owner]` confirm the level.
 
 ### 8.10 Localisation
-- All user-visible strings are keyed. Plurals and parameters use ICU-style message formats. Right-to-left is not planned.
+- All user-visible strings are keyed. Plurals and parameters use ICU-style message *syntax*. This does not imply adopting the ICU library: ICU is under the Unicode License v3, which is not on the pre-approved list in `DEPENDENCIES.md`, so using ICU (directly, or through Skia's or Qt's optional ICU features) needs a register entry and owner approval first (R2 M-10). Right-to-left is not planned.
 - English first; languages `[owner]`.
 - Learning Center content is localisable per language bundle.
 - Musical terms in the score (e.g. "a2", "Solo", "unis.") are **style settings**, not interface strings.
@@ -570,6 +607,10 @@ See §9.2.
 - Fuzzed parsers for every file format we read (BENCH-T §3.5).
 - Secrets only in the OS secure store (FB §AD).
 - The release signing key never in the repository, logs or a conversation (FB §U).
+
+### 8.12 Provenance and clean-room gates (added in v0.2, R2 M-6; BR §9, LR-01, LR-03)
+- **ARCH-R-59, provenance record per module:** every module (§4.1) and every build target in the implementation repository MUST carry a machine-readable provenance record with: its originating SPEC IDs and their status at implementation time; the authoring environment and session IDs; its dependencies (by `DEPENDENCIES.md` ID); its licence; its implementation history (commits mapped to sessions, with AI involvement and the owner's or a human's meaningful contributions noted); its test IDs; and any external references used (standards, literature). CI MUST fail when a module lacks a record, cites a SPEC not in `Reviewed (agent)` or `Approved (owner)` status, or links a dependency not in the register. The records feed `PROVENANCE.md`. Nothing in them claims that AI output is owned or legally safe (BR §9; LR-01).
+- **ARCH-R-60, similarity scan:** a similarity scan of new code against MuseScore and other GPL notation code (LR-03; COM-048) MUST run in an **isolated verification environment** that is the only place holding the comparison corpus and that reports only match / no-match with locations in *our* code, never the matched foreign text. It runs before each milestone is marked "built and tested" (BENCH-T §4) and before every release. The tool is built and validated in M01, before the first engine code is merged. A match blocks the milestone until a human reviews it. The scan's limits are documented: no result is a legal clearance.
 
 ---
 
@@ -593,13 +634,15 @@ See §9.2.
 ### 9.2 Performance budgets per operation (normative targets)
 Reference machines `[owner]`: **RM-W**, the owner's Windows PC (specification to be recorded), and **RM-M**, a mid-range Apple-silicon Mac (M1 or later, 16 GB). Corpus documents are as in `BENCHMARKS-AND-TESTING.md` §2. Times are wall clock, median of 10 runs; p95 is also reported.
 
-| Operation | Document | Budget | Current Jubelle observation (FB §M, black-box) |
+**How to read the last column (corrected in v0.2, R2 M-9):** it is *context only*. Most entries there measure a **different operation** from the budget in the same row (for example "open + PDF" against "open → first page visible", or "open + MIDI" against "MIDI export" alone), on a 39-staff, 285-bar score rather than ORCH-40×300. They MUST NOT be read or reported as speed-ups. Every comparison with current Jubelle is made only under the equivalence rules of `BENCHMARKS-AND-TESTING.md` §1.1 (BT-R-01), with both programs doing the same job on the same file and machine.
+
+| Operation | Document | Budget | Context only, not comparable: current Jubelle observation (FB §M, black-box; a different operation unless stated) |
 |---|---|---|---|
 | Open → first page visible | ORCH-40×300 | ≤ 0.8 s | open + PDF 7.1 s (39 staves, 285 bars) |
 | Open → all pages laid out | ORCH-40×300 | ≤ 2.0 s | — |
 | Save (UI-thread blocking time) | any | ≤ 16 ms | open + save 8.1 s |
 | Save (complete, background) | ORCH-40×300 | ≤ 400 ms | — |
-| Note entry: keypress → note visible | BB-18×200 | ≤ 16 ms p95 | "editing at least as responsive as the base program"; 39-staff edit ~15–20% slower |
+| Note entry: keypress → note visible | BB-18×200 | ≤ 16 ms p95 | "editing at least as responsive as the base program"; 39-staff edit ~15–20% slower; one note on a 39-staff score in ~73 ms, target < 100 ms (FB §AE) |
 | Note entry | ORCH-40×300 | ≤ 25 ms p95, ≤ 50 ms p99 | — |
 | Edit (property change) → repainted | ORCH-40×300 | ≤ 25 ms p95 | — |
 | Edit causing reflow of the rest of the score | ORCH-40×300 | visible area ≤ 33 ms; whole document in background ≤ 1 s | — |
@@ -624,7 +667,7 @@ Reference machines `[owner]`: **RM-W**, the owner's Windows PC (specification to
 ## 10. Commercial infrastructure
 
 ### 10.1 Installers
-- **Windows:** a signed MSI built with WiX (build-time only, MS-RL; D-24). Per-machine install, Start-menu entries, file associations for the native format, upgrade code for in-place upgrades, coexistence with other notation programs (its own folders and settings; FB §Q), and a clean uninstall that never deletes user projects or settings (inventory COM-024).
+- **Windows:** a signed MSI. **Tool choice needs the owner (R2 M-10, new decision Q19):** WiX v6 and later carry FireGiant's "Open Source Maintenance Fee", which organisations with more than $10,000 annual revenue must pay by sponsoring the WiX project, and v7 enforces acceptance of its EULA (docs.firegiant.com/wix/osmf, read 1 Dec 2026). A commercial Jubelle would therefore pay money for WiX v6+, which needs owner approval. Also, the MS-RL is not on the pre-approved list, and WiX custom-action binaries can end up inside the shipped MSI (D-24 `[confirm]`). Options: (a) WiX v6+ with the fee (owner approval); (b) an older WiX version without the fee, with its MS-RL terms reviewed (owner approval, and a maintenance risk); (c) another MSI or installer builder with a pre-approved licence (Inno Setup does not produce MSI, which affects COM-001's "MSI upgrade"). No installer tool is adopted until the owner decides. Per-machine install, Start-menu entries, file associations for the native format, upgrade code for in-place upgrades, coexistence with other notation programs (its own folders and settings; FB §Q), and a clean uninstall that never deletes user projects or settings (inventory COM-024).
 - **macOS:** a universal (arm64 + x86_64) app in a signed, notarised DMG (DN-09; macOS 13+ per DN-13).
 - **ARCH-R-45:** every release build MUST generate `THIRD_PARTY_NOTICES` from `DEPENDENCIES.md`. **The release fails if any shipped component lacks a recorded, verified licence.** This prevents a repeat of the FDK AAC notice problem (BR §6).
 
@@ -673,6 +716,8 @@ sequenceDiagram
 - Licensing is isolated in `commercial`. The engine has no knowledge of it.
 - **Offline activation** (a request file and a response file through another machine) is offered for studios without internet `[owner]`.
 - Fraud resistance is proportionate: signed files, no obfuscation arms race, nothing that can damage user data.
+- **Key separation (R2 m-11):** the licence-signing key (held by the licence service) and the update-signing key (held by the owner only, §10.3) are different keys; the app embeds both public keys, and a compromise of one never affects the other. Key rotation: the app accepts a short list of public keys so a key can be replaced in an update.
+- **Clock changes (R2 m-11):** subscription expiry is checked against the later of the system clock and the latest time seen in any verified licence file or server response, so setting the clock back doesn't extend a subscription; a clock that jumps forward never locks the user out of saving or exporting (ARCH-R-46).
 
 ### 10.5 Crash reporting and diagnostics
 Owner decision D7 (FB §Y):
@@ -780,6 +825,7 @@ Jubelle Projects/                 ← default on the Desktop; location configura
   An interrupted operation is completed or reverted at the next start. Duplicate names never overwrite: the user is asked, with a suggestion such as "Song Name (2)". (REQ "Project Management".)
 - The **library index** (SQLite in app data) caches project metadata for fast browsing. It is rebuilt from `project.json` files whenever needed.
 - "Add to Projects" **copies** outside files. Duplicates are detected by the original path and a content fingerprint (FB §Y).
+- **Tags and several categories (R2 m-12):** current Jubelle lets one score belong to **several categories** without copying files, and has project tags (FB §AF; APP-092). In this folder model a project folder lives in exactly one category folder. SPEC-010 MUST resolve this: the folder's category is the *home* category, and further categories and tags are metadata in `project.json`, shown as virtual groupings in the library `[owner]` confirm (Q20).
 
 ---
 
@@ -807,7 +853,7 @@ I see no strong reason to challenge D-004.
 ### 12.2 Build
 - **CMake** (BSD-3, not shipped) with presets for Windows MSVC (x64; arm64 later `[confirm]`) and macOS Apple Clang (universal).
 - **Dependencies:** pinned source archives fetched by URL with a **SHA-256 check**, into a local cache, with no network needed after the first fetch. Each one is recorded in `DEPENDENCIES.md`. Simpler and more auditable for provenance than a package manager. vcpkg (MIT) is an acceptable alternative `[confirm]`.
-- **Tests:** Catch2 (BSL-1.0) or GoogleTest (BSD-3) (D-03). RapidCheck (property-based testing; licence `[confirm]`, believed BSD-2-Clause, not verified on its licence page) or our own small generator framework.
+- **Tests:** Catch2 (BSL-1.0) or GoogleTest (BSD-3) (D-03). RapidCheck (property-based testing; BSD-2-Clause per its FreshPorts listing, checked by R2; verify the LICENSE at the pinned commit) or our own small generator framework.
 - **CI:** lean, because of the owner's budget (FB §V). Every push gets a build plus fast tests on both OSes. Heavy suites (golden images, performance, fuzzing) run nightly on a self-hosted or local machine `[confirm]`.
 
 ### 12.3 UI framework (DN-01, owner decision)
@@ -887,6 +933,12 @@ Why Qt rather than the permissive options: it has the lowest effort and risk for
 | macOS updater | Sparkle 2 | MIT (EdDSA ed25519 and delta updates supported) | new, add to the register |
 | Scripting | QuickJS | MIT | new, add to the register |
 | Accessibility (only if the custom-UI option were chosen) | AccessKit | Apache-2.0 or MIT (portions BSD-style from Chromium) | not needed with Qt |
+| Property-based testing (not shipped) | RapidCheck | BSD-2-Clause (FreshPorts listing, checked by R2 1 Dec 2026; verify the repository's LICENSE at the pinned commit) | new, add to the register |
+| ZIP reader and writer | minizip (zlib `contrib`) or our own | zlib licence | covered by D-04 only if the register says so; add explicitly |
+| Fast JSON (only if needed) | simdjson | Apache-2.0 or MIT `[confirm]` | new, add to the register before use |
+| Windows installer builder | see §10.1 | MS-RL; WiX v6+ also a maintenance fee | **needs owner** (Q19) |
+
+**Register status (R2 M-10).** None of the rows marked "new, add to the register" may be used until the coordinator has added them to `DEPENDENCIES.md` with the pinned version's licence file checked. **Transitive dependencies count:** Skia, Qt, Crashpad and Sparkle each bundle third-party code (for example, Skia's optional ICU, image codecs and expat; Crashpad's mini_chromium; Sparkle's delta-update and signature code). Each bundled component that ships MUST get its own register row, and anything outside the pre-approved licence list (for example ICU's Unicode License) needs owner approval or must be disabled in the build. ARCH-R-45's release check covers transitive components too.
 
 ### 12.9 Licence sources (checked 1 Dec 2026)
 - **Qt:** "Open source LGPL obligations", qt.io/licensing/open-source-lgpl-obligations (LGPLv3 primary; dynamic linking recommended; some parts GPL-only; source and notice duties). "Qt for Small Business", qt.io/pricing/qt-for-small-business ($618/year; ≤ €1M revenue or funding; max 3 licences).
@@ -903,6 +955,8 @@ Why Qt rather than the permissive options: it has the lowest effort and risk for
 - **WinSparkle:** a GitHub mirror page; licence not shown; documents DSA signatures only `[confirm]`.
 - **AccessKit:** github.com/AccessKit/accesskit (Apache-2.0 or MIT).
 - **Lua:** lua.org/license.html (MIT). **QuickJS:** bellard.org/quickjs (MIT).
+- **WiX Toolset (added by R2):** docs.firegiant.com/wix/osmf ("Open Source Maintenance Fee", introduced in WiX v6; organisations with annual revenue over $10,000 must sponsor the project; EULA acceptance enforced from v7; source remains under the repository's licence).
+- **RapidCheck (added by R2):** FreshPorts `devel/rapidcheck` lists BSD-2-Clause; to be checked against the repository's LICENSE at the pinned commit.
 - **Not verified here, taken from `DEPENDENCIES.md` or `[confirm]`:** FreeType (FTL), libremidi, sfizz, libFLAC, Ogg and Opus, pugixml, nlohmann/json, zlib, RtAudio, PortAudio, libsodium, Monocypher, RapidCheck, quickjs-ng.
 
 ---
@@ -963,6 +1017,11 @@ Why Qt rather than the permissive options: it has the lowest effort and risk for
 | Q15 | Out-of-process plug-ins by default (+1 buffer latency) | yes, with an in-process option | `[confirm]` SPEC-075 |
 | Q16 | Layout quantum and fixed-point choice | 1/1024 staff space | `[confirm]` SPEC-032 |
 | Q17 | Is wxWidgets' licence to be treated as pre-approved? | needs a register classification | `DEPENDENCIES.md` |
+| Q18 | Line breaking: best overall spacing (systems before an edit may move) or stability (only systems after an edit move)? (added by R2) | decide after comparing PDFs of both on your charts; see §5.6 | ENG-051 `[owner]` |
+| Q19 | Windows installer tool: WiX v6+ (maintenance fee once revenue exceeds $10,000 a year), an older WiX version (MS-RL review), or another MSI builder (added by R2) | decide before M12's installer work; no cost is incurred until then | §10.1; D-24 `[owner]` |
+| Q20 | A project in several categories at once (as in current Jubelle) alongside one physical folder per project (added by R2) | home category = folder; extra categories and tags as metadata | §11.4 `[owner]` |
+| Q21 | Scope and timing of audio tracks (score aligned to a recording), OMR and MNX, and the "professional baseline" items (OD-01, OD-27) (added by R2) | architectural homes exist; scheduled in M23 unless you move them earlier | ROADMAP M23 `[owner]` |
+| Q22 | ICU (Unicode License v3) if Qt, Skia or localisation want it (added by R2) | avoid unless a need is shown; the Unicode License is permissive, but it isn't on the pre-approved list | §8.10 `[owner]` |
 
 Contradictions found in the inputs are listed in `ROADMAP.md` §8.
 
@@ -985,6 +1044,13 @@ Details are in `BENCHMARKS-AND-TESTING.md`.
 | ARCH-R-46 | a licence-state matrix test |
 | ARCH-R-47–56 | the save-format test suite |
 | §9.2 | performance gates |
+| ARCH-R-58 | a UI-responsiveness test: importing ORCH-40×300 and applying a 100,000-primitive transaction never block the UI thread beyond the stated budget; a concurrent-edit test for the revision check |
+| ARCH-R-59 | a CI check of provenance records |
+| ARCH-R-60 | the similarity-scan gate (isolated environment), before each milestone sign-off |
+| ARCH-R-61 | print-path tests: printed (to a virtual PDF/XPS printer) page count and geometry match the PDF export |
+| ARCH-R-62 | workspace save, switch and restore tests, independent of the profile |
+| ARCH-R-63 | audio-track sync tests: onset of a sync point within 1 ms of its recording time in offline render |
+| ARCH-R-64 | the engine test suite in single-threaded mode |
 
 ## 16. Traceability to the feature brief (FB sections → layers)
 | FB section | Layers / modules |
@@ -1025,3 +1091,4 @@ Details are in `BENCHMARKS-AND-TESTING.md`.
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | first draft |
+| 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | Major fixes from `reviews/ARCHITECTURE-review-R2.md`: corrected incremental line breaking (M-7, §5.6, Q18); large transactions off the UI thread (M-8, ARCH-R-58); printing back-end (M-4, ARCH-R-61); workspaces and customisation (M-4, ARCH-R-62); audio tracks, built-in effects, tuning and humanisation, hybrid audio (M-5, ARCH-R-63, §5.8 P7–P9, §5.9); provenance records and similarity-scan gate (M-6, ARCH-R-59/60); budget table's comparison column relabelled as context only (M-9); WiX fee, ICU, unregistered and transitive dependencies (M-10, §10.1, §8.10, §12.8, Q19, Q22); minimal `present` built in M06 (M-2). Minor fixes: `perform` no longer depends on `present`; journal versioning; plug-in state at save; determinism without platform transcendental functions; envelope ("skyline") reasoning cited to computational geometry; SF3 clean-room note; video encoder priming and Windows N editions; single-threaded engine mode (ARCH-R-64); licence key separation and clock rollback; several categories and tags (Q20); D-009 numbering. Status set to "Reviewed (agent)" (no Blocker found). |

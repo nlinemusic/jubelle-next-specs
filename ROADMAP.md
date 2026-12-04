@@ -2,17 +2,17 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft** (replaces the coordinator's placeholder of 1 Dec 2026) |
-| Version | 0.1, 1 Dec 2026 |
+| Status | **Draft**, reviewed by R2 (fresh agent; `reviews/ARCHITECTURE-review-R2.md`); Major fixes applied in v0.2 |
+| Version | 0.2, 1 Dec 2026 |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Based on | `architecture/ARCHITECTURE.md` (ARCH-001), `architecture/BENCHMARKS-AND-TESTING.md`, the owner's brief of 1 Dec (BR §7–§12), the screened inputs |
 
 ## 0. Plain-language summary for the owner
-- We build Jubelle Next in **22 milestones (M01–M22)**. Each one is a finished, tested, permanent part of the final product. None is a throw-away demo.
+- We build Jubelle Next in **22 milestones up to release (M01–M22)**, plus **M23**, which holds the features you or the inputs marked "later" (for example Drop 3 voicings, string divisi in condensing, MIDI 2.0) and the professional-baseline additions awaiting your decision (OD-01). Nothing is dropped: every item in `FEATURE_INVENTORY.md` has a milestone (§7a). Each milestone is a finished, tested, permanent part of the final product. None is a throw-away demo.
 - **The score model comes first (M01).** Everything else is built on it.
 - **Before the application window exists (M12),** you will still be able to check progress. We will send you **PDFs, MIDI files and audio files** made by the new engine from your own scores (imported through MusicXML), with a short checklist.
 - **Windows and macOS are built and tested at every milestone,** not added at the end.
-- **The longest chain of work runs:** score model → editing → engraving → presentation → the editing interface → live condensing → release. The interface-toolkit decision (**DN-01**) is needed before M12 starts. If it comes late, it delays the whole plan.
+- **The longest chain of work runs:** score model → editing → engraving → presentation → the editing interface → the playback interface → Big Band Harmony → profiles, Learning Center and Report a Bug → performance certification → release (corrected by review R2; live condensing runs beside it, not on it). The interface-toolkit decision (**DN-01**) is needed before M12 starts. If it comes late, it delays the whole plan.
 
 ## 1. Principles for milestones
 1. **Production quality:**
@@ -23,7 +23,7 @@
    - every milestone ends with an **owner hands-on check** in plain language (BENCHMARKS-AND-TESTING §5);
    - a milestone is **done only when the owner confirms it** (FB §U). Until then its status is "built, tested, awaiting owner".
 3. **Both platforms:** each milestone's exit criteria include passing the Windows (MSVC x64) and macOS (universal, macOS 13+) builds and tests.
-4. **No scope reduction:** the full scope is the whole of `FEATURE_INVENTORY.md`, being written by A1b. Each inventory area is assigned below by area code and by feature-brief section letter. Once the inventory exists, its `M?` placeholders are filled in from this table (coordinator task).
+4. **No scope reduction:** the full scope is the whole of `FEATURE_INVENTORY.md` (Draft 1, 771 items). Each inventory area is assigned below by area code and feature-brief section, and **§7a maps the inventory's IDs to milestones** (the item-by-item table is in `reviews/ARCHITECTURE-review-R2.md`, Appendix A). The inventory's `M?` placeholders are filled in from these (coordinator task).
 5. **Sizes are rough and relative:**
    - **S** ≈ 2–4 weeks;
    - **M** ≈ 1–2 months;
@@ -31,6 +31,8 @@
    - **XL** ≈ 3–5 months.
 
    These are calendar estimates for AI-assisted implementation with review, and they are `[confirm]`: they will be recalibrated after M01 and M02 from measured velocity. Some milestones run in parallel (§6).
+6. **Before M02 starts (coordinator task, added by R2):** screen the allowlisted documents not yet screened (the inventory's BUG-009, BUG-010 and its "Items to confirm"), so that their issues get inventory IDs and milestones before the editing work is specified.
+7. **Clean-room gates at every milestone (added by R2):** provenance records (ARCH-R-59) and the similarity scan (ARCH-R-60) are part of "built and tested" (BENCHMARKS-AND-TESTING §4).
 
 ## 2. Milestones
 
@@ -48,10 +50,12 @@
   - the build system with pinned dependencies (SHA-256 verified);
   - CI on both OSes;
   - sanitizer builds;
-  - the provenance scaffolding (per-module SPEC reference, `THIRD_PARTY_NOTICES` generation);
+  - the provenance scaffolding: per-module provenance records checked in CI (ARCH-R-59), `THIRD_PARTY_NOTICES` generation including transitive components;
+  - the **similarity-scan** tool and its isolated environment (ARCH-R-60; LR-03; COM-048), validated before the first engine code is merged;
+  - the single-threaded engine mode (ARCH-R-64);
   - the deterministic **score generator** (BENCHMARKS-AND-TESTING §2.3).
 - **Inventory areas:** NOT (all data aspects), CND (condensing settings data), ARR (linked-passage and BBH data), PLY (playback settings data), FIL (project metadata data). FB §F, §Z (data), CR (data).
-- **SPECs:** SPEC-001 score data model (A3, in progress); SPEC-002 engine runtime (snapshots, threads, reclamation, errors, logging); SPEC-900 performance budgets and benchmark protocol; SPEC-901 test strategy and golden-test formats.
+- **SPECs:** SPEC-001 score data model (A3, in progress); SPEC-002 engine runtime (snapshots, threads, reclamation, errors, logging); SPEC-900 performance budgets and benchmark protocol; SPEC-901 test strategy and golden-test formats; SPEC-906 provenance records and similarity scan (added by R2).
 - **Depends on:** nothing. DN-02 (repositories) is needed for off-machine backup.
 - **Exit criteria:**
   - every SPEC-001 invariant has a test;
@@ -74,9 +78,10 @@
   - editing operations library: note input semantics (pitch, duration, rests, chords, voices, ties, tuplets, grace notes), delete, copy, paste with merge rules, transpose, respell, regroup rhythms, explode and implode;
   - instruments and staves operations;
   - **linked-passage propagation** with the edit categories and "your own" differences preserved;
-  - Find and Select engine (criteria, counts).
+  - Find and Select engine (criteria, counts);
+  - large transactions computed off the UI thread and applied with a revision check (ARCH-R-58).
 - **Inventory areas:** NOT (editing, selection, undo), ARR (linked passages engine), APP (Find and Select engine). FB §F, §Q, §W.
-- **SPECs:** SPEC-020 transactions, undo and change sets; SPEC-021 editing operations; SPEC-023 selection, clipboard and Find and Select; SPEC-141 linked passages.
+- **SPECs (numbering per D-009):** SPEC-020 transactions, undo and redo, change sets, the journal and recovery (one specification; its journal and recovery parts are implemented in M03); SPEC-021 editing operations; SPEC-023 selection, clipboard and Find and Select; SPEC-141 linked passages.
 - **Depends on:** M01.
 - **Exit criteria:**
   - undo exactness property test (snapshot equality) on random command sequences;
@@ -99,7 +104,7 @@
   - the project folder model (categories, project folders, `project.json`, rename and move as journalled file-system transactions, duplicates, "Add to Projects" copy and fingerprint);
   - the library index (SQLite).
 - **Inventory areas:** FIL (save, autosave, recovery, backups, format, versioning), APP (project management engine). REQ "Project Organization"; FB §G.
-- **SPECs:** SPEC-010 native project format; SPEC-011 project folders and library; SPEC-022 autosave, journal and recovery.
+- **SPECs (numbering per D-009):** SPEC-010 native project format, project folders and library (absorbs the former SPEC-011); SPEC-020's journal and recovery sections (the former SPEC-022).
 - **Depends on:** M01, M02.
 - **Exit criteria:**
   - fault-injection suite: kill at random points during save, journal append, checkpoint, rename and move; journal truncation at every byte of a sample; 0 lost committed transactions beyond the 1 s flush window, and 0 damaged saved files;
@@ -156,7 +161,11 @@
   - pipeline stages S0–S3, S5 and S7 (resolve, shape, spacing, line breaking, vertical layout, page layout) for notes, rests, chords, accidentals (with the courtesy-accidental rules engine), stems, flags, dots, beams (including cross-staff), ties, tuplets (nested), grace notes, clefs, keys, meters, barlines, multiple voices, multimeasure rests, bar numbers, instrument names, brackets and braces, hidden empty staves;
   - caching and region invalidation;
   - visible-first scheduling;
-  - determinism quantisation.
+  - determinism quantisation;
+  - **the minimal `present` that engraving needs (moved here from M08 by R2, M-2):** the full-score layout, the style model, and the settings resolver with source levels (ARCH §5.5); M08 extends it to parts and custom layouts;
+  - local meters (different time signatures per staff with the same bar length, SPEC-001's polymeter scope; NOT-084) and microtonal accidental display (NOT-051);
+  - several flows in one score: each flow starts a new system (ENG-036; titles and numbering in M08);
+  - the line-breaking modes for the owner's decision Q18 (ARCH §5.6).
 - **Inventory areas:** ENG (automatic engraving, page and system layout, staff spacing, beams and ties, spacing controls, courtesy accidentals), NOT (display of every rhythm element). FB §S (notes and rhythm), §F (courtesy accidentals).
 - **SPECs:**
   - SPEC-030 engraving pipeline overview and style model;
@@ -172,7 +181,7 @@
   - layout decisions identical on both OSes;
   - full layout of ORCH-40×300 ≤ 2 s; single-edit relayout ≤ 8 ms p95;
   - engraving checks from FB §S (notes and rhythm) pass.
-  - **Owner check:** PDFs of 5 of the owner's charts and 3 public-domain works, with a checklist of the FB §S rules (spacing, beaming by beat, accidentals, stems).
+  - **Owner check:** PDFs of 5 of the owner's charts and 3 public-domain works, with a checklist of the FB §S rules (spacing, beaming by beat, accidentals, stems); the same chart laid out with each line-breaking mode, for Q18.
 - **Size:** XL.
 
 #### M07: Engraving complete and the joint layout system
@@ -184,7 +193,8 @@
   - lyrics; chord symbols (styles; "jazz handwritten look"); fretboards;
   - tablature; percussion and drum-kit staves; slash notation and repeat bars;
   - cues, ossias, tremolos, arpeggios, fermatas, breaths, fingering and bowing;
-  - contemporary notation per the inventory;
+  - figured bass and Roman-numeral text (NOT-045); harp pedal diagrams, percussion sticking, shape-note noteheads (NOT-085); custom staff types (NOT-053);
+  - contemporary notation per the inventory (NOT-052: feathered beams, aleatoric boxes, graphic notation);
   - S4 and S6 in full: the priority table, nudging, magnetic rows, "keep my position" locks;
   - engraving rules and presets (Standard, Jazz big band, Choral, Orchestral; user presets);
   - manual adjustments.
@@ -207,12 +217,13 @@
   - per-layout overrides, breaks and locks;
   - house styles per ensemble type (FB §X);
   - page sizes and US/A classes;
-  - frames and title pages, with title alignment (FB §Z);
+  - frames and title pages, with title alignment (FB §Z); flow titles and numbering (ENG-036); system dividers (ENG-031);
   - Apply Part Layout (owner's decisions, FB §AB);
   - page-turn optimisation (FB §W);
   - "Prepare parts" (tacet indications, part title pages with doublings, multimeasure-rest rules, cues);
   - librarian export data;
-  - the settings resolver with source levels.
+  - Apply Part Layout for a range of bars (ENG-107);
+  - the settings resolver (built in M06) extended to parts, custom layouts and passages.
 - **Inventory areas:** ENG (part extraction and linked parts, page templates, custom paper sizes, title pages), FIL (librarian export), APP (part preparation). FB §A (formats), §K, §S (score and parts), §W (page turns), §Z.
 - **SPECs:** SPEC-080 layouts and parts; SPEC-081 house styles, page formats and frames; SPEC-084 Apply Part Layout and part preparation; SPEC-085 page-turn optimisation.
 - **Depends on:** M07.
@@ -235,6 +246,9 @@
   - glissando start and speed;
   - dynamics in dB per family;
   - chord-symbol playback;
+  - playback of ornaments, trills, tremolos, arpeggios and grace notes (PLY-033);
+  - tuning systems, temperaments and microtonal pitches (PLY-032, NOT-051; professional baseline, OD-01);
+  - seeded humanisation, off by default (PLY-023);
   - incremental re-preparation;
   - MIDI export from performance events.
 - **Inventory areas:** PLY (all interpretation items), BUG (swing). FB §C, §F (repeats), §R (glissandos, swing styles, Basie), §Y (swing requirements), §Z, §AB.
@@ -263,9 +277,12 @@
   - audio export (WAV, FLAC, Ogg, Opus, MP3/AAC per Q4);
   - dither;
   - stems and drum-component stems with groups and presets (REQ §6);
-  - automatic export-settings verification.
+  - automatic export-settings verification;
+  - built-in effects: reverb, EQ, compressor, as channel inserts and on buses (PLY-028; SPEC-076);
+  - the metronome click and count-in sound (PLY-025);
+  - hybrid audio: cached renders of unchanged regions where invalidation is provable (PLY-137; ARCH §5.9).
 - **Inventory areas:** PLY (engine, mixer engine, SoundFont, MIDI I/O, audio export, stems), FIL (WAV, FLAC, MP3, Ogg), BUG (export quality, BL-007). FB §D, §J (audio), §R (stems).
-- **SPECs:** SPEC-070 audio engine and real-time rules; SPEC-071 built-in sampler and sound set; SPEC-072 MIDI device I/O; SPEC-073 audio export and stems.
+- **SPECs:** SPEC-070 audio engine and real-time rules; SPEC-071 built-in sampler and sound set; SPEC-072 MIDI device I/O; SPEC-073 audio export and stems; SPEC-076 built-in effects (added by R2).
 - **Depends on:** M01 (core). Integrates with M09 for score playback. Can start early, in parallel.
 - **Exit criteria:**
   - RT-safety trap: 0 allocations or locks on the audio thread in a 1-hour soak;
@@ -317,14 +334,16 @@
   - status bar;
   - accessibility base (the accessible tree for the canvas);
   - localisation infrastructure;
-  - open, save, the recovery dialog, safe mode;
-  - **unsigned installers** (MSI, DMG);
+  - open, save, the recovery dialog, safe mode; recent files (FIL-027);
+  - **printing and print preview** through the display list (ARCH-R-61; ENG-038);
+  - workspaces: panel arrangement saved, switched and restored (ARCH-R-62; APP-011);
+  - **unsigned installers** (MSI, DMG), with the installer tool chosen by the owner (ARCH Q19);
   - crash capture and local reports (Crashpad);
   - diagnostics;
   - generated third-party notices.
 - **Inventory areas:** APP (UI, menus, toolbars, canvas, shortcuts, preferences, window management, accessibility, localisation, themes, high DPI), COM (installers in draft, crash reporting local, notices). FB §H, §I (crash), §T (principles).
-- **SPECs:** SPEC-090 application architecture and command system; SPEC-091 score canvas and views; SPEC-902 accessibility; SPEC-903 localisation; SPEC-120 installers and packaging; SPEC-123 crash reporting and diagnostics; SPEC-125 release process and third-party notices.
-- **Depends on:** DN-01, M03, M05, M06.
+- **SPECs:** SPEC-090 application architecture and command system; SPEC-091 score canvas and views; SPEC-052 printing (added by R2); SPEC-105 workspaces and customisation (added by R2); SPEC-902 accessibility; SPEC-903 localisation; SPEC-120 installers and packaging; SPEC-123 crash reporting and diagnostics; SPEC-125 release process and third-party notices.
+- **Depends on:** DN-01, M03, M04 (the owner check opens an imported chart; R2 m-1), M05, M06. The installer tool needs the owner's answer to ARCH Q19.
 - **Exit criteria:**
   - "no command disappears" test;
   - frame time ≤ 16.7 ms p95 scrolling ORCH-40×300;
@@ -338,7 +357,8 @@
 #### M13: Editing interface: note input, palettes, properties, selection
 - **Goal:** full notation editing in the application.
 - **Scope:**
-  - note input: keyboard, mouse, MIDI step-time and real-time;
+  - note input: keyboard, mouse, MIDI step-time and real-time; on-screen piano keyboard and fretboard (NOT-086); out-of-range note colouring (APP-049);
+  - the shortcut editor (APP-037) and customisation of toolbars, palettes and panels (APP-027; ARCH-R-62);
   - selection and Find and Select UI;
   - palettes (searchable);
   - the contextual Properties panel with "value / default / Use default";
@@ -374,7 +394,8 @@
   - Articulation Playback dialog and the passage popup;
   - Repeats dialog and Properties section;
   - the **Timeline** (rehearsal-mark markers, custom markers, recorded-tempo lane, playhead, zoom, resize, findings);
-  - **Record tempo** (tapping, count-in, smoothing, re-record a range);
+  - **Record tempo** (tapping, count-in, smoothing, re-record a range; MIDI tap input with delay calibration, PLY-135); "follow me" tap-driven playback is later (PLY-134, PLY-071; M23);
+  - metronome and count-in controls, loop playback of a selection (PLY-025, PLY-026);
   - the plug-ins page (audio and scripts together);
   - audio device preferences;
   - the swing marking options.
@@ -397,7 +418,8 @@
   - Import… (several files);
   - the **template set** re-authored (FB §A, §X: the owner's required list, the Big Band 11×17 landscape with 5 saxes, 4 trumpets, 4 trombones including bass trombone, rhythm section, plus the owner's *I Just Might*-based template without Alto Sax 3 and Hand Clap);
   - Save as Template;
-  - export dialogs (into project subfolders; scrolling, resizable; settings labelled per format);
+  - export dialogs (into project subfolders; scrolling, resizable; settings labelled per format; remembering their last settings, APP-048); batch export of score, parts and combined parts in one step (FIL-020); print dialog options (booklet, two-sided);
+  - project tags and several categories per project (APP-092; ARCH Q20); version history browsing the project's backups (FIL-025);
   - **video export** with the page-sequence builder and preview;
   - librarian export;
   - YouTube publishing (Q14).
@@ -425,7 +447,8 @@
   - commands (Show players separately, Condense here, Reset to automatic);
   - View › Show condensing;
   - options per layout;
-  - the on/off control.
+  - the on/off control;
+  - the "Condensed score" command (CND-069) and exporting a full and a condensed PDF of the same score in one step (CND-071).
 - **Inventory areas:** CND (all). CR in full; FB §R (condensing), §Y (direction change).
 - **SPECs:** SPEC-082 condensing behaviour; SPEC-083 condensing editing and UI.
 - **Depends on:** M08, M13 (M07 for labels and collisions).
@@ -436,7 +459,8 @@
 #### M17: Arranging and analysis tools
 - **Goal:** the built-in arranging assistants other than Big Band Harmony.
 - **Scope:**
-  - **chord identification** (standard, extended, altered and jazz chords; inversions; spelling; conventions);
+  - **chord identification** (standard, extended, altered and jazz chords; inversions; spelling; conventions; Roman numerals, FB §AL; selection or whole score);
+  - unroll repeats as an editing command (NOT-080; uses M09's repeat unrolling);
   - explode and implode;
   - realise chord symbols;
   - fill with slashes;
@@ -446,7 +470,7 @@
   - instrument ranges in proofreading.
 - **Inventory areas:** ARR (chord identification, music-preparation checks), APP (proofread extensions). REQ "Built-in chord identification"; FB §K, §AD.
 - **SPECs:** SPEC-140 chord identification; SPEC-144 arranging utilities; SPEC-143 (extended).
-- **Depends on:** M13.
+- **Depends on:** M13, M09 (repeat unrolling for NOT-080; added by R2).
 - **Exit criteria:**
   - the chord-identification golden set (≥ 500 labelled voicings `[confirm]` source: constructed by us from public chord-theory definitions);
   - proofread zero findings on a clean score.
@@ -477,7 +501,9 @@
   - user profiles (save, export, share);
   - first-run profile choice;
   - **Learning Center** (guides, tutorials, shortcuts, instrument ranges and transposition with ensemble presets, search);
-  - onboarding;
+  - onboarding; contextual tooltips and in-app tips (APP-045); bundled sample and tutorial scores with verified licences (APP-046);
+  - the user documentation, written from the same source as the Learning Center (COM-009);
+  - the interface consistency pass: dialogs, wording and the light theme (APP-134 to APP-136, BUG-036);
   - **Report a Bug** end to end (screenshots, preview, sanitizer, offline queue);
   - the **scripting** sandbox and API.
 - **Inventory areas:** WFP (all), APP (Learning Center, help, onboarding, Report a Bug, plug-in or scripting interface), BUG (Report a Bug bugged). FB §L, §O, §P, §E (scripting).
@@ -545,6 +571,21 @@
 - **Exit criteria:** every inventory item marked done by the owner, or explicitly deferred by the owner; the owner's release approval.
 - **Size:** M.
 
+#### M23: Extensions after 1.0 (owner-scheduled; added by R2)
+- **Goal:** keep every item that the owner or the inputs marked "later", and every professional-baseline addition awaiting OD-01, inside the plan with an architectural home, so that nothing is dropped from scope (BR §1, §12). The owner may move any of these into an earlier milestone.
+- **Scope:**
+  - audio tracks: a recording aligned to the score, with manual sync points first (PLY-018; ARCH-R-63; OD-27);
+  - optical music recognition of scanned PDFs and images (FIL-023; OD-27). **Licence note:** well-known open-source OMR engines are under copyleft licences (for example Audiveris, AGPL `[confirm]`), which the policy doesn't allow; an own implementation or a permissively licensed engine is needed;
+  - MNX import and export when the standard is mature (FIL-021);
+  - MIDI 2.0 device I/O (PLY-144); LV2 plug-ins (PLY-117); other sound-library formats (PLY-007);
+  - tap-driven "follow me" playback (PLY-071, PLY-134);
+  - Big Band Harmony later candidates and extras (ARR-074 to ARR-079; OD-13) and harmonisation for other ensembles (ARR-080; OD-31);
+  - condensing later items: string divisi, different instruments, three or more voices (CND-066 to CND-068);
+  - CLAP and Audio Units if not done in M21 (PLY-115, PLY-116; OD-29).
+- **SPECs:** SPEC-065 audio tracks; SPEC-015 MNX; SPEC-016 OMR; extensions of SPEC-072, SPEC-074, SPEC-082 and SPEC-142.
+- **Depends on:** M22 by default; each item's own technical dependencies are earlier milestones (audio tracks: M10, M14; OMR: M04; MNX: M04; LV2/CLAP/AU: M11; BBH extras: M18; condensing extras: M16).
+- **Size:** per item, sized when the owner schedules it.
+
 #### Optional, owner-gated
 - **MX-01: MuseScore-format import (DN-04).** An isolated, black-box-derived module (ARCH §13.3). Only if the owner chooses option (b) or (c). Needs LR-05 consideration.
   - **SPECs:** SPEC-014 (a black-box format study).
@@ -560,13 +601,14 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 2 | SPEC-002 | Engine runtime: snapshots, threads, reclamation, errors, logging | M01 |
 | 3 | SPEC-900 | Performance budgets and benchmark protocol | M01 |
 | 4 | SPEC-901 | Test strategy, corpus and golden formats | M01 |
-| 5 | SPEC-020 | Transactions, undo and change sets | M02 |
+| 4a | SPEC-906 | Provenance records and similarity scan (added by R2) | M01 |
+| 5 | SPEC-020 | Transactions, undo and change sets, journal and recovery (D-009: absorbs SPEC-022) | M02 (journal and recovery parts: M03) |
 | 6 | SPEC-021 | Editing operations | M02 |
 | 7 | SPEC-023 | Selection, clipboard and Find and Select | M02 |
 | 8 | SPEC-141 | Linked passages | M02 |
-| 9 | SPEC-010 | Native project format | M03 |
-| 10 | SPEC-022 | Autosave, journal and recovery | M03 |
-| 11 | SPEC-011 | Project folders and library | M03 |
+| 9 | SPEC-010 | Native project format, project folders and library (D-009: absorbs SPEC-011) | M03 |
+| 10 | ~~SPEC-022~~ | merged into SPEC-020 (D-009); number not reused | — |
+| 11 | ~~SPEC-011~~ | merged into SPEC-010 (D-009); number not reused | — |
 | 12 | SPEC-012 | MusicXML import and export | M04 |
 | 13 | SPEC-013 | MIDI files | M04 |
 | 14 | SPEC-031 | Music fonts, SMuFL and text | M05 |
@@ -586,6 +628,7 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 28 | SPEC-071 | Built-in sampler and sound set | M10 |
 | 29 | SPEC-072 | MIDI device I/O | M10 |
 | 30 | SPEC-073 | Audio export and stems | M10 |
+| 30a | SPEC-076 | Built-in effects (added by R2) | M10 |
 | 31 | SPEC-036 | Curves and spanners | M07 |
 | 32 | SPEC-037 | Markings and text placement | M07 |
 | 33 | SPEC-038 | Joint layout system | M07 |
@@ -599,6 +642,8 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 41 | SPEC-085 | Page-turn optimisation | M08 |
 | 42 | SPEC-090 | Application architecture and command system (**after DN-01**) | M12 |
 | 43 | SPEC-091 | Score canvas and views | M12 |
+| 43a | SPEC-052 | Printing and print preview (added by R2) | M12 |
+| 43b | SPEC-105 | Workspaces and customisation (added by R2) | M12 |
 | 44 | SPEC-902 | Accessibility | M12 |
 | 45 | SPEC-903 | Localisation | M12 |
 | 46 | SPEC-120 | Installers and packaging | M12 |
@@ -631,6 +676,9 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 73 | SPEC-122 | Licensing and activation (after DN-08) | M20 |
 | 74 | SPEC-124 | Telemetry and privacy | M20 |
 | 75 | SPEC-905 | Platform parity checklist | M21 |
+| 76 | SPEC-065 | Audio tracks (added by R2) | M23 |
+| 77 | SPEC-015 | MNX (added by R2) | M23 |
+| 78 | SPEC-016 | Optical music recognition (added by R2) | M23 |
 | opt | SPEC-014 | MuseScore-format black-box study (only if DN-04 ≠ a) | MX-01 |
 
 **Notes:**
@@ -657,6 +705,7 @@ flowchart LR
   M09 --> M10
   DN01 --> M12[M12 App shell + distribution basics]
   M03 --> M12
+  M04 --> M12
   M05 --> M12
   M06 --> M12
   M12 --> M13[M13 Editing UI]
@@ -671,6 +720,7 @@ flowchart LR
   M08 --> M16[M16 Live condensing]
   M13 --> M16
   M13 --> M17[M17 Chord id + arranging tools]
+  M09 --> M17
   M17 --> M18[M18 Big Band Harmony]
   M14 --> M18
   M14 --> M19[M19 Profiles, Learning Center, Report a Bug, scripting]
@@ -682,21 +732,25 @@ flowchart LR
   M20 --> M21
   M21 --> M22[M22 Release candidate]
   M04 --> MX01[MX-01 optional mscz import, DN-04]
+  M22 --> M23[M23 Extensions after 1.0, owner-scheduled]
 ```
 
 (The M09 → M10 edge means score playback integration; M10's device and engine work can start right after M01.)
 
 ## 5. Critical path
-**Longest chain:** M01 → M02 → M06 → M07 → M08 → M13 → M16 → M19 → M21 → M22.
+**Longest chain (corrected in v0.2, R2 M-1):** M01 → M02 → M06 → M07 → M08 → M13 → **M14 → M18** → M19 → M21 → M22.
 
-That chain is roughly L + L + XL + XL + L + XL + L + L + M + M, which is on the order of **2½–3½ years of calendar time** at the current size estimates `[confirm]` after recalibration at M02. M05 feeds M06 in parallel and is not on the path if it starts with M02.
+v0.1 named M13 → M16 → M19. But M19 also waits for M18, and M18 waits for M14 (preview playback) and M17. After M13, the chain M14 (L) → M18 (L) is longer than M16 (L) alone, and longer than M17 (M) → M18 (L). So the playback interface and Big Band Harmony are on the critical path; live condensing (M16) has about one L of slack.
+
+That chain is L + L + XL + XL + L + XL + L + L + L + M + M: 6 × L (2–3 months) + 3 × XL (3–5 months) + 2 × M (1–2 months) = **about 23–37 months, roughly 2 to 3 years** of calendar time `[confirm]` after recalibration at M02. (v0.1's "2½–3½ years" didn't match its own size estimates.) Two side conditions keep it this short: the application shell M12 (XL) must run beside M07 and M08, which needs DN-01 by the end of M06; and the playback track M09 → M10 → M11 must finish before M13 ends, because M14 needs it. M05 feeds M06 in parallel and is not on the path if it starts with M02.
 
 **Risks to the critical path:**
 1. **DN-01 late.** M12 needs it once M06 is done. If DN-01 is undecided at that point, the application track becomes critical.
 2. **Engraving quality iterations** (M06, M07): the owner's visual judgement may require extra rounds. Mitigation: owner PDF checks at every engraving milestone, not only at the end.
-3. **Condensing approval (M16)** is an explicit owner gate.
-4. **BBH (M18)** depends on the owner's listening tests and DN-11.
-5. **Release blockers outside engineering:** DN-08 (provider), DN-09 (certificates), the legal items (LR-01, LR-09, LR-12).
+3. **Condensing approval (M16)** is an explicit owner gate. It has slack, but repeated approval rounds can use it up.
+4. **BBH (M18)** is on the critical path. It depends on the owner's listening tests and DN-11. Mitigation: draft SPEC-142 early (§3 notes) and prototype the rules headlessly (they need only M02 and M17's chord reading) so the listening rounds start before M14 is finished.
+5. **Playback UI (M14)** is on the critical path and needs M11 (VST3). Mitigation: start M09–M11 early, in parallel with M05–M08.
+6. **Release blockers outside engineering:** DN-08 (provider), DN-09 (certificates), the installer-tool decision (ARCH Q19), the legal items (LR-01, LR-09, LR-12).
 
 **Parallel tracks** that keep the path short:
 - rendering (M05);
@@ -753,6 +807,61 @@ That chain is roughly L + L + XL + XL + L + XL + L + L + M + M, which is on the 
 | BR §5 Big Band template (5 saxes, 4 trumpets, 4 trombones incl. bass, rhythm, 11×17 landscape) | M15 |
 | BR §6 FDK remediation | legacy; not in Jubelle Next. ARCH-R-45 prevents a recurrence |
 
+## 7a. Inventory IDs → milestones (added in v0.2 by review R2)
+Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's groups; the complete item-by-item mapping, checked by script so that no ID is missing, is in `reviews/ARCHITECTURE-review-R2.md`, Appendix A. "Rule" means a process or design constraint verified at every milestone, not a feature built once. Where an engine and a UI milestone are both given, the first builds the behaviour headlessly and the second gives it a user interface.
+
+| Area | Group (inventory IDs) | Milestone(s) |
+|---|---|---|
+| NOT | model and editing core: NOT-082, NOT-083, NOT-057; rhythm, voices, ties, tuplets, measures, transposition, respelling, regrouping (NOT-003 to NOT-006, NOT-012, NOT-021, NOT-028, NOT-047, NOT-050, NOT-056, NOT-062, NOT-065) | M01, M02 → UI M13 |
+| NOT | display of notes, rhythm, clefs, keys, meters, beams, cross-staff, grace notes, multimeasure rests, courtesy accidentals (NOT-004 to NOT-011, NOT-020, NOT-023, NOT-029, NOT-036, NOT-042, NOT-058 to NOT-061, NOT-084, NOT-051 display) | M06 (UI M13) |
+| NOT | markings, text, lyrics, chord symbols, jazz articulations, ornaments, lines, guitar and drums, contemporary and special notation (NOT-008, NOT-013, NOT-015 to NOT-019, NOT-022, NOT-024 to NOT-026, NOT-037 to NOT-041, NOT-043 to NOT-046, NOT-052 to NOT-055, NOT-066, NOT-073, NOT-081, NOT-085) | M07 (playback M09; UI M13) |
+| NOT | palettes, Find and Select, note-input interface (NOT-002, NOT-027, NOT-049, NOT-067 to NOT-070, NOT-072, NOT-086) | M02 engine, M13 UI |
+| NOT | realise chord symbols, explode/implode, slashes, unroll repeats (NOT-048, NOT-079, NOT-080, NOT-044) | M02 / M17 |
+| NOT | tacet indications (NOT-076) | M08 |
+| ENG | fonts, SMuFL, glyph sizes, PDF/SVG/PNG (ENG-001, ENG-015, ENG-016, ENG-037, ENG-078 to ENG-081, ENG-102, ENG-104 to ENG-106, ENG-111, ENG-113, ENG-114) | M05 (font picker ENG-080, ENG-103: M15) |
+| ENG | engraving core, spacing, system and page layout (ENG-002 to ENG-004, ENG-006, ENG-021, ENG-024 to ENG-028, ENG-030, ENG-041, ENG-057, ENG-083 to ENG-085, ENG-091, ENG-112) | M06 |
+| ENG | markings placement, joint layout system, presets, text styles, lyrics spacing (ENG-005, ENG-007 to ENG-010, ENG-022, ENG-023, ENG-032 to ENG-034, ENG-042 to ENG-057, ENG-086 to ENG-090, ENG-109) | M07 (style UI M13) |
+| ENG | parts, page formats, house styles, Apply Part Layout, alignment, page turns, part preparation, flows, dividers (ENG-011 to ENG-014, ENG-020, ENG-029, ENG-031, ENG-035, ENG-036, ENG-058 to ENG-077, ENG-082, ENG-092 to ENG-101, ENG-107) | M08 (UIs M13) |
+| ENG | printing and print preview (ENG-038) | M12 (options M15) |
+| PLY | interpretation: swing, tempo, repeats, articulations, jazz articulations, glissandos, dynamics, ornaments, tuning, humanisation (PLY-001, PLY-011 to PLY-017, PLY-022 to PLY-024, PLY-032 to PLY-034, PLY-036 to PLY-053 interpretation items, PLY-059, PLY-060, PLY-064 to PLY-069, PLY-079 to PLY-093, PLY-123 to PLY-129, PLY-139, PLY-143) | M09 (UI M13/M14) |
+| PLY | audio engine, sounds, levels, SoundFont/SFZ, MIDI I/O, effects, export, stems (PLY-002 to PLY-006, PLY-009, PLY-010, PLY-020, PLY-021, PLY-025, PLY-028, PLY-030, PLY-031, PLY-035, PLY-052, PLY-053, PLY-055, PLY-061 to PLY-063, PLY-074 to PLY-077, PLY-114, PLY-120, PLY-121, PLY-137, PLY-138) | M10 (UI M14/M15) |
+| PLY | VST3 and plug-ins (PLY-008, PLY-054, PLY-094 to PLY-100, PLY-118, PLY-119, PLY-122, PLY-145, PLY-146) | M11 (UI M14) |
+| PLY | transport, mixer, record tempo, timeline lane (PLY-026, PLY-027, PLY-029, PLY-057, PLY-070, PLY-072, PLY-073, PLY-130 to PLY-133, PLY-135, PLY-140, PLY-141) | M13 / M14 |
+| PLY | video export (PLY-019, PLY-101 to PLY-113) | M15 |
+| PLY | later: CLAP, AU (PLY-115, PLY-116) | M21 if prioritised, else M23 |
+| PLY | later: LV2, other formats, MIDI 2.0, follow me, audio tracks (PLY-007, PLY-018, PLY-071, PLY-117, PLY-134, PLY-144); camera conducting excluded by rule (PLY-136) | M23 |
+| FIL | save, autosave, recovery, backups, format, versioning, integrity, cross-platform (FIL-003, FIL-014 to FIL-017, FIL-024, FIL-026, FIL-037, FIL-049) | M03 |
+| FIL | MusicXML, MIDI, Noteflight, import reports, corpus (FIL-005 to FIL-008, FIL-018, FIL-022, FIL-028, FIL-030, FIL-048, FIL-052, FIL-053) | M04 (MIDI export from performance: M09) |
+| FIL | audio formats and export quality (FIL-001, FIL-010 to FIL-013, FIL-019, FIL-036, FIL-042 to FIL-047) | M10 (dialogs M15) |
+| FIL | export dialogs, batch, librarian, YouTube, recent, version history, score info (FIL-009, FIL-020, FIL-025, FIL-027, FIL-029, FIL-034, FIL-038 to FIL-041) | M08, M12, M15 |
+| FIL | base-program format (FIL-004, FIL-032, FIL-033) | MX-01 (DN-04; until then MusicXML) |
+| FIL | MNX, OMR (FIL-021, FIL-023) | M23 |
+| FIL | FIL-002 (retired in the inventory: merged into APP-016) | via APP-016, M15 |
+| APP | shell, menus, toolbars, canvas, preferences, themes, windows, status bar, workspaces, accessibility, localisation, branding, coexistence (APP-002 to APP-005, APP-008, APP-010, APP-011, APP-013, APP-019, APP-020, APP-028 to APP-030, APP-036, APP-038 to APP-043, APP-062 to APP-065, APP-109, APP-137 to APP-141, APP-149, APP-150) | M12 |
+| APP | palettes, properties, note-entry interface, proofread, customisation (APP-006, APP-007, APP-026, APP-027, APP-037, APP-049, APP-050, APP-106, APP-107, APP-142, APP-143, APP-145, APP-154, APP-155) | M13 |
+| APP | transport, timeline, plug-ins page (APP-009, APP-024, APP-061, APP-083 to APP-090, APP-108, APP-144) | M14 |
+| APP | projects, New Score, templates, Big Band template, import/export interface, dialog memory (APP-012, APP-014 to APP-018, APP-025, APP-035, APP-048, APP-052 to APP-059, APP-091 to APP-105, APP-116 to APP-129) | M03 engine, M15 UI |
+| APP | Learning Center, help, Report a Bug, scripting, tips, samples, consistency pass (APP-001, APP-021 to APP-023, APP-044 to APP-046, APP-067, APP-111 to APP-114, APP-130 to APP-136) | M19 (diagnostics M12; online sending APP-115: M20) |
+| APP | performance (APP-031 to APP-033, APP-051, APP-110, APP-146 to APP-148, APP-151 to APP-153) | budgets from M01; certified M21 |
+| APP | rules (APP-047, APP-157); web version research only (APP-034) | Rule; ARCH §1.2 non-goal |
+| WFP | profile infrastructure and the Jubelle profile (WFP-001, WFP-002, WFP-009, WFP-011 to WFP-013) | M13 |
+| WFP | other profiles, user profiles, first run, sharing, names (WFP-003 to WFP-008, WFP-010, WFP-014 to WFP-016) | M19 |
+| ARR | linked passages (NOT-030, ARR-059 to ARR-067) | M02 engine, M13 UI |
+| ARR | chord identification and arranging checks (NOT-014, ARR-055 to ARR-058, ARR-070 to ARR-072) | M17 |
+| ARR | Big Band Harmony (NOT-001, NOT-031 to NOT-035, ARR-001 to ARR-054, ARR-069, ARR-073, ARR-081) | M18 |
+| ARR | later candidates and other ensembles (ARR-074 to ARR-080) | M23 |
+| CND | condensed copy (CND-001 to CND-003): superseded by live condensing; condensing data (CND-006, CND-044, CND-056) | M01 data; M16 |
+| CND | live condensing (ENG-017 to ENG-019, CND-004 to CND-065, CND-069, CND-071) | M16 |
+| CND | later (CND-066 to CND-068) | M23 |
+| COM | installers, notices, crash capture, diagnostics, uninstaller (COM-001 to COM-003, COM-008, COM-011, COM-023, COM-024, COM-030 to COM-033, COM-035, COM-036, COM-038, COM-049) | M12 |
+| COM | updater, licensing, signing, telemetry, EULA, privacy, report sending (COM-004 to COM-007, COM-016 to COM-022, COM-025 to COM-029, COM-034, COM-037, COM-046) | M20 |
+| COM | documentation and onboarding (COM-009, COM-010) | M19 (final pass M22) |
+| COM | provenance, register, similarity scan (COM-013, COM-015, COM-047, COM-048) | M01 and every milestone gate |
+| COM | process rules (COM-012, COM-014, COM-039 to COM-045, COM-050, COM-051) | Rule (release rules: M22) |
+| BUG | swing BUG-001, BUG-011 to BUG-013, BUG-029 → M09; symbols BUG-002, BUG-008 → M05; swing marking BUG-014 → M07; swing dialog BUG-015 → M14; template BUG-003, BUG-007 → M15; Report a Bug BUG-004 → M19; audio export BUG-006, BUG-022 to BUG-028 → M10; video and export dialogs BUG-016 to BUG-021, BUG-031 → M15; glides BUG-030, sound engines BUG-037 → M11; edit cost BUG-032 → M21; condensing BUG-033, BUG-034 → M16; linked-passage text BUG-035 → M13; wording and theme BUG-036 → M19; realistic big band BUG-038 → M10/M11 | as listed |
+| BUG | BUG-005 (FDK AAC, legacy) | legacy remediation; prevented by ARCH-R-45 |
+| BUG | BUG-009, BUG-010 (documents not yet screened) | screening task before M02 (§1 item 6), then assigned |
+
 ## 8. Contradictions and tensions found in the inputs (for the owner and coordinator)
 1. **Audio export defaults:** 17 Nov (24-bit, 48 kHz) and 18 Nov (44.1 kHz; WAV 32-bit float; FLAC 16-bit; MP3 128 kbps) conflict. This was already flagged `[confirm]` in FB §J.
 2. **Magnetic layout default:** FB §AA (G3, approved) says "on for new scores, off for existing scores". FB §W (Phase 6 plan) says each behaviour is "off by default at first". `[owner]`
@@ -766,9 +875,15 @@ That chain is roughly L + L + XL + XL + L + XL + L + L + M + M, which is on the 
 10. **Default music font:** current Jubelle defaults to Leland (FB §B), while DN-07's provisional default is Bravura. The decision is pending; not a conflict yet.
 11. **`FEATURE_INVENTORY.md` is referenced as the final scope** (placeholder ROADMAP; README) but did not exist when this roadmap was written. Only the draft 0 existed, which predates the screened inputs. Milestone mapping is therefore by area and FB section; IDs are to be filled in by A1b or the coordinator.
 12. **Basie swing values:** FB §R lists research-based numbers "as the owner received them", while FB §Y and §AB say no Basie numbers are settled. SPEC-061 must treat them as research input only.
+13. *(added by R2)* **Order of work:** FB §AL records the owner's earlier process for current Jubelle (feature-complete first, then stabilisation, then macOS, condensing revisited last). REQ §10 ("test both platforms throughout development") and BR §7 (independently testable milestones) point the other way for Jubelle Next. This roadmap builds both platforms at every milestone and keeps condensing late (M16). `[confirm]` with the owner.
+14. *(added by R2)* **Line-breaking stability vs optimum:** "only affected systems move" (ENG-051) can conflict with total-fit line breaking. ARCH Q18 `[owner]`.
+15. *(added by R2)* **Projects in several categories** (FB §AF) vs one physical folder per project in one category folder (REQ "Project Organization"). ARCH Q20 `[owner]`.
+
+(Item 11 is resolved: `FEATURE_INVENTORY.md` Draft 1 exists, and §7a maps it.)
 
 ## 9. Change log
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0 | 1 Dec 2026 | coordinator | placeholder |
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | full milestone plan, SPEC schedule, dependency graph, critical path |
+| 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: critical path and duration corrected (M-1); minimal `present` and the settings resolver moved from M08 to M06 (M-2); unassigned inventory items placed in M06–M19 and the new M23 "Extensions after 1.0" (M-3); printing, workspaces, effects, tuning, audio tracks scheduled (M-4, M-5); provenance and similarity-scan work in M01 and the milestone gates (M-6); §7a inventory-ID mapping; D-009 SPEC numbering; new SPECs 052, 065, 076, 105, 906, 015, 016; M12 depends on M04, M17 on M09; screening task before M02; contradictions 13–15 |

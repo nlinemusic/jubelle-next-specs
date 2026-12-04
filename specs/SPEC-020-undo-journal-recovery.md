@@ -1,0 +1,550 @@
+# SPEC-020: Undo and redo, the autosave journal, and crash recovery
+
+| Field | Value |
+|---|---|
+| ID | SPEC-020 |
+| Title | Undo and redo, the autosave journal, and crash recovery |
+| Status | **Draft** |
+| Version | 0.1 |
+| Date | 1 Dec 2026 |
+| Authoring session | `sessions/2026-12-01-A-SPEC-021-undo-journal-recovery.prompt.md` (fresh specification agent). The session was commissioned as "SPEC-021"; the coordinator renumbered it to SPEC-020 during the session so that it matches `ROADMAP.md`. |
+| Reviewers | none yet (an agent review is required before "Reviewed (agent)") |
+| Replaces in the roadmap | `ROADMAP.md` lists **SPEC-020** (transactions, undo and change sets) and **SPEC-022** (autosave, journal and recovery) as two entries. This one specification covers both. **SPEC-022 is not to be written separately**; the roadmap entry is replaced by this document. Transactions and change sets themselves are defined in SPEC-001 §8, and this document builds the history on top of them. |
+| Related specifications | SPEC-001 (score model; transactions, primitives, snapshots), SPEC-010 (native project format, saving, backups, autosave hooks; written in parallel), SPEC-021 (editing operations; written in parallel), SPEC-090 (windows and documents), SPEC-07x (plug-in hosting) |
+| Inventory items covered | **Fully:** NOT-057 (unlimited undo; the "kept after saving" part as an option, §11), FIL-015 (autosave), FIL-016 (crash recovery). **The undo/redo mechanism for:** NOT-028 (undo and redo part), NOT-083 (undo and redo for every operation), ARR-007 (undo part), and every "one undo step" item: ENG-045, ENG-067, ENG-073, ENG-075, PLY-047, PLY-070, CND-054. **In part:** FIL-014 (reliable save: the journal side; the save itself is SPEC-010), FIL-024 (the journal never touches the saved file), FIL-049 (integrity checks of recovery data), APP-013 (history and recovery with several documents open), APP-047 (plain-language recovery messages), APP-146 and APP-151 (editing never waits for the journal), APP-033, APP-147 and APP-153 (undo, redo, autosave and recovery benchmarks), PLY-146 (a plug-in crash never loses the score), COM-030 (crash detection marker; shared with the crash reporter). **Related but not covered:** FIL-017 (backups, SPEC-010), FIL-025 (version history; see §4 note). |
+
+---
+
+## 0. Summary for the owner (plain language)
+
+This document defines three things that together mean **you never lose work**:
+
+1. **Undo and Redo.** Every change you make is one step with a name you can read ("Undo Add slur"). Undo puts the score back *exactly* as it was, including in every part. History has no fixed step count; it is limited only by memory (256 MB per score by default, which is many thousands of ordinary edits). Saving does not clear it: you can undo past a save.
+2. **The safety copy (the "journal").** While you work, Jubelle quietly writes every change, as it happens, into a safety file in its own private folder on your computer, not in your project folder and never into your score file. Writing happens in the background, so typing and clicking never wait for the disk. At most about one second of work is at risk even if the power fails; if only Jubelle crashes, typically nothing is lost.
+3. **Recovery.** If Jubelle, your computer or a plug-in crashes, the next time you start Jubelle it shows you, in plain words, which scores had unsaved changes and when you last changed them, and offers to restore them. A restored score comes back with its Undo history, so you can still undo the changes you made before the crash. Jubelle never overwrites your saved score on its own. If the saved score was changed or moved in the meantime, it tells you and suggests saving the restored work as a separate copy.
+
+Choices made in this document, with the reasons:
+- The safety copy records **the exact changes**, not the commands you typed. Replaying the changes needs no plug-ins, fonts, preferences or layout, so a restored score is identical to what you had, even after an update.
+- The safety copy carries its own starting copy of the score, so recovery works even if the original file was deleted, renamed, or changed by a cloud-sync program.
+- If you undo some steps and then make a new change, the undone steps are not destroyed. Undo and Redo behave as you expect, and the undone work stays available in the History panel. *(Your decision is needed: §11, Q-02.)*
+- Typing text counts as one step per text box you edit, not one per letter. *(Q-03.)*
+
+Questions for you are in §11.
+
+---
+
+## 1. Scope and non-goals
+
+### 1.1 Scope
+- The **history model** of a document: steps built from SPEC-001 transactions, step names, merging (typing, drags, fader moves), the saved ("clean") state, history limits, redo branches, history jumps, the History panel's behaviour.
+- The **journal**: an append-only, checksummed, write-behind log of every committed change and history move, with starting snapshots, checkpoints and rotation on save.
+- **Recovery**: detection of interrupted sessions, exact reconstruction of the document *and its history* up to the last whole record, behaviour when the original file changed or disappeared, and the user prompts.
+- **Multi-document** behaviour: one history and one journal per document, several open documents, several running copies of Jubelle.
+- Performance targets and test obligations for all of the above.
+
+### 1.2 Non-goals (and where they go)
+| Not defined here | Belongs to |
+|---|---|
+| Primitives, transactions, change sets, snapshots, validators | SPEC-001 §8 (used as defined there) |
+| What each editing command does, and which primitives it produces | SPEC-021 |
+| The native file format, atomic save, integrity of the saved file, backups and their retention | SPEC-010 |
+| The look of the Undo menu, toolbar and History panel; window and document management | SPEC-090 to SPEC-094 (this spec fixes the behaviour and the wording rules) |
+| Crash reports (minidumps, sending) | COM-008, COM-030 to COM-035; ARCHITECTURE §10.5 |
+| Plug-in process isolation | SPEC-075 (this spec only guarantees the document survives) |
+| The project library's own rename/move journal | SPEC-010 / SPEC-011 (ARCHITECTURE §11.4) |
+| Version history of a score across days (FIL-025, "snapshots of a score") | Not covered; FIL-025 is a professional-baseline item awaiting the owner (OD-01). §11 Q-10 notes how this design could support it. |
+| Collaborative or selective undo (undoing an old step while keeping later ones) | Not planned. Undo is strictly chronological along one path (§5.1). |
+
+---
+
+## 2. Inputs used
+
+**Owner requirements:**
+- `inputs/user/2026-11-14 Requirements (authoritative).md` [REQ], "Performance, stability, and reliability": "Ensure saving never corrupts the last valid version of a score"; "Fix existing crashes"; "Improve memory management and background processing". Project Organization §3: the Backups folder.
+- `inputs/user/2026-12-01 Jubelle Next - Begin the Independent Development Process.md` [BR]: §3 (undo and redo; "Reliable save, autosave, recovery, and backup"), §4 ("Reliable crash recovery and autosave"), §7 (engine: "Undo and redo", "Autosave and recovery"), §8 (benchmarks for undo and redo).
+- The owner's project description, as quoted in the project context [PD]: work offline, be reliable, "preserve scores in the event of crashes".
+- `inputs/user/2026-12-01 Owner messages (verbatim).md` [OM]: nothing specific to undo or recovery.
+
+**Screened material:**
+- `inputs/screened/feature-brief.md` [FB]: §M (editing always ahead of background work; profile save, autosave, recovery, undo and redo), §Q (one Undo removes a whole tempo recording; re-record), §R (undo/redo benchmarks), §Y (crash handler and "session open" marker; no technical text on screen), §Z (Apply Part Layout and title alignment are one undo step; one undo per articulation-playback change), §AA (rules undoable), §AB, §AF (rename can change the printed title as an undoable edit), §AG (each linked-passage edit copied in the same undo step).
+- `inputs/screened/condensing-requirements.md` [CR] "Editing": condensing commands are all undoable.
+- `inputs/screened/big-band-harmony-requirements.md` [BBH] §1: undo and redo integration.
+
+**Project documents:** `specs/SPEC-001-score-data-model.md` (v0.1, under review; cited by requirement ID), `architecture/ARCHITECTURE.md` (§5.2, §5.3, §6, §7, §8.2, §9.2, §11), `architecture/BENCHMARKS-AND-TESTING.md` (§1.3, §3.2, §3.5, §3.6), `FEATURE_INVENTORY.md`, `ROADMAP.md` (M02, M03).
+
+**Public literature and standards (ideas restated in our own words):**
+- J. Gray and A. Reuter, *Transaction Processing: Concepts and Techniques* (Morgan Kaufmann, 1993): write-ahead logging, group commit, checkpoints, log truncation.
+- C. Mohan et al., "ARIES: A Transaction Recovery Method…", *ACM TODS* 17(1), 1992: log sequence numbers, redo from the last checkpoint, repeating history. (Only the general principles are used; we have no concurrent transactions and no in-place pages.)
+- T. S. Pillai et al., "All File Systems Are Not Created Equal: On the Complexity of Crafting Crash-Consistent Applications", USENIX OSDI 2014: appends can be torn or reordered without an explicit flush; rename is atomic but needs the directory flushed; applications must checksum and flush deliberately.
+- SQLite documentation, "Atomic Commit In SQLite" and "Write-Ahead Logging" (sqlite.org, public): torn-write reasoning and checksummed log frames (concepts only; SQLite is not used for the journal).
+- IETF RFC 3385 (iSCSI CRC considerations) and RFC 3720 (iSCSI), which select and specify the Castagnoli CRC-32C polynomial for data integrity; we use CRC-32C for record checksums.
+- FIPS 180-4 (SHA-256) for snapshot hashes.
+- Operating-system public documentation, as black-box behaviour: POSIX `fsync`, `fcntl` record locks and `flock`; macOS `F_FULLFSYNC`; Windows `FlushFileBuffers`, `LockFileEx`, `MoveFileExW`/`ReplaceFileW` with write-through. Locks of these kinds are released by the OS when a process ends, including by a crash.
+- E. Gamma et al., *Design Patterns* (1994): Command and Memento patterns (undo by recorded inverse).
+- T. Berlage, "A Selective Undo Mechanism for Graphical User Interfaces Based on Command Objects", *ACM TOCHI* 1(3), 1994: history models (linear, branching); used to justify a chronological model.
+- The Vim editor's public user documentation on "undo branches" (`:help undo-branches`): a published, user-level description of an undo *tree*, where a new change after undo keeps the undone branch reachable. Black-box, user-level knowledge of a text editor, not a notation program.
+- K. Claessen and J. Hughes, "QuickCheck", ICFP 2000: property-based testing with shrinking.
+
+**Black-box statements** about other programs are labelled "(black-box)". No source code of MuseScore or any other notation program, and no description of any program's internals, was used.
+
+---
+
+## 3. Design principles (reasoning)
+
+**D1. History is a tree of document states; undo moves along it.** SPEC-001 gives every commit an exact inverse (SPEC-001-R-168, R-172). A history is therefore just a record of which committed change sets lead from which state to which. Representing it as a tree whose nodes are document states (not as two stacks) gives one simple definition of "clean" (the current node is the saved node), allows redo branches at no extra cost (the undone change sets are already in memory), and makes history jumps a path walk. For the user, keyboard Undo/Redo still behave exactly like the familiar linear model (§5.4).
+
+**D2. Journal changes, not commands.** A command's result depends on code version, preferences, the selection and sometimes layout. A primitive's result depends only on the document. Recording primitives (with their inverse data, which SPEC-001-R-168 already requires) makes replay **pure**: no plug-ins, fonts, preferences or layout are needed, and a different program version replays it identically. The cost is larger records for bulk edits, which is acceptable (§8).
+
+**D3. Write-ahead, write-behind.** The journal is a write-ahead log in the database sense (Gray and Reuter): the score file is only written on Save, and every committed change is logged. It is also *write-behind* from the editor's point of view: the editing thread only enqueues an immutable change set; serialisation, writing and flushing happen on the I/O thread. This satisfies "editing always ahead of background work" [FB M] and ARCH-R-17.
+
+**D4. Self-contained recovery data.** The journal keeps its own starting snapshot. Recovery therefore never depends on the original file still existing or being unchanged; the original file is only *compared* during recovery, never trusted as the base.
+
+**D5. Prefix semantics.** A journal is valid up to its first damaged record, and nothing after that is used. With per-record checksums and consecutive sequence numbers, the "last whole record" is unambiguous, and the recovered state is exactly a state the user really had.
+
+**D6. Never overwrite the user's file without asking.** Recovery produces an unsaved document. The saved file, the backups and the journal stay untouched until the user decides [REQ "saving never corrupts the last valid version"].
+
+**D7. Plain language.** Prompts say what happened, what Jubelle will do, and what the choices mean, with no technical words ("journal", "checksum", "checkpoint", "transaction", IDs) on screen [FB Y "no technical text on screen"; APP-047; SPEC-001-R-158].
+
+---
+
+## 4. Concepts and definitions
+
+| Term | Definition |
+|---|---|
+| **Document** | As SPEC-001 §4: the in-memory state of one score. |
+| **Commit** | A successful SPEC-001 transaction (SPEC-001-R-170) producing a change set (SPEC-001-R-171). |
+| **History** | Per document: a rooted tree of **nodes**, a **current node**, and at most one **saved node**. |
+| **Node** | A document state reachable by undo/redo. Has a **node number** (64-bit, per-document, monotonic, never reused; separate from SPEC-001 object IDs), a parent (except the root), and an ordered list of children. |
+| **Step** | The edge from a node's parent to the node: the change set (primitives with inverse data) that turns the parent state into the node state, plus its name, times, selection data and size. "Undo X" undoes the step named X. |
+| **Root** | The oldest retained state. At open it is the opened document; after pruning (§5.7) it moves forward. |
+| **Current node** | The node equal to the document's present state. |
+| **Saved node** | The node whose state equals the score file on disk, if any. |
+| **Clean / dirty** | Clean iff a saved node exists and equals the current node. Dirty otherwise. |
+| **Main line** | The path from the root to the current node, continued through each node's **preferred child** (the child most recently created or visited). Redo follows it. |
+| **Branch** | A child of a node other than its preferred child, with everything below it: work that was undone and then replaced by a different edit. |
+| **History move** | Undo, redo or jump. It changes the current node. It is carried out as a SPEC-001 transaction (SPEC-001-R-172) but does not create a step. |
+| **Merge** | Folding a new commit into the current step instead of creating a new node (§5.5). |
+| **Editing session** | A span declared by an editing command (SPEC-021) during which its commits may merge: editing one text box, dragging one handle, moving one fader. |
+| **Journal** | Per open document: a folder in local application data holding segments and base snapshots. |
+| **Record** | One framed, checksummed, sequence-numbered entry in a segment. |
+| **Segment** | One append-only file of records. Each segment starts at a **base**. |
+| **Base snapshot** | A complete serialisation of the document at a node, in the native encoding (SPEC-010), with its SHA-256. |
+| **Checkpoint** | Starting a new segment with a fresh base snapshot to bound replay time (also called rotation). Happens on save and periodically. |
+| **Durable** | Written and flushed to stable storage (`fsync`/`F_FULLFSYNC`/`FlushFileBuffers`). |
+| **Interrupted session** | A journal whose owner process ended without writing a close record. |
+| **Recovery candidate** | An interrupted session offered to the user. |
+
+*Note on FIL-025 (version history):* the History is a within-session undo structure; it is not a dated version history of a score. See Q-10.
+
+---
+
+## 5. Normative requirements: the history
+
+### 5.1 Model
+**SPEC-020-R-01** Each document MUST have exactly one history (D1), shared by all views of that document: the full score, every part and every custom layout (SPEC-001 P1). An undo in a part view undoes the most recent step of the document, wherever it was made.
+
+**SPEC-020-R-02** Every undoable commit (SPEC-001-R-171) that changes the document MUST either create a new node, as a child of the current node, which becomes current and becomes its parent's preferred child, or merge into the current step (§5.5). A commit with no primitives (a no-op, e.g. setting a value to the value it already has) MUST NOT create a node and MUST NOT mark the document dirty.
+
+**SPEC-020-R-03** A failed transaction (SPEC-001-R-170, R-179) MUST NOT touch the history.
+
+**SPEC-020-R-04** A step MUST store:
+1. the change set's primitives with inverse data, in application order (SPEC-001-R-168, R-171);
+2. its **name** (§5.3);
+3. the time of its first commit and of its last merged commit (wall clock, display only);
+4. the **selection before** and **selection after**, in SPEC-001-R-166 form (element IDs or a range), per view where the command supplied them `[confirm SPEC-021]`;
+5. its **origin**: user command, script (with the script's name), recording (tempo or MIDI), generator (Big Band Harmony, Chord Identifier…), or recovery;
+6. its **size** in bytes, as accounted for §5.7.
+
+It MUST NOT store a full copy of the document. *Reasoning: inverse data plus structural sharing (SPEC-001-R-183) already make each step proportional to its change.*
+
+**SPEC-020-R-05** Undo history is **document data in memory, not score data**: it MUST NOT be written into the score file (SPEC-010). *Reasoning: a score sent to a copyist or a publisher must not contain material the composer undid. See Q-01 for keeping history between sessions.*
+
+### 5.2 Undo, redo and jumps
+**SPEC-020-R-06** **Undo** MUST: (1) end any open editing session (§5.5); (2) apply the current step's inverse as one SPEC-001 transaction (SPEC-001-R-172); (3) make the parent the current node, keeping the undone node as the parent's preferred child; (4) restore the step's *selection before* in the active view; (5) bring the changed region into view if it is not visible (using the change summary, SPEC-001-R-176). Undo MUST be unavailable at the root.
+
+**SPEC-020-R-07** **Redo** MUST re-apply the step of the current node's preferred child (SPEC-001-R-172), make that child current, restore the step's *selection after*, and bring the changed region into view. Redo MUST be unavailable when the current node has no children.
+
+**SPEC-020-R-08** The document after undo MUST be structurally identical to the parent node's state, and after redo to the child's state, in every object, property, ID and order (SPEC-001-R-172). The **ID allocator counter** MUST NOT be rolled back by undo (SPEC-001-R-156); it is the one stored value allowed to differ, and redo MUST recreate objects with the same IDs.
+
+**SPEC-020-R-09** A **jump** to any retained node (from the History panel, or "Revert to Saved" when the saved node is retained) MUST be carried out as the undos up to the nearest common ancestor followed by the redos down to the target, applied as **one** batch: one notification to observers covering the union of the change summaries (ARCH-R-36), one journal record, and an all-or-nothing outcome (if any step fails, the document returns to the node it started from; §5.9).
+
+**SPEC-020-R-10** History moves MUST NOT create nodes, MUST NOT be merged, and MUST be journaled (§6.4) so that recovery restores the current node and the preferred children exactly.
+
+**SPEC-020-R-11** Undo and redo MUST be available during playback (playback re-prepares; ARCHITECTURE §9.2 "Playback re-preparation after an edit ≤ 50 ms"), in note-input mode (the input cursor follows the restored selection), and while background jobs run (jobs work from snapshots, SPEC-001-R-186). A background producer's transaction prepared against an older revision is then rejected with `E-STALE` unless rebasable (SPEC-001-R-175); the history is unaffected.
+
+**SPEC-020-R-12** Undo and redo MUST NOT be offered while a modal operation that owns a scratch transaction is in progress (e.g. a live drag preview, ARCHITECTURE §5.10). Pressing Escape during such an operation cancels it and creates no step.
+
+**SPEC-020-R-13** If the change being undone or redone is not visible in the current view (for example a layout-only change made in another part, or a playback setting), Jubelle MUST NOT switch views on its own; it SHOULD show a brief, non-blocking note naming what changed and where ("Undid Move system break, in the Full Score"). `[owner]` Q-09.
+
+### 5.3 Step names
+**SPEC-020-R-14** Every step MUST have a name in plain language describing the user's action, supplied by the command (SPEC-021) as the transaction label (SPEC-001-R-171, ARCH-R-14). The Edit menu MUST show "Undo ‹name›" and "Redo ‹name›" (e.g. "Undo Add slur", "Redo Apply Part Layout"), and greyed "Undo" / "Redo" when unavailable.
+
+**SPEC-020-R-15** A name MUST be stored as a **message key plus parameters** (e.g. `add-articulation{kind=staccato, count=128}`), not as finished text, so that: it is shown in the current interface language; the journal is language-neutral; and diagnostics (Report a Bug, ARCH-R-14) can list recent step names without including any score content.
+
+**SPEC-020-R-16** Parameters MAY include counts, element kinds, instrument or layout names, and bar numbers for the History panel's detail line ("128 notes, Trumpets 1–4, bars 12–20"). Parameters that carry **user content** (typed text, titles, lyrics) MUST be marked as content, and MUST be omitted from diagnostics and logs (ARCH-R-42). Names MUST NOT contain IDs (SPEC-001-R-158).
+
+**SPEC-020-R-17** A composite command that SPEC-021 or another specification defines as "one undo step" (Apply Part Layout, page turns, title-page alignment, a tempo recording, Big Band Harmony apply, a script run, linked-passage propagation, condensing commands, engraving-preset application, a real-time MIDI recording take) MUST produce exactly **one** step (SPEC-001-R-173) named after the user's action, not after its sub-steps. [FB Q, Z, AB, AG; CR "Editing"; BBH §1; inventory ENG-067, ENG-073, ENG-075, PLY-047, PLY-070, CND-054, ARR-007.]
+
+**SPEC-020-R-18** A merged step's name MUST describe the merged result (e.g. "Edit text" for a typing session; "Move fader: Trumpet 1" for a fader drag), using the name of the first commit unless the command supplies a merged name.
+
+### 5.4 Branches (redo after a new edit)
+**SPEC-020-R-19** A new commit made when the current node already has children MUST create a new child that becomes the preferred child. The older children and their descendants MUST be **kept as branches** (subject to §5.7), not destroyed. `[owner]` Q-02.
+
+**SPEC-020-R-20** Keyboard and menu Redo MUST follow only the preferred child. Consequently, right after a new edit Redo is unavailable, exactly as in the familiar linear model (black-box: this is how undo behaves in common notation programs and editors). Branches MUST be reachable only through the History panel (§5.8) by a jump (SPEC-020-R-09).
+
+*Reasoning: the owner's priority is never losing work [PD; BR §4]. A composer who undoes ten steps to look at an earlier idea and then accidentally types a note loses those ten steps in a linear model. Keeping them costs only memory already held, and the keyboard behaviour stays the familiar one. The design follows the published, user-level description of undo branches in the Vim editor.*
+
+### 5.5 Merging (typing, drags, faders)
+**SPEC-020-R-21** A command MAY declare a **merge key** and an **editing session token** for its commits (SPEC-021 interface `[confirm]`). A new commit T MUST be merged into the current step S only if **all** of the following hold:
+1. S's node is current and has **no children**;
+2. S's node is **not the saved node** (a save ends every session; see SPEC-020-R-27);
+3. T and S carry the same merge key and the same session token, and the session is still open;
+4. no other commit, history move, save, or checkpoint barrier (§6.5) came between them;
+5. merging is not disabled for T's origin (scripts and generators never merge).
+
+**SPEC-020-R-22** A session MUST end when: the user leaves the text box or the edited element, presses Escape or Enter where that ends editing, uses Undo or Redo, saves, switches document, or when the command ends it. A session MUST also end after **30 seconds without a commit** in it `[confirm]`, so that a long pause starts a new step.
+
+**SPEC-020-R-23** The default merge behaviour MUST be:
+
+| Activity | One step per | Notes |
+|---|---|---|
+| Typing in a text box (text, tempo text, expression text, title-page text, rehearsal-mark text) | text box editing session | Inside the box, the text field's own Undo works character by character while editing is open `[owner]` Q-03 |
+| Lyrics entry | syllable (each syllable box) | moving to the next syllable starts a new step `[owner]` Q-03 |
+| Chord-symbol entry | chord symbol | |
+| Dragging an element, handle or slider; nudging with arrow keys while dragging | drag (press to release) | live preview uses a scratch transaction; only the release commits (ARCHITECTURE §5.10) |
+| Mixer faders, pan, plug-in controls exposed in the mixer | one continuous gesture | |
+| Changes inside a plug-in's own window | plug-in window session, or 2 s of no further change | `[confirm SPEC-07x]` how plug-in state changes are detected |
+| Repeated keyboard nudges of layout offsets on the same selection | consecutive presses within 1 s | `[confirm SPEC-021]` |
+| Note input, pitch changes, every other command | each commit | no merging |
+
+**SPEC-020-R-24** A merged step's change set MUST be the concatenation of the merged commits' primitives, and MAY be **compacted** only by exact rules: consecutive `Set(id, p, a, b)` and `Set(id, p, b, c)` become `Set(id, p, a, c)`; a `Create` followed by `Delete` of the same subtree inside the step cancels out. Compaction MUST preserve SPEC-020-R-08 exactly.
+
+**SPEC-020-R-25** If a merged step compacts to no net change (e.g. typing and deleting back to the original text), the node SHOULD be removed and its parent made current, so the document returns to its earlier clean or dirty status. This MUST be journaled as a history move.
+
+### 5.6 Saved (clean) state
+**SPEC-020-R-26** The document is **dirty** iff there is no saved node or the current node differs from it (D1). The window title, the close and quit prompts, and the project library's "unsaved" indicator MUST use exactly this test.
+
+**SPEC-020-R-27** On a **successful** save of the snapshot taken at node N (SPEC-010 reports success), N MUST become the saved node, even if the user made further edits while the save ran in the background (the document is then still dirty). Every editing session MUST end at the moment the save snapshot is taken. A failed save MUST NOT change the saved node.
+
+**SPEC-020-R-28** Saving MUST NOT clear or shorten the history. Undoing back to the saved node MUST make the document clean again; undoing past it, or redoing beyond it, makes it dirty.
+
+**SPEC-020-R-29** **Save As** to a new path MUST make N the saved node for the new path; the previous file is no longer "the saved file" of this document. **Save a Copy** (if offered, SPEC-010) and every export MUST NOT change the saved node. `[confirm SPEC-010]` whether Save As gives the document a new document UUID (SPEC-001-R-006): this spec does not depend on it, because the journal identifies sessions by its own session ID (SPEC-020-R-41).
+
+**SPEC-020-R-30** If the saved node is pruned (§5.7) or lies on a pruned branch, the saved node becomes "none" and the document stays dirty until the next save.
+
+**SPEC-020-R-31** If SPEC-010 detects that the score file on disk was changed by another program while the document is open, the saved node MUST become "none" (the document no longer matches the file), and the user is told by SPEC-010's notice `[confirm SPEC-010]`.
+
+### 5.7 History limits
+**SPEC-020-R-32** History MUST NOT be limited by a step count. It MUST be limited by a **memory budget per document**, default **256 MB** (ARCH-R-15), configurable in Preferences from 32 MB to 4 GB `[owner]` Q-05. A global budget across all open documents SHOULD apply (default: the smaller of 1 GB and 25% of physical memory `[confirm]`).
+
+**SPEC-020-R-33** A step's accounted size MUST estimate the memory held **only** by that step (inverse data not shared with the current snapshot or another retained step), within ±25% of a measured value in tests. *Reasoning: with structural sharing, a deleted subtree may still be shared with older snapshots; counting it twice would prune too early.*
+
+**SPEC-020-R-34** When the budget is exceeded after a commit, steps MUST be discarded in this order until it is met: (1) branches, oldest last-visit first, whole leaves first; (2) main-line steps from the root forward (the root moves to the next node). The most recent **20** main-line steps behind the current node MUST always be kept, even if they alone exceed the budget `[confirm]`. Pruning MUST NOT change the document.
+
+**SPEC-020-R-35** Pruning MUST happen off the editing path where possible (freeing memory on a background thread; ARCH-R-32) and MUST be journaled (§6.4). The History panel SHOULD show "Earlier steps were removed to save memory" at its start once pruning has happened. No dialog is shown.
+
+### 5.8 History panel
+**SPEC-020-R-36** The application SHOULD provide a History panel `[owner]` Q-04 (professional baseline; ARCH-R-14 mentions "the history list") listing, for the active document: the main-line steps with name, detail line and time; a marker for the current position; a "Saved" marker at the saved node; and, under the node where they branch off, collapsed entries for branches ("3 undone steps, 14:05"). Clicking an entry jumps there (SPEC-020-R-09). The panel MUST use the same names as the Edit menu.
+
+### 5.9 Failures during undo or redo
+**SPEC-020-R-37** If applying an undo, redo or jump fails (`E-PRECONDITION` or `E-INVARIANT`, which indicates a program error), Jubelle MUST: roll the whole move back so the document stays in its last valid state (SPEC-001-R-170, ARCH-R-40); keep the history from the root to the current node intact but mark the failing step and everything beyond it as unavailable; log the diagnostic; and show: "Jubelle couldn't undo ‹name›. Your score hasn't changed. Steps before this point can no longer be undone. You can report this problem from Help › Report a Bug." Debug builds MUST assert.
+
+### 5.10 What is and is not in the history
+**SPEC-020-R-38** Everything stored in the document (SPEC-001), including playback setup, mixer state, opaque plug-in state blobs (SPEC-001-R-152), condensing settings and changes, Jubelle data and metadata, MUST be changed only through undoable commits (SPEC-001-R-171). Undo of a plug-in state change MUST also send the restored state to the running plug-in `[confirm SPEC-07x]`.
+
+**SPEC-020-R-39** Application and view state MUST NOT be in the history: selection (restored by SPEC-020-R-06/07 but not a step), zoom, scroll, panels, workspace, playback position, preferences, workflow profile. File-system actions (renaming or moving a project folder, exports, backups) MUST NOT be undone by Undo; where such an action also changes document data (e.g. renaming a project optionally changes the printed title [FB AF]), only the document change is a step.
+
+---
+
+## 6. Normative requirements: the journal
+
+### 6.1 Placement, ownership and privacy
+**SPEC-020-R-40** For every open document, including an untitled one, Jubelle MUST keep a journal in the user's **local application data** folder, never in the project folder or a cloud-synced location (ARCH-R-16). Its folder MUST be readable and writable only by the user's account.
+
+**SPEC-020-R-41** Each journal MUST have a random 128-bit **session ID**, its folder name. Its **header** (in every segment) MUST record: journal format version; the application version and model schema version (ARCH-R-11); the session ID; the document UUID (SPEC-001-R-006); the score file path at the time (project-relative and absolute, for display and matching), or "untitled"; the SHA-256 and size of the score file as opened (or "none"); and the segment number.
+
+**SPEC-020-R-42** The owning process MUST hold an **exclusive OS lock** on the journal (a lock file in its folder) for as long as the document is open. A journal whose lock can be acquired by another process and that has no close record is an **interrupted session**. *Reasoning: the OS releases such locks when a process dies, however it dies, so a live session in another running copy of Jubelle is never mistaken for a crashed one.*
+
+**SPEC-020-R-43** Journals contain the user's music. They MUST never be uploaded, attached to crash reports, or included in Report a Bug unless the user explicitly ticks an option that says so, consistent with "optionally the score (off by default)" [FB O; COM-032].
+
+### 6.2 Contents and starting snapshot
+**SPEC-020-R-44** Each segment MUST begin from a **base snapshot** of the document at a known node (D4): a full serialisation of the snapshot in the native encoding (SPEC-010 interface I-1 `[confirm]`), stored as a separate file, written to a temporary name, flushed, renamed into place, with the folder flushed (Pillai et al.), and identified by its SHA-256 in the segment's first record. The first segment's base is the document as opened (or as created from a template or import).
+
+**SPEC-020-R-45** The base MAY be written by copying the bytes of the score file that was just opened or saved, if and only if they are the exact bytes SPEC-010 produced from that snapshot (same SHA-256). It MUST NOT be a reference to the score file. *Reasoning: D4; the score file may later change or disappear.*
+
+**SPEC-020-R-46** Journal record types MUST include:
+
+| Type | Content |
+|---|---|
+| `Begin` | header fields; base snapshot hash and the node number it represents; the history structure summary needed to attach later records (§6.4) |
+| `Commit` | new node number, parent node number, step name (key and parameters), origin, times, selection before/after, the primitives with inverse data (SPEC-001-R-168), the new revision number, and a flag "merged into node N" for merges |
+| `Move` | undo, redo or jump: from node, to node, and the preferred-child changes |
+| `Prune` | the nodes discarded (§5.7) |
+| `RemoveEmpty` | a merged step removed by SPEC-020-R-25 |
+| `SaveIntent` | node N, target path, and the SHA-256 the saved file will have (written before SPEC-010's final replace) |
+| `Saved` | node N, path, SHA-256, size, time (after SPEC-010 reports success) |
+| `PathChange` | Save As, or the project being renamed or moved (SPEC-010/011) |
+| `Checkpoint` | the next segment number and its base hash (last record of a segment) |
+| `Digest` | optional: node N and the SHA-256 of N's canonical serialisation (§6.6) |
+| `Recovered` | written by a process that adopted this journal (§7.5) |
+| `Close` | clean close; the journal will be deleted |
+
+**SPEC-020-R-47** Records MUST contain everything replay needs (D2): no record may depend on preferences, plug-ins, fonts, layout, clocks or the content of any file other than the base snapshot. Wall-clock times are for display only and MUST NOT affect replay.
+
+### 6.3 Framing and checksums
+**SPEC-020-R-48** Every record MUST be framed as: a 4-byte magic value; payload length (unsigned 32-bit); record type; **sequence number** (unsigned 64-bit, consecutive across all segments of the journal, starting at 1); the payload; and a **CRC-32C** (Castagnoli polynomial, as selected for iSCSI in RFC 3385/RFC 3720) over everything from the magic to the end of the payload. All integers little-endian. A record larger than 2³² − 1 bytes MUST be split into continuation frames with a "more follows" flag; it is whole only when all its frames are valid.
+
+**SPEC-020-R-49** The payload encoding MUST be versioned, deterministic and self-delimiting. Object subtrees inside `Create`/`Delete`/`ReplaceItems` primitives MUST use the native encoding of SPEC-010 (`[confirm]` that SPEC-010 offers a subtree encoder/decoder, interface I-2).
+
+**SPEC-020-R-50** A record is **whole** iff: its frame lies completely inside the file; magic, length and type are valid; the CRC matches; its sequence number is exactly one more than the previous whole record's; and its payload decodes. The **valid prefix** of a journal is the longest run of whole records from the first `Begin`. Everything after the first record that is not whole MUST be ignored, even if later bytes look valid (D5).
+
+### 6.4 Write-behind
+**SPEC-020-R-51** On commit or history move, the editing thread MUST only enqueue a reference to the immutable change set (or the move description) for the journal; it MUST NOT serialise, compute checksums, or perform I/O. Editing MUST never wait for the journal (ARCH-R-17, APP-151).
+
+**SPEC-020-R-52** The journal's I/O thread MUST serialise and **write** each record to the file (a plain OS write, which survives a crash of Jubelle but not of the OS) within **50 ms** of the commit at the 99th percentile under normal load, and MUST make it **durable** (flush) within **1 s** of the commit (group commit: one flush covers all records written since the last). It MUST also flush immediately: when editing has been idle for 250 ms; when the application loses focus; before loading a plug-in or opening a plug-in window; before starting an export or a save; on the OS's suspend or shutdown notification; and when the document is closed.
+
+**SPEC-020-R-53** The queue MUST be bounded in memory (default 64 MB per process `[confirm]`). If the queue is full or writing fails (disk full, permission lost, device removed), Jubelle MUST keep editing working, MUST keep trying in the background, and MUST show a persistent, non-blocking notice in plain words, e.g.: "Jubelle can't keep a safety copy of your changes right now because the disk is full. Your work is safe while Jubelle is open, but please save soon or free up disk space." When writing works again, Jubelle MUST start a new segment with a fresh base (SPEC-020-R-55) so that the journal is consistent again, and remove the notice.
+
+**SPEC-020-R-54** One I/O thread MAY serve all open documents; it MUST serve them fairly so that a large record for one document does not delay another document's flush beyond the 1 s target by more than the time to write that record.
+
+### 6.5 Checkpoints and rotation on save
+**SPEC-020-R-55** A **checkpoint** MUST: take the snapshot of the current node (O(1), SPEC-001-R-182); serialise and write it as a new base on a background thread (SPEC-020-R-44); when the base is durable, append `Checkpoint` to the old segment and `Begin` to the new one. Commits made while the base is being written MUST be written to the new segment after its `Begin` (they follow the base's node), while the old segment remains the durable fallback until the new base is durable. Merging MUST NOT cross a checkpoint barrier (SPEC-020-R-21 item 4).
+
+**SPEC-020-R-56** A checkpoint MUST happen: after every successful save (**rotation on save**, using the saved bytes per SPEC-020-R-45); and SHOULD happen when either **500 records** or **5 minutes of editing** have accumulated since the last base (ARCH-R-18 defaults, `[confirm]`), or when the replay cost estimate since the last base exceeds 1 s on the reference machine.
+
+**SPEC-020-R-57** Old **base files** MUST be deleted once a newer base is durable. Old **segments' records** MUST be kept while any of their `Commit` records describe a step still retained in the history (they are needed to rebuild the history on recovery, §7.3) and deleted once pruning has discarded all of them. *Reasoning: the history is rebuilt from the step records without replaying old states, so rotation needs neither to rewrite the history nor to keep old bases.*
+
+**SPEC-020-R-58** Total journal disk use SHOULD therefore be bounded by roughly: the history budget (§5.7) plus two base snapshots per document. If free space on the application-data volume falls below 500 MB, Jubelle SHOULD show the notice of SPEC-020-R-53 before writing fails.
+
+### 6.6 Integrity aids
+**SPEC-020-R-59** The I/O thread SHOULD, when idle, write `Digest` records with the SHA-256 of the canonical serialisation of a recent node's snapshot (computed from the immutable snapshot off the editing thread). Recovery MUST compare the digest when it reaches that node and treat a mismatch as the end of the valid prefix (stop at the previous record; §7.3).
+
+### 6.7 Saving and the journal (interface with SPEC-010)
+**SPEC-020-R-60** Saving MUST follow this sequence (SPEC-010 owns steps 2–4 `[confirm]`):
+1. take the snapshot at the current node N and end editing sessions;
+2. SPEC-010 serialises it, computes the SHA-256, and writes the temporary file;
+3. the journal appends and flushes `SaveIntent(N, path, hash)`;
+4. SPEC-010 atomically replaces the file, rotates the old version into Backups, and reports success or failure;
+5. on success: `Saved(N, …)`, the saved node becomes N (SPEC-020-R-27), and a checkpoint follows (SPEC-020-R-56);
+6. on failure: no `Saved` record; the saved node is unchanged; SPEC-010's message is shown.
+
+*Reasoning: `SaveIntent` lets recovery tell whether a save interrupted between steps 3 and 5 actually completed (the file's hash then equals the intended hash).*
+
+**SPEC-020-R-61** The journal is Jubelle's **autosave**. Jubelle MUST NOT, by default, write the user's score file automatically. `[confirm SPEC-010]` that SPEC-010 does not define a second, timed autosave file; `[owner]` Q-06 on an optional automatic save into the score file.
+
+### 6.8 Closing
+**SPEC-020-R-62** When a document is closed normally (after Save, or after the user chose Don't Save), Jubelle MUST append and flush `Close`, release the lock, and delete the journal folder, unless Q-07 is decided in favour of keeping discarded changes for a period. Quitting the application closes every document this way.
+
+---
+
+## 7. Normative requirements: recovery
+
+### 7.1 Detection
+**SPEC-020-R-63** At start-up, Jubelle MUST scan the journal folder for interrupted sessions (SPEC-020-R-42) before opening any document (including documents passed on the command line or by double-clicking a file). The scan MUST NOT read whole journals; reading headers and lock state suffices.
+
+**SPEC-020-R-64** When the user opens a file for which an interrupted session exists (matched by path, or by document UUID plus a matching last-saved hash), Jubelle MUST offer recovery for that file first, with the same choices as §7.4.
+
+**SPEC-020-R-65** A journal folder with no valid `Begin` record (the crash happened before the first base became durable) MUST be removed silently only if it also holds no records; otherwise it is a candidate whose recovery may fail (SPEC-020-R-74).
+
+### 7.2 What "exact" means
+**SPEC-020-R-66** Recovery MUST reconstruct **exactly** the state described by the valid prefix (SPEC-020-R-50): the document structurally identical (SPEC-001-R-172, including IDs, order and the ID allocator counter) to the document after the last whole record; the history tree with the same nodes, steps, names, preferred children and pruned set; the current node; and the saved node (§7.3 item 5). The selection SHOULD be the last step's *selection after*.
+
+### 7.3 Procedure
+**SPEC-020-R-67** Recovery MUST:
+1. find the valid prefix across segments, in sequence order;
+2. choose the **newest base** whose SHA-256 matches and which loads and passes the full validator (SPEC-001-R-181); if it fails, fall back to the previous retained base (and its following records), and so on;
+3. replay every `Commit`, `Move`, `Prune` and `RemoveEmpty` record after that base, in order, **as SPEC-001 transactions** (so each is incrementally validated, SPEC-001-R-170, R-180); replay stops at the first record that fails to apply or whose `Digest` mismatches, and that point becomes the end of the valid prefix;
+4. rebuild the history tree from **all** retained `Commit`, `Move`, `Prune` and `RemoveEmpty` records, including those before the chosen base (they are needed only as step data, not replayed);
+5. set the saved node: the node of the last `Saved` record if the file on disk at that path has that record's SHA-256; else, if a later `SaveIntent`'s hash matches the file on disk, that node (the save completed); else "none";
+6. run the full validator on the result;
+7. open the result as an **unsaved** document (dirty unless step 5 made the current node the saved node) whose title shows "(recovered)", with the journal adopted (§7.5).
+
+**SPEC-020-R-68** Replay MUST be deterministic and MUST NOT need plug-ins, sound libraries or fonts. Plug-ins are loaded only afterwards, as when opening any score.
+
+**SPEC-020-R-69** Before replay, Jubelle MUST write a "recovery in progress" marker for that journal. If Jubelle crashes during recovery, the next start MUST detect the marker and offer the safer choices of SPEC-020-R-74 instead of repeating the same recovery, so that recovery can never cause a crash loop. After two failed attempts, the full replay MUST NOT be attempted automatically again.
+
+**SPEC-020-R-70** Recovery MUST NOT modify or delete: the score file, any backup, or the journal's files, until the user has made a choice. (Adopting the journal, §7.5, only appends.)
+
+### 7.4 What the user sees
+**SPEC-020-R-71** If there are recovery candidates, Jubelle MUST show one **Recover Unsaved Work** window listing every candidate (from all documents and all interrupted processes) with, for each:
+- the score's title (from the metadata or composition name; "Untitled score" if none);
+- where it is saved, in words ("Big Band - Jazz Band › Song Name", or "Not saved yet");
+- when it was last changed (the time of the last whole record) and how many changes were made since the last save ("12 changes since you last saved at 14:05");
+- the state of the saved file: unchanged; changed by another program; or can't be found (§7.6);
+- the choices **Restore** (default), **Save as a Copy…**, **Discard…**, and **Decide Later**.
+
+Closing the window MUST mean Decide Later for every candidate not yet decided. The window MUST never block starting Jubelle.
+
+**SPEC-020-R-72** Messages MUST be plain language with no technical terms (D7). Reference wording (localisable):
+- heading: "Jubelle closed unexpectedly. Your unsaved work can be restored.";
+- after Restore: the document opens with a bar at the top: "Restored ‹title› up to ‹14:32›. It isn't saved yet: choose Save to keep it." with a Save button;
+- if the end of the safety copy was damaged so that later changes are missing: "Jubelle restored your changes up to ‹14:31›. The last changes before Jubelle closed could not be restored.";
+- Discard confirmation: "Discard your unsaved changes to ‹title›? Your saved score stays as it was. This can't be undone." Buttons: Discard / Cancel.
+
+**SPEC-020-R-73** Restore MAY also offer **Compare** (open the restored copy and the saved score side by side as two documents); no diff view is required by this specification.
+
+**SPEC-020-R-74** If recovery fails (no usable base; a crash during recovery; the journal was written by a version this build can't replay), Jubelle MUST offer, in order of preference: "Open the last automatic safety copy" (the newest usable base, i.e. the work as of the last checkpoint), "Open the last saved version", "Open a backup…" (SPEC-010 Backups); and MUST keep the journal files for **Decide Later**, so that a later Jubelle version or a support session can try again. Message: "Jubelle couldn't restore every change to ‹title›. You can open the version from ‹14:20›, the last saved version, or a backup."
+
+### 7.5 After restore
+**SPEC-020-R-75** On Restore, the new process MUST **adopt** the interrupted journal: take its lock, append `Recovered`, and continue appending to it. The journal MUST NOT be deleted until the restored document is closed normally (§6.8). A crash during the restored session is therefore recoverable in the same way, with the same history.
+
+**SPEC-020-R-76** A restored document MUST NOT be saved automatically. Its first Save follows §7.6.
+
+### 7.6 When the saved file changed or disappeared
+**SPEC-020-R-77** Recovery MUST compare the file at the journal's last path with the hashes it knows, and act as follows:
+
+| Situation | Detection | Behaviour |
+|---|---|---|
+| **Unchanged** | the file's SHA-256 equals the last `Saved` hash (or the opened-file hash if never saved in the session) | Restore as normal; Save writes to the same file (with the usual backup, SPEC-010). |
+| **Changed by another program** (another computer through cloud sync, a restored backup, another application) | the hash differs from every hash in the journal | Mark the candidate "The saved score was changed outside Jubelle after you last saved it." Default choice becomes **Save as a Copy…** with a suggested name "‹name› (recovered ‹date› ‹time›)" in the same project folder. If the user chooses Restore and later Save, Jubelle MUST ask: "Replace the saved score with your restored work? The current saved score will be kept in Backups." (Replace / Save as a Copy / Cancel); on Replace, the changed file MUST be copied to Backups first. |
+| **Moved or renamed** | not at the path, but the project library knows a score with the same document UUID whose hash equals a known hash | Tell the user where it is now ("Song Name was moved to Concert Band"), and treat it as Unchanged at the new path. |
+| **Missing** (deleted, or its drive or cloud folder is not available) | not found | "The saved score can't be found. It may have been moved, deleted, or be on a drive that isn't connected." Choices: Restore (then Save as… with the project's folder suggested, re-creating the project folder if needed, SPEC-010), Decide Later (recommended when a drive is missing), Discard… |
+| **Never saved** (untitled) | no path | "Untitled score you were working on at 14:32". Restore opens it; Save goes through the normal new-project flow (SPEC-010/SPEC-090). |
+| **Unreadable** (permission denied, locked by another program) | access error | Treat as Missing, with the reason in plain words. |
+
+**SPEC-020-R-78** In every row, the restored document's history is the same; only the saved node and the default choice differ.
+
+### 7.7 Version changes
+**SPEC-020-R-79** Each release MUST be able to recover journals written by **the previous release**, at least to the newest usable base when its records can't be replayed. The updater MUST NOT install an update while unrecovered journals exist, unless the new version declares that it can replay them `[confirm]` (ARCHITECTURE §10.3). A journal written by a **newer** version MUST NOT be replayed; Jubelle MUST offer only Decide Later, with "This work was made with a newer Jubelle. Please update to restore it."
+
+---
+
+## 8. Normative requirements: several documents and several copies of Jubelle
+
+**SPEC-020-R-80** Each open document MUST have its own history, saved node, budget accounting and journal. Undo and Redo apply to the **active document** (the one whose window or tab has focus); every view of that document shares its history (SPEC-020-R-01).
+
+**SPEC-020-R-81** A file MUST be open at most once per process: opening it again MUST switch to the existing window. If another running copy of Jubelle has the file open (detected through that copy's journal lock), Jubelle MUST say so and offer to open a read-only copy `[confirm SPEC-090]`.
+
+**SPEC-020-R-82** Operations that involve two documents (copy in A, paste in B; applying an engraving preset to several scores) MUST create steps only in the documents that change. There is no cross-document undo.
+
+**SPEC-020-R-83** Pruning MUST first satisfy each document's own budget (§5.7). When the global budget (SPEC-020-R-32) is exceeded, the documents least recently active MUST be pruned first, never below the 20-step minimum.
+
+**SPEC-020-R-84** After a crash, every document that had unsaved work MUST be listed (SPEC-020-R-71), whichever process or window it was in. Documents that were clean (current node = saved node, and the file unchanged) MUST NOT be listed; their journals MUST be deleted after verifying the file's hash. `[owner]` Q-08 whether Jubelle should also reopen those clean documents.
+
+---
+
+## 9. Invariants
+
+- **SPEC-020-INV-01** The history is a tree; every node except the root has exactly one parent; node numbers are unique and never reused.
+- **SPEC-020-INV-02** For every retained node, applying the steps along the path from the current node to it (inverses going up, steps going down) yields a document structurally identical to that node's state (checked in tests against an oracle, §10).
+- **SPEC-020-INV-03** Clean ⇔ (saved node ≠ none ∧ saved node = current node).
+- **SPEC-020-INV-04** Each node's preferred child, if any, is one of its children.
+- **SPEC-020-INV-05** Accounted history size ≤ budget, or only the protected minimum of SPEC-020-R-34 remains.
+- **SPEC-020-INV-06** Journal sequence numbers in the valid prefix are consecutive from 1; every `Commit` record's parent node exists in the history at that point.
+- **SPEC-020-INV-07** Replaying the valid prefix from any retained durable base gives the same document and history (determinism).
+- **SPEC-020-INV-08** The score file is written only by an explicit save (SPEC-010), never by the journal or recovery.
+
+---
+
+## 10. Performance and quality targets
+
+Reference documents RD-1 (orchestral, 40 staves × 300 bars) and RD-2 (big band) from SPEC-001-R-189, which correspond to ORCH-40×300 and BB-18×200 in `BENCHMARKS-AND-TESTING.md` §2; reference machines as in ARCHITECTURE §9.2 (`[owner]`). Release build. Wall clock; median of 10 runs; p95/p99 as stated.
+
+| ID | Target | Budget |
+|---|---|---|
+| **SPEC-020-R-85** | Editing-thread cost added by history and journal per commit (node creation, merge check, enqueue), excluding the model commit itself | ≤ 50 µs p99 for a single-note edit; ≤ 1 ms for any commit (ARCHITECTURE §9.2 "Journal cost per transaction") |
+| **SPEC-020-R-86** | Undo or redo, model part | as SPEC-001-R-193 (≤ 1 ms p99 single-note; ≤ 500 ms whole-score transposition) |
+| **SPEC-020-R-87** | Undo or redo → repainted, RD-1 | ≤ 25 ms p95 (ARCHITECTURE §9.2, B-UNDO) |
+| **SPEC-020-R-88** | Jump across 1,000 single-note steps, RD-1 | ≤ 300 ms, including one repaint |
+| **SPEC-020-R-89** | Record written (OS write) after commit | ≤ 50 ms p99 |
+| **SPEC-020-R-90** | Record durable after commit (SSD) | ≤ 1 s p99; ≤ 300 ms when idle |
+| **SPEC-020-R-91** | Sustained load: 100 single-note commits/s for 60 s on RD-2 | queue never exceeds 1 MB; I/O thread ≤ 10% of one core; 0 editing-thread stalls > 1 ms attributable to the journal |
+| **SPEC-020-R-92** | Size of a single-note `Commit` record | ≤ 512 bytes |
+| **SPEC-020-R-93** | Base snapshot for RD-1 written (background) | ≤ 400 ms (same as a background save, ARCHITECTURE §9.2) |
+| **SPEC-020-R-94** | History memory, 1,000 typical single-element steps on RD-1 | ≤ 8 MB (within the ARCHITECTURE §8.7 total of 120 MB) |
+| **SPEC-020-R-95** | Start-up scan with no candidates; with 10 candidates | ≤ 20 ms; ≤ 100 ms |
+| **SPEC-020-R-96** | Recovery of RD-1 + 5,000 journalled edits → document open, first page visible | ≤ 3 s (ARCHITECTURE §9.2, B-RECOVER) |
+| **SPEC-020-R-97** | History rebuild from 10,000 retained steps | ≤ 500 ms |
+| **SPEC-020-R-98** | Work lost: process crash or kill / OS crash or power loss | 0 commits older than 50 ms / 0 commits older than 1 s (BENCHMARKS-AND-TESTING §3.6) |
+
+**SPEC-020-R-99** These targets MUST be in the automated benchmark suite (B-UNDO, B-SAVE-2, B-RECOVER and new B-JOURNAL-LOAD for R-91), gated as ARCH-R-44 and BENCHMARKS-AND-TESTING §3.7 require.
+
+---
+
+## 11. Test obligations
+
+**SPEC-020-R-100** **History oracle.** Tests MUST include a reference implementation of the history that stores a full canonical serialisation for every node (simple and obviously correct, slow). Every property test below MUST compare the real history with the oracle after every action.
+
+**SPEC-020-R-101** **10,000-step random sequences** (property-based, Claessen and Hughes, with shrinking): generators produce random editing commands (from SPEC-001-R-201's command set and SPEC-021's commands), undo, redo, jumps to random retained nodes (including branches), merging sessions (typing, drags, faders, opened and ended at random), saves (successful and failed), Save As, checkpoints, budget changes that force pruning, and simulated crashes. Each sequence has **10,000 actions**; ≥ 100 sequences per CI run and ≥ 10,000 nightly `[confirm]` (CI budget, FB V). After every action:
+1. the document equals the oracle's state for the current node, byte-identically when serialised (SPEC-020-INV-02);
+2. the dirty flag equals the oracle's (SPEC-020-INV-03);
+3. the full validator passes (SPEC-001-R-181);
+4. invariants SPEC-020-INV-01 to INV-05 hold.
+
+**SPEC-020-R-102** **Undo exactness.** For random documents (RD-1 to RD-4 and generated ones) and random sequences: undoing every step returns the initial document byte-identically (except the ID allocator counter, SPEC-020-R-08); redoing every step returns the final document; undo then redo of each single step is the identity; a jump to node X and back is the identity. Every command kind of SPEC-021 MUST appear in these tests; a command kind not covered fails the coverage check.
+
+**SPEC-020-R-103** **Merge rules.** Golden tests: typing "Allegro moderato" in one text box is one step named for the edit; leaving the box and typing again makes a second step; a save in the middle splits the step; undo then typing creates a new node; typing and deleting back to the original removes the node and restores the clean state (SPEC-020-R-25); a fader drag is one step; scripts never merge; the 30 s pause splits a session.
+
+**SPEC-020-R-104** **Journal cut at every record.** For a set of recorded journals (at least: 1,000 random commits on RD-2; one with merges, branches, pruning, saves and two checkpoints; one with records larger than 1 MB), truncate the journal at **every record boundary** and at **every byte** inside the first and last 50 records and inside every `Begin`, `Checkpoint` and `Saved` record; recovery MUST yield exactly the oracle's document and history for the last whole record before the cut.
+
+**SPEC-020-R-105** **Random damage.** At least 100,000 trials per release: flip random bits; overwrite random byte ranges with random bytes, zeros or 0xFF; duplicate, drop or reorder records; append garbage; truncate or corrupt a base file; delete a segment. For every trial recovery MUST: never crash or hang (bounded time ≤ 2 × the B-RECOVER budget); never return a state that is not the oracle's state for some prefix of the original sequence; return exactly the longest valid prefix's state when only bytes after it were damaged; and fall back to an older base when the newest base is damaged (SPEC-020-R-67 item 2).
+
+**SPEC-020-R-106** **Fault injection** (BENCHMARKS-AND-TESTING §3.6): kill the process at random points (≥ 10,000 trials per release) during commits, journal appends, flushes, checkpoints, saves (between every step of SPEC-020-R-60), recovery itself, and adoption; simulate power loss by discarding unflushed writes (a file-system shim that keeps only flushed data, reordering unflushed writes, after Pillai et al.). Pass criteria: SPEC-020-R-98's loss bounds; the score file is always the old or new complete version; a crash during recovery leads to SPEC-020-R-69's behaviour, never a loop.
+
+**SPEC-020-R-107** **I/O failures:** disk full, read-only application-data folder, lost permissions, a write that hangs for 30 s, a flush that fails. Editing latency MUST stay within SPEC-020-R-85; the notice of SPEC-020-R-53 MUST appear; after the fault clears, a new base is written and a later crash recovers all work since.
+
+**SPEC-020-R-108** **Original file scenarios** (§7.6): unchanged; changed by another program; moved within the Projects library; renamed; deleted; on a disconnected drive; unreadable; never saved; a save interrupted after `SaveIntent` (both outcomes). Each MUST produce the specified listing, default choice and saved node, and MUST leave the score file and Backups untouched until the user chooses.
+
+**SPEC-020-R-109** **Multi-document:** three documents open with unsaved work in each, plus one clean; crash; all three listed, the clean one not; histories independent and exact. Two running copies of Jubelle: a live session is never offered for recovery; opening the same file in the second copy gives SPEC-020-R-81's behaviour; one copy crashing lets the other's next start (or the same app's restart) recover it.
+
+**SPEC-020-R-110** **Version compatibility:** journals from the previous release (kept in the test corpus, one per release) are recovered by the current build; a newer-version journal is refused as SPEC-020-R-79 says.
+
+**SPEC-020-R-111** **Fuzzing** of the journal reader (BENCHMARKS-AND-TESTING §3.5) for 24 h before each release; every crash found becomes a corpus item.
+
+**SPEC-020-R-112** **Plain language:** every recovery, journal and undo-failure message is checked by a string test against a list of forbidden terms (journal, checksum, CRC, checkpoint, transaction, segment, snapshot, record, node, ID, hash) and reviewed by the owner at the M12 hands-on check (ROADMAP: "kill the app, and see the work recovered").
+
+**SPEC-020-R-113** **Accounting accuracy:** measured memory of history versus accounted size within ±25% on RD-1 and RD-2 for typical and bulk steps (SPEC-020-R-33).
+
+**SPEC-020-R-114** **Traceability:** every requirement and invariant here MUST be linked to at least one test ID in the implementation repository's test register (as SPEC-001-R-207).
+
+---
+
+## 12. Interfaces assumed from specifications written in parallel
+
+| # | Interface | From | Status |
+|---|---|---|---|
+| I-1 | `serialise(snapshot) → bytes, SHA-256` and `load(bytes) → document` in the native encoding, usable for base snapshots; deterministic (ARCH-R-53) | SPEC-010 | `[confirm]` |
+| I-2 | An encoder/decoder for object subtrees (for `Create`/`Delete`/`ReplaceItems` payloads) in the same encoding | SPEC-010 | `[confirm]` |
+| I-3 | Save steps with a hook between "temporary file written and hashed" and "atomic replace"; success/failure report with the final SHA-256 | SPEC-010 | `[confirm]` |
+| I-4 | No separate timed autosave of the score file; Backups rotation on save; Save As / Save a Copy semantics; whether Save As renews the document UUID | SPEC-010 | `[confirm]` |
+| I-5 | External-change detection of an open score file | SPEC-010 | `[confirm]` |
+| I-6 | Each command supplies: a name (message key + parameters, content-marked), selection before/after, origin, and optionally a merge key and an editing-session token; each user action is one transaction | SPEC-021 | `[confirm]` |
+| I-7 | Text, lyric and chord-symbol entry sessions and their end conditions; drags commit once on release | SPEC-021 | `[confirm]` |
+| I-8 | Detecting plug-in state changes and pushing restored state to a plug-in | SPEC-07x | `[confirm]` |
+| I-9 | One document per file per process; read-only opening; the active-document notion | SPEC-090 | `[confirm]` |
+
+---
+
+## 13. Open questions
+
+**For the owner `[owner]`:**
+- **Q-01** Should Undo history survive **closing and reopening** a score (inventory NOT-057, OD-28; SPEC-001 Q-01; ARCHITECTURE Q7)? Proposal: an option, off by default. When on, the history is kept in Jubelle's private folder on this computer (never inside the score file, so undone material is never shared), and used only if the file is reopened unchanged.
+- **Q-02** After you undo some steps and then make a new change, should the undone steps stay available in the History panel (proposed), or be thrown away as in most programs? Undo/Redo keys behave the same either way.
+- **Q-03** Typing: is **one undo step per text box** (and per lyric syllable, per chord symbol) right for you? Or would you prefer one step per word?
+- **Q-04** Do you want a **History panel** (a list of your steps that you can click to go back to)? It is not in your written requirements; it is a common professional feature.
+- **Q-05** Is a memory limit of **256 MB per score** for Undo history acceptable (in practice many thousands of steps)? Do you want any fixed step limit? (Proposed: no.)
+- **Q-06** Should Jubelle ever **save into your score file automatically** (e.g. every 10 minutes)? Proposed: no; the safety copy protects your work without changing the saved score behind your back.
+- **Q-07** When you close a score and choose **Don't Save**, should Jubelle keep those discarded changes for a few days (e.g. 7) so you can get them back from File › Recover Unsaved Work? Proposed: yes, 7 days, can be turned off. (It uses some disk space and keeps material you chose to discard.)
+- **Q-08** After a crash, should Jubelle also **reopen the scores that had no unsaved changes**, so you are back where you were?
+- **Q-09** When Undo changes something you can't see in the current view (another part, a mixer setting), is a short note enough, or should Jubelle switch to where the change is?
+- **Q-10** FIL-025 (version history of a score) is not covered here. If you want it, it could be built on the same safety-copy mechanism (named versions kept beside the project). Do you want it?
+
+**To confirm `[confirm]`:**
+- **C-01** Numbering: this file is SPEC-020 and replaces the roadmap's SPEC-022. `ARCHITECTURE.md` §5.2 still calls the editing operations library "SPEC-021" (consistent with the new numbering) but its §5.3 and the roadmap M03 still list "SPEC-022 autosave, journal and recovery"; the coordinator should update them.
+- **C-02** Interfaces I-1 to I-9 (§12).
+- **C-03** Checkpoint defaults (500 records or 5 minutes) and flush deadline (1 s) inherited from ARCH-R-17/18.
+- **C-04** Global history budget (1 GB or 25% of memory) and the protected minimum of 20 steps.
+- **C-05** The 30 s session timeout and the 1 s nudge-merge window.
+- **C-06** The updater rule of SPEC-020-R-79 (ARCHITECTURE §10.3).
+- **C-07** The `Digest` records (SPEC-020-R-59) cost one canonical serialisation per digest on a background thread; confirm the frequency (proposed: at most once a minute when idle) once SPEC-010's serialiser is benchmarked.
+- **C-08** SPEC-001 is under review; this spec cites SPEC-001-R-152, R-156, R-158, R-166, R-168 to R-176, R-179 to R-186, R-189, R-193, R-201, R-207, and P1. If R1 renumbers them, this spec must be updated.
+- **C-09** The ±25% accounting accuracy (SPEC-020-R-33) may be hard to reach with structural sharing; the reviewer should check feasibility.
+- **C-10** Inventory: NOT-028 is "Inherited? [confirm]" for current Jubelle; this spec makes undo and redo a Jubelle Next requirement regardless.
+
+---
+
+## 14. Change log
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| 0.1 | 1 Dec 2026 | fresh specification agent (session prompt `2026-12-01-A-SPEC-021-undo-journal-recovery`) | First draft. Renumbered from SPEC-021 to SPEC-020 on the coordinator's instruction during the session; covers the roadmap's SPEC-020 and SPEC-022. |
