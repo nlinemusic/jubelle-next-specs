@@ -5,10 +5,10 @@
 | ID | ARCH-001 |
 | Title | Product architecture: engine, application, commercial infrastructure |
 | Status | **Reviewed (agent)** (not yet approved by the owner) |
-| Version | 0.2 |
-| Date | 1 Dec 2026 |
+| Version | 0.3 |
+| Date | 4 Dec 2026 |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), environment ENV-A |
-| Reviewers | R2 (`sessions/2026-12-01-R2-review-architecture.prompt.md`; findings in `reviews/ARCHITECTURE-review-R2.md`; Blocker and Major fixes applied in v0.2) |
+| Reviewers | R2 (`sessions/2026-12-01-R2-review-architecture.prompt.md`; findings in `reviews/ARCHITECTURE-review-R2.md`; Blocker and Major fixes applied in v0.2); R2b (`sessions/2026-12-04-R2b-complete-architecture-review.prompt.md`; verified and completed R2's review, same file, section "R2b: completion"; fixes applied in v0.3) |
 | Inventory areas covered | all: NOT, ENG, PLY, FIL, APP, WFP, ARR, CND, COM, BUG. §16 maps the feature-brief sections to layers; the ID-level mapping of `FEATURE_INVENTORY.md` (Draft 1) to milestones is in `ROADMAP.md` §7a and, item by item, in `reviews/ARCHITECTURE-review-R2.md` Appendix A |
 | Companion documents | `ROADMAP.md`; `architecture/BENCHMARKS-AND-TESTING.md` |
 
@@ -129,7 +129,7 @@ The names below are our own working names for build targets.
 
 **ARCH-R-02:** The engine (L0–L5 plus `arrange` and `analysis`) MUST build and pass its tests with no UI toolkit installed, on Windows and macOS. It SHOULD also build on Linux for CI and fuzzing convenience (not a shipped platform).
 
-**ARCH-R-64 (added in v0.2, R2 m-9):** The engine's task scheduler MUST also run in a **single-threaded mode** (every job run inline or on one cooperative loop), and engine file access MUST go only through the `platform` file interface. This keeps the future browser companion (FB §AK: "buildable without the GUI toolkit and without threads") possible. It is tested by running the engine test suite once in single-threaded mode.
+**ARCH-R-64 (added in v0.2, R2 m-9):** The engine's task scheduler MUST also run in a **single-threaded mode** (every job run inline or on one cooperative loop), and engine file access MUST go only through the `platform` file interface, and audio output only through the `platform` audio-device interface. This keeps the future browser companion (FB §AK: "buildable without the GUI toolkit and without threads") possible; FB §AK also expects a web target to offer PDF download instead of printing and to have no native plug-ins, so printing (ARCH-R-61) and plug-in hosting (§12.7) MUST stay optional build components that the engine does not require (R2b). It is tested by running the engine test suite once in single-threaded mode.
 
 **ARCH-R-03:** A command-line harness (`jubelle-cli`, not shipped to customers initially) MUST expose import, save, load, layout, PDF/PNG/SVG export, MIDI and audio render, and benchmarks over the engine, so that every engine milestone can be tested and benchmarked before the UI exists.
 
@@ -610,7 +610,7 @@ See §9.2.
 
 ### 8.12 Provenance and clean-room gates (added in v0.2, R2 M-6; BR §9, LR-01, LR-03)
 - **ARCH-R-59, provenance record per module:** every module (§4.1) and every build target in the implementation repository MUST carry a machine-readable provenance record with: its originating SPEC IDs and their status at implementation time; the authoring environment and session IDs; its dependencies (by `DEPENDENCIES.md` ID); its licence; its implementation history (commits mapped to sessions, with AI involvement and the owner's or a human's meaningful contributions noted); its test IDs; and any external references used (standards, literature). CI MUST fail when a module lacks a record, cites a SPEC not in `Reviewed (agent)` or `Approved (owner)` status, or links a dependency not in the register. The records feed `PROVENANCE.md`. Nothing in them claims that AI output is owned or legally safe (BR §9; LR-01).
-- **ARCH-R-60, similarity scan:** a similarity scan of new code against MuseScore and other GPL notation code (LR-03; COM-048) MUST run in an **isolated verification environment** that is the only place holding the comparison corpus and that reports only match / no-match with locations in *our* code, never the matched foreign text. It runs before each milestone is marked "built and tested" (BENCH-T §4) and before every release. The tool is built and validated in M01, before the first engine code is merged. A match blocks the milestone until a human reviews it. The scan's limits are documented: no result is a legal clearance.
+- **ARCH-R-60, similarity scan:** a similarity scan of new code against MuseScore and other GPL notation code (LR-03; COM-048) MUST run in an **isolated verification environment** that is the only place holding the comparison corpus and that reports only match / no-match with locations in *our* code, never the matched foreign text. It runs before each milestone is marked "built and tested" (BENCH-T §4) and before every release. The verification environment is operated only by a session or person that writes neither specifications nor implementation code (for example the coordinator, which is already excluded from authorship, LR-04); specification and implementation agents never see the corpus or the matched text, and a match reaches them only as "review this location in our code" (added by R2b). The tool is built and validated in M01, before the first engine code is merged. A match blocks the milestone until a human reviews it. The scan's limits are documented: no result is a legal clearance.
 
 ---
 
@@ -912,7 +912,7 @@ Why Qt rather than the permissive options: it has the lowest effort and risk for
 
 ### 12.7 Plug-in hosting
 - **VST3 SDK ≥ 3.8**: MIT. Using the VST trademark is optional and follows Steinberg's rules (LR-09).
-- **CLAP** (MIT) next. AU (Apple SDK) on macOS later.
+- **CLAP** (MIT; register D-30) next. AU (Apple SDK) on macOS later.
 - **Out-of-process hosting by default.**
   - *For:* a plug-in crash can't take down the document (P2). It also isolates a plug-in's memory use and any copy protection.
   - *Against:* one buffer of extra latency; complexity; editor windows on macOS can't be embedded across processes, so they open as separate windows owned by the host process (on Windows they can be parented).
@@ -925,20 +925,20 @@ Why Qt rather than the permissive options: it has the lowest effort and risk for
 | Compression (ZIP) | zlib (+ our own minimal ZIP reader and writer, or minizip from zlib's contrib) | zlib | D-04 |
 | JSON | our own small canonical writer + nlohmann/json for reading settings (or simdjson if speed demands) | MIT | D-06 |
 | XML (MusicXML) | pugixml | MIT | D-05 |
-| Library index | SQLite | public domain ("free for use for any purpose, commercial or private") | new, add to the register |
+| Library index | SQLite | public domain ("free for use for any purpose, commercial or private") | D-26 (Candidate) |
 | Audio codecs | libFLAC, libogg, libvorbis, libopus; MP3 and AAC through OS encoders | BSD-3; OS | D-16, D-17 (see the MP3-on-macOS gap) |
 | SFZ | sfizz | BSD-2 | D-19 |
 | Crypto (licences, updates) | libsodium or Monocypher (Ed25519) | ISC / BSD-2 or CC0 | D-23 |
-| Crash capture | Crashpad | Apache-2.0 | new, add to the register |
-| macOS updater | Sparkle 2 | MIT (EdDSA ed25519 and delta updates supported) | new, add to the register |
-| Scripting | QuickJS | MIT | new, add to the register |
+| Crash capture | Crashpad | Apache-2.0 | D-27 (Candidate; bundled `third_party` licences to check) |
+| macOS updater | Sparkle 2 | MIT (EdDSA ed25519 and delta updates supported) | D-28 (Candidate) |
+| Scripting | QuickJS or quickjs-ng | MIT | D-29 (Candidate; the fork's licence `[confirm]`) |
 | Accessibility (only if the custom-UI option were chosen) | AccessKit | Apache-2.0 or MIT (portions BSD-style from Chromium) | not needed with Qt |
 | Property-based testing (not shipped) | RapidCheck | BSD-2-Clause (FreshPorts listing, checked by R2 1 Dec 2026; verify the repository's LICENSE at the pinned commit) | new, add to the register |
 | ZIP reader and writer | minizip (zlib `contrib`) or our own | zlib licence | covered by D-04 only if the register says so; add explicitly |
 | Fast JSON (only if needed) | simdjson | Apache-2.0 or MIT `[confirm]` | new, add to the register before use |
 | Windows installer builder | see §10.1 | MS-RL; WiX v6+ also a maintenance fee | **needs owner** (Q19) |
 
-**Register status (R2 M-10).** None of the rows marked "new, add to the register" may be used until the coordinator has added them to `DEPENDENCIES.md` with the pinned version's licence file checked. **Transitive dependencies count:** Skia, Qt, Crashpad and Sparkle each bundle third-party code (for example, Skia's optional ICU, image codecs and expat; Crashpad's mini_chromium; Sparkle's delta-update and signature code). Each bundled component that ships MUST get its own register row, and anything outside the pre-approved licence list (for example ICU's Unicode License) needs owner approval or must be disabled in the build. ARCH-R-45's release check covers transitive components too.
+**Register status (R2 M-10; corrected by R2b).** SQLite, Crashpad, Sparkle 2, QuickJS and CLAP are registered as Candidates D-26 to D-30, and Skia as D-31 (register entries made by the coordinator from this document's v0.1). The rows marked "new, add to the register" (RapidCheck, minizip, simdjson; Lua if chosen) are not registered yet and may not be used until the coordinator adds them. No Candidate is used until it is "Adopted", that is, until the pinned version's licence file has been checked and recorded. **Transitive dependencies count:** Skia, Qt, Crashpad and Sparkle each bundle third-party code (for example, Skia's optional ICU, image codecs and expat; Crashpad's mini_chromium; Sparkle's delta-update and signature code). Each bundled component that ships MUST get its own register row, and anything outside the pre-approved licence list (for example ICU's Unicode License) needs owner approval or must be disabled in the build. ARCH-R-45's release check covers transitive components too.
 
 ### 12.9 Licence sources (checked 1 Dec 2026)
 - **Qt:** "Open source LGPL obligations", qt.io/licensing/open-source-lgpl-obligations (LGPLv3 primary; dynamic linking recommended; some parts GPL-only; source and notice duties). "Qt for Small Business", qt.io/pricing/qt-for-small-business ($618/year; ≤ €1M revenue or funding; max 3 licences).
@@ -1020,7 +1020,7 @@ Why Qt rather than the permissive options: it has the lowest effort and risk for
 | Q18 | Line breaking: best overall spacing (systems before an edit may move) or stability (only systems after an edit move)? (added by R2) | decide after comparing PDFs of both on your charts; see §5.6 | ENG-051 `[owner]` |
 | Q19 | Windows installer tool: WiX v6+ (maintenance fee once revenue exceeds $10,000 a year), an older WiX version (MS-RL review), or another MSI builder (added by R2) | decide before M12's installer work; no cost is incurred until then | §10.1; D-24 `[owner]` |
 | Q20 | A project in several categories at once (as in current Jubelle) alongside one physical folder per project (added by R2) | home category = folder; extra categories and tags as metadata | §11.4 `[owner]` |
-| Q21 | Scope and timing of audio tracks (score aligned to a recording), OMR and MNX, and the "professional baseline" items (OD-01, OD-27) (added by R2) | architectural homes exist; scheduled in M23 unless you move them earlier | ROADMAP M23 `[owner]` |
+| Q21 | Scope and timing of audio tracks (score aligned to a recording), OMR and MNX (OD-27), and which "professional baseline" items you accept (OD-01) (added by R2; wording corrected by R2b) | audio tracks, OMR and MNX: M23 unless you move them earlier. Baseline items: scheduled provisionally where they belong (most in M01–M22); a declined item leaves the plan, a deferred one moves to M23 | ROADMAP M23, §7a `[owner]` |
 | Q22 | ICU (Unicode License v3) if Qt, Skia or localisation want it (added by R2) | avoid unless a need is shown; the Unicode License is permissive, but it isn't on the pre-approved list | §8.10 `[owner]` |
 
 Contradictions found in the inputs are listed in `ROADMAP.md` §8.
@@ -1084,11 +1084,22 @@ Details are in `BENCHMARKS-AND-TESTING.md`.
 | AB Playback | perform |
 | AC Libraries | audio |
 | AD Observations | app, export |
+| AE Later screening (RC1, RB3, RB2): video alignment, installer coexistence, release signatures, updater key, redesign, sound-source status, plug-in presets | export, app, commercial, audio, pluginhost |
+| AF Projects, New Score, chord identification, courtesy accidentals, presets, linked passages | persist (projects), app, analysis, engrave, edit |
+| AG Linked passages, courtesy rules, condensed copy | edit, engrave, present |
+| AH Phase 5 decisions (passage precedence, two articulations, repeats menu) | perform, app |
+| AI CP1 acceptance expectations | BENCH-T §5; persist, interchange, app |
+| AJ Templates, plug-ins page, falls | app (templates), perform, pluginhost |
+| AK Web version (intent) | ARCH-R-02, ARCH-R-64; `platform` |
+| AL Testing register | BENCH-T; analysis, perform, present, export |
 | CR Condensing | present, engrave, edit |
 | BBH | arrange, analysis, app |
+
+(Rows AE–AL added by R2b: these brief sections were screened after v0.1 was written. Their requirement-level placement is in `ROADMAP.md` §7b.)
 
 ## 17. Change log
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | first draft |
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | Major fixes from `reviews/ARCHITECTURE-review-R2.md`: corrected incremental line breaking (M-7, §5.6, Q18); large transactions off the UI thread (M-8, ARCH-R-58); printing back-end (M-4, ARCH-R-61); workspaces and customisation (M-4, ARCH-R-62); audio tracks, built-in effects, tuning and humanisation, hybrid audio (M-5, ARCH-R-63, §5.8 P7–P9, §5.9); provenance records and similarity-scan gate (M-6, ARCH-R-59/60); budget table's comparison column relabelled as context only (M-9); WiX fee, ICU, unregistered and transitive dependencies (M-10, §10.1, §8.10, §12.8, Q19, Q22); minimal `present` built in M06 (M-2). Minor fixes: `perform` no longer depends on `present`; journal versioning; plug-in state at save; determinism without platform transcendental functions; envelope ("skyline") reasoning cited to computational geometry; SF3 clean-room note; video encoder priming and Windows N editions; single-threaded engine mode (ARCH-R-64); licence key separation and clock rollback; several categories and tags (Q20); D-009 numbering. Status set to "Reviewed (agent)" (no Blocker found). |
+| 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified (present, correct and consistent with the registers and SPEC-001 v0.2). Corrections: §12.7/§12.8 register status (SQLite, Crashpad, Sparkle 2, QuickJS and CLAP are already registered as D-26 to D-30; R2's M-10 text said otherwise); Q21 wording on professional-baseline items. Additions: §16 rows for FB §AE–§AL (R2b M-11); ARCH-R-64 extended to audio output and optional printing and plug-in hosting (FB §AK); ARCH-R-60 names who may operate the similarity scan (R2b m-32). Status stays "Reviewed (agent)" (no Blocker). |

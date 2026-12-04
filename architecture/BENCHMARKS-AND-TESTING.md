@@ -2,8 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft**, reviewed by R2 (fresh agent; `reviews/ARCHITECTURE-review-R2.md`); Major fixes applied |
-| Version | 0.2, 1 Dec 2026 |
+| Status | **Reviewed (agent)** (not yet approved by the owner). Reviewed by R2 and completed by R2b (fresh agents; `reviews/ARCHITECTURE-review-R2.md`); Blocker: none; Major fixes applied |
+| Version | 0.3, 4 Dec 2026 |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Related | `architecture/ARCHITECTURE.md` (ARCH-001; budgets in §9.2), `ROADMAP.md`; to be refined into SPEC-900 (performance) and SPEC-901 (testing) |
 | Inputs | BR §8 (benchmarks, equivalence, corpus, regression suite); FB §M, §R (performance plan), §U (never weaken tests), §V (hands-on checklist); CR test obligations; BBH test material |
@@ -94,7 +94,7 @@ Each benchmark has an ID, a document set (§2), a procedure, a metric and an out
 ### 1.4 Reporting
 - A benchmark report states, for every row: the path (E1a or E1b); both versions; the machine; the raw runs; the medians, p95 and intervals; and whether the outputs were equivalent (E3), with page counts.
 - Rows that fail any equivalence rule are shown in a separate "not comparable" table.
-- Results are presented to the owner in plain language: "Opening your 18-staff big band chart: current Jubelle 1.3 s, Jubelle Next 0.4 s (same machine, same file, 10 runs each)."
+- Results are presented to the owner in plain language, in this form (the numbers here are made up, to show the format only): "Opening your 18-staff big band chart: current Jubelle X s, Jubelle Next Y s (same machine, same file, 10 runs each)." A row that is in the "not comparable" table is never presented this way (R2b).
 
 ---
 
@@ -259,15 +259,19 @@ Each runs for 24 h before a release, and continuously at low priority where CI b
 ## 5. The owner's hands-on checklist (format)
 Delivered with every test build, in plain language, with no developer commands (FB §U).
 
-| # | What to do | What you should see | Pass / Fail / Comment |
-|---|---|---|---|
-| 1 | Open the app and choose File › Open… your chart "Big Band 1" | the first page appears within about half a second; symbols look normal size | |
-| 2 | Press Play | sound starts almost instantly; swing feels like your chosen preset | |
-| … | | | |
+| # | Where to find it | What to do | What you should see | What would mean something is wrong | Pass / Fail | Notes |
+|---|---|---|---|---|---|---|
+| 1 | File menu | choose File › Open… and pick your chart "Big Band 1" | the first page appears in under a second; symbols look normal size | a blank page for several seconds; squashed or oversized symbols | | |
+| 2 | the Play button (after test 1) | press Play | sound starts almost instantly; swing feels like your chosen preset | silence, a long delay, or straight eighths | | |
+| … | | | | | | |
+
+(Format extended by R2b to the owner's own checklist format, FB §AL: where to find the feature, what to do, what you should see, what would mean something is wrong, a pass/fail box and space for notes. The first example's time now agrees with the §9.2 budget of 0.8 s for the first page.)
 
 **Rules:**
 - Each checklist covers the milestone's features, plus a **regression section** for earlier owner-approved features.
 - Each item refers to an inventory ID so that failures map to requirements.
+- Critical work comes first (create, save, reopen, compatibility), and an item that depends on an earlier one says so ("after test 1"), so a failure early on explains later ones (FB §AL; added by R2b).
+- The owner's kind of test is always included where it applies: open, edit, save, close and reopen with the edit kept; save over an existing file; export and re-import; a separate data folder; other notation programs left untouched (FB §AI; added by R2b).
 - Results are stored (pass, fail, comments, date and build) in the specification repository's review records.
 - A "Fail" reopens the item; it is never closed by an agent.
 
@@ -283,3 +287,4 @@ Delivered with every test build, in plain language, with no developer commands (
 |---|---|---|---|
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | first draft |
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: E8 "same sound sources" and the affected benchmarks (M-9); E1b and E3 strengthened (m-10); B-PRINT and B-BULK added; milestone gate 3 includes transitive licences and the similarity scan (M-6, M-10) |
+| 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified; status set to "Reviewed (agent)" (no Blocker). §5 checklist format brought to the owner's format (FB §AL, §AI) and its example time aligned with the 0.8 s budget (m-33); §1.4 example numbers marked as illustrative (m-34). |

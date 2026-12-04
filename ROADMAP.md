@@ -2,13 +2,13 @@
 
 | Field | Value |
 |---|---|
-| Status | **Draft**, reviewed by R2 (fresh agent; `reviews/ARCHITECTURE-review-R2.md`); Major fixes applied in v0.2 |
-| Version | 0.2, 1 Dec 2026 |
+| Status | **Reviewed (agent)** (not yet approved by the owner). Reviewed by R2 and completed by R2b (fresh agents; `reviews/ARCHITECTURE-review-R2.md`); Blocker: none; Major fixes applied in v0.2 and v0.3 |
+| Version | 0.3, 4 Dec 2026 |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Based on | `architecture/ARCHITECTURE.md` (ARCH-001), `architecture/BENCHMARKS-AND-TESTING.md`, the owner's brief of 1 Dec (BR §7–§12), the screened inputs |
 
 ## 0. Plain-language summary for the owner
-- We build Jubelle Next in **22 milestones up to release (M01–M22)**, plus **M23**, which holds the features you or the inputs marked "later" (for example Drop 3 voicings, string divisi in condensing, MIDI 2.0) and the professional-baseline additions awaiting your decision (OD-01). Nothing is dropped: every item in `FEATURE_INVENTORY.md` has a milestone (§7a). Each milestone is a finished, tested, permanent part of the final product. None is a throw-away demo.
+- We build Jubelle Next in **22 milestones up to release (M01–M22)**, plus **M23**, which holds the features you or the inputs marked "later" (for example Drop 3 voicings, string divisi in condensing, MIDI 2.0) and anything you choose to defer. The 74 "professional baseline" items that await your decision (OD-01) are scheduled provisionally in the milestone where they naturally belong (most in M01–M22); if you decline one it leaves the plan, and if you defer one it moves to M23 (corrected by R2b). Nothing is dropped: every item in `FEATURE_INVENTORY.md` has a milestone (§7a). Each milestone is a finished, tested, permanent part of the final product. None is a throw-away demo.
 - **The score model comes first (M01).** Everything else is built on it.
 - **Before the application window exists (M12),** you will still be able to check progress. We will send you **PDFs, MIDI files and audio files** made by the new engine from your own scores (imported through MusicXML), with a short checklist.
 - **Windows and macOS are built and tested at every milestone,** not added at the end.
@@ -55,7 +55,7 @@
   - the single-threaded engine mode (ARCH-R-64);
   - the deterministic **score generator** (BENCHMARKS-AND-TESTING §2.3).
 - **Inventory areas:** NOT (all data aspects), CND (condensing settings data), ARR (linked-passage and BBH data), PLY (playback settings data), FIL (project metadata data). FB §F, §Z (data), CR (data).
-- **SPECs:** SPEC-001 score data model (A3, in progress); SPEC-002 engine runtime (snapshots, threads, reclamation, errors, logging); SPEC-900 performance budgets and benchmark protocol; SPEC-901 test strategy and golden-test formats; SPEC-906 provenance records and similarity scan (added by R2).
+- **SPECs:** SPEC-001 score data model (v0.2, Reviewed (agent) after review R1); SPEC-002 engine runtime (snapshots, threads, reclamation, errors, logging); SPEC-900 performance budgets and benchmark protocol; SPEC-901 test strategy and golden-test formats; SPEC-906 provenance records and similarity scan (added by R2).
 - **Depends on:** nothing. DN-02 (repositories) is needed for off-machine backup.
 - **Exit criteria:**
   - every SPEC-001 invariant has a test;
@@ -174,7 +174,7 @@
   - SPEC-034 horizontal spacing and line breaking;
   - SPEC-035 vertical layout and page layout;
   - SPEC-040 spelling and courtesy accidentals.
-- **Depends on:** M02 (change sets), M05 (shapes and rendering). M04 for the corpus.
+- **Depends on:** M02 (change sets), M05 (shapes and rendering). M04 for the corpus: M06 can start with the generator's documents (M01), but its exit check needs the owner's charts imported through M04, so M04 must finish before M06 ends (the dashed edge in §4; clarified by R2b).
 - **Exit criteria:**
   - golden layouts on the corpus (BENCHMARKS-AND-TESTING §3.3);
   - incremental relayout equals from-scratch relayout after random edit sequences;
@@ -398,7 +398,8 @@
   - metronome and count-in controls, loop playback of a selection (PLY-025, PLY-026);
   - the plug-ins page (audio and scripts together);
   - audio device preferences;
-  - the swing marking options.
+  - the swing marking options;
+  - a status-bar line naming the sound source that plays the score, with details on hover (FB §AE; added by R2b).
 - **Inventory areas:** PLY (mixer, controls, metronome, loop), APP (playback controls, mixer UI, timeline). FB §C, §Q, §T (Properties rows), §V, §W, §Z, §AB.
 - **SPECs:** SPEC-097 timeline and markers; SPEC-098 transport, mixer and playback UI; SPEC-064 tempo recording.
 - **Depends on:** M13, M09, M10, M11.
@@ -466,7 +467,7 @@
   - fill with slashes;
   - the proofread **voicing checks** between instruments;
   - doubling-change warning time;
-  - "who is playing" overview (timeline lane);
+  - the "who is playing" analysis per passage (ARR-072); its Timeline lane is added in M18, because the Timeline arrives in M14 and M17 does not wait for it (R2b);
   - instrument ranges in proofreading.
 - **Inventory areas:** ARR (chord identification, music-preparation checks), APP (proofread extensions). REQ "Built-in chord identification"; FB §K, §AD.
 - **SPECs:** SPEC-140 chord identification; SPEC-144 arranging utilities; SPEC-143 (extended).
@@ -482,7 +483,8 @@
 - **Scope:**
   - the whole BBH document: the chord families, closed voicing, ensemble soli, reduced textures, non-chord-tone tools, shout chorus and ranges, trumpet triads, alterations on V, the half-step slide (off), the nine sax voicings, spelling rules, the owner's decisions and defaults, explanations and the report, up to four kept versions, preview and listen, apply as one undo step;
   - the Proofread "looks like a third" check;
-  - "write into another staff" (the missing option).
+  - "write into another staff" (the missing option);
+  - the "who is playing" Timeline lane from M17's analysis (ARR-072; needs M14's Timeline).
 - **Inventory areas:** ARR (BBH, one item per technique and decision). BBH §1–§2; BR §4.
 - **SPECs:** SPEC-142 Big Band Harmony (DN-11: the source material or general practice).
 - **Depends on:** M17 (chord identification), M14 (preview playback), M13.
@@ -534,7 +536,8 @@
 - **Depends on:** M12. Can run in parallel from M13 onwards. Needs DN-08 and DN-09 before release.
 - **Exit criteria:**
   - the licence-state matrix (valid, expired in grace, expired, invalid, offline) never blocks save, export or recovery (ARCH-R-46);
-  - updater tamper tests (bad signature or hash means the download is deleted);
+  - updater tamper tests (bad signature or hash means the download is deleted; a one-byte-damaged file and an altered checksum list are refused, FB §AE);
+  - a packaging check that unpacks each installer and confirms that the updater holds the release public key and no other vendor's update addresses (FB §AE; added by R2b);
   - a rollback test.
   - **Owner check:** activate, go offline for the grace period (simulated), update from Testing to a newer Testing build, roll back.
 - **Size:** L.
@@ -572,7 +575,7 @@
 - **Size:** M.
 
 #### M23: Extensions after 1.0 (owner-scheduled; added by R2)
-- **Goal:** keep every item that the owner or the inputs marked "later", and every professional-baseline addition awaiting OD-01, inside the plan with an architectural home, so that nothing is dropped from scope (BR §1, §12). The owner may move any of these into an earlier milestone.
+- **Goal:** keep every item that the owner or the inputs marked "later", and any item the owner defers (including professional-baseline items under OD-01, which are otherwise scheduled provisionally in M01–M22; corrected by R2b), inside the plan with an architectural home, so that nothing is dropped from scope (BR §1, §12). The owner may move any of these into an earlier milestone.
 - **Scope:**
   - audio tracks: a recording aligned to the score, with manual sync points first (PLY-018; ARCH-R-63; OD-27);
   - optical music recognition of scanned PDFs and images (FIL-023; OD-27). **Licence note:** well-known open-source OMR engines are under copyleft licences (for example Audiveris, AGPL `[confirm]`), which the policy doesn't allow; an own implementation or a permissively licensed engine is needed;
@@ -581,7 +584,9 @@
   - tap-driven "follow me" playback (PLY-071, PLY-134);
   - Big Band Harmony later candidates and extras (ARR-074 to ARR-079; OD-13) and harmonisation for other ensembles (ARR-080; OD-31);
   - condensing later items: string divisi, different instruments, three or more voices (CND-066 to CND-068);
-  - CLAP and Audio Units if not done in M21 (PLY-115, PLY-116; OD-29).
+  - CLAP and Audio Units if not done in M21 (PLY-115, PLY-116; OD-29);
+  - non-aligned polymeter (staves whose barlines fall at different times), only if the owner wants it (SPEC-001 Q-02; NOT-084; SPEC-001 v0.2 reserves a data hook and M06 builds aligned local meters) (added by R2b);
+  - any professional-baseline item (OD-01) or other item the owner defers (added by R2b).
 - **SPECs:** SPEC-065 audio tracks; SPEC-015 MNX; SPEC-016 OMR; extensions of SPEC-072, SPEC-074, SPEC-082 and SPEC-142.
 - **Depends on:** M22 by default; each item's own technical dependencies are earlier milestones (audio tracks: M10, M14; OMR: M04; MNX: M04; LV2/CLAP/AU: M11; BBH extras: M18; condensing extras: M16).
 - **Size:** per item, sized when the owner schedules it.
@@ -801,6 +806,14 @@ That chain is L + L + XL + XL + L + XL + L + L + L + M + M: 6 × L (2–3 months
 | FB AB Phase 5 playback | M08, M09, M14 |
 | FB AC Libraries | M10, M11 |
 | FB AD Observations | M10, M13, M17 |
+| FB AE RC1, RB3, RB2 (later screening) | M07, M09, M11, M12, M14, M15, M20, M21; details in §7b (added by R2b) |
+| FB AF Projects, New Score, chord identification, courtesy | M03, M06, M07, M12, M15, M17; §7b |
+| FB AG Linked passages, courtesy rules, condensed copy | M02, M06, M13, M16; §7b |
+| FB AH Phase 5 behaviour decisions | M09, M14; §7b |
+| FB AI CP1 acceptance expectations | BENCHMARKS-AND-TESTING §5; M03, M04, M06, M12; §7b |
+| FB AJ Templates, plug-ins page, falls | M09, M12, M14, M15; §7b |
+| FB AK Web version (intent only) | ARCH-R-02, ARCH-R-64 (M01); no browser milestone (research only) |
+| FB AL Testing register | M07, M08, M14, M15, M17, M21; §8 item 13; §7b |
 | REQ: timeline, linked passages, projects, New Score, video, stems, repeats, swing, chord identification, courtesy accidentals, condensing, engraving controls, Windows and macOS | M14, M02/M13, M03/M15, M15, M15, M10, M09/M14, M09, M17, M06/M13, M16, M07, all |
 | Condensing requirements | M16 (data in M01) |
 | Big Band Harmony requirements | M18 (chord identification M17, data M01) |
@@ -808,7 +821,7 @@ That chain is L + L + XL + XL + L + XL + L + L + L + M + M: 6 × L (2–3 months
 | BR §6 FDK remediation | legacy; not in Jubelle Next. ARCH-R-45 prevents a recurrence |
 
 ## 7a. Inventory IDs → milestones (added in v0.2 by review R2)
-Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's groups; the complete item-by-item mapping, checked by script so that no ID is missing, is in `reviews/ARCHITECTURE-review-R2.md`, Appendix A. "Rule" means a process or design constraint verified at every milestone, not a feature built once. Where an engine and a UI milestone are both given, the first builds the behaviour headlessly and the second gives it a user interface.
+Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's groups; the complete item-by-item mapping, regenerated by script by R2b so that no ID is missing (772 IDs including the retired FIL-002), is in `reviews/ARCHITECTURE-review-R2.md`, Appendix A. Where Appendix A is more specific than a group row here (for example FIL-027 Recent files in M12, the templates in M15), Appendix A governs. ENG-103 (M15) and APP-115 (M20) are placed in the milestone column of their group rows. The range PLY-036 to PLY-053 includes the unused numbers PLY-046 and PLY-049. "Rule" means a process or design constraint verified at every milestone, not a feature built once. Where an engine and a UI milestone are both given, the first builds the behaviour headlessly and the second gives it a user interface.
 
 | Area | Group (inventory IDs) | Milestone(s) |
 |---|---|---|
@@ -862,6 +875,46 @@ Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's
 | BUG | BUG-005 (FDK AAC, legacy) | legacy remediation; prevented by ARCH-R-45 |
 | BUG | BUG-009, BUG-010 (documents not yet screened) | screening task before M02 (§1 item 6), then assigned |
 
+## 7b. Feature-brief sections §AE–§AL (added in v0.3 by review R2b)
+These sections were screened into the brief after `FEATURE_INVENTORY.md` Draft 1 and after this roadmap's first draft, so the inventory has no IDs for them and §7a could not map them. Until the inventory's next draft gives them IDs (coordinator task), their requirements are placed here. Where an inventory ID already covers the requirement it is named; "new" means no ID covers it yet.
+
+| FB | Requirement (short) | Inventory ID | Milestone |
+|---|---|---|---|
+| AE (RC1) | video sound sample-aligned with the WAV export (encoder priming compensated); pages at least 96% white; no cursor | PLY-101, PLY-102, PLY-110 | M15 (ARCH §5.4) |
+| AE (RC1) | installs beside other notation programs and uninstalls cleanly, verified with negative controls | APP-064, COM-024 | M12 |
+| AE (RC1, RB2) | damaged files and altered checksum lists refused; the updater holds the release public key (checked by unpacking the installer) and only the product's own release addresses (checked automatically) | COM-004, COM-025 | M20 (exit criteria) |
+| AE (RC1) | an in-app updater on macOS as well | COM-004 | M20 |
+| AE (RC1) | one note on a 39-staff score in under 100 ms | APP-031 | ARCH §9.2 sets a stricter budget; certified M21 |
+| AE (RC1) | Testing releases offered only when switched on | COM-020 | M20 |
+| AE (RB3) | the owner-approved redesign (Home with tabs, rounded controls, purple accents, Properties cards, dark-theme desk); the light theme stays readable | APP-062, APP-136 | M12 (review M19) |
+| AE (RB3) | a status-bar line naming the sound source that plays the score, with details on hover | new | M14 |
+| AE (RB3) | linked passages: the "own" dot on screen only; Re-sync; "All linked passages…" | ARR-062, ARR-065 | M13 |
+| AE (RB3) | VST3 windows: a Preset list and "Open preset file…"; the choice saved with the score | PLY-054 | M11 (UI M14) |
+| AE (RB2) | "Jazz handwritten look" and "Standard engraved look" are each one undo step and never change notes | ENG-033 | M07 |
+| AE (RB2) | a crash report is offered only after an abnormal exit | COM-030 | M12 |
+| AF | Projects page: Recent (10, by real save time); categories with counts, create, rename, delete, reorder; tags with All/Any filters; several categories per score; square cards and the card-image editor; Rename options | FIL-027, APP-052, APP-055, APP-058, APP-092 | M03 engine; M12 (Recent); M15 UI; ARCH Q20 |
+| AF | Home: Projects, Plug-ins, Template Library, Learning Center, Settings; no account features | APP-062 | M12, M15 |
+| AF | New Score Project row (composition name, category with "New category…", "Will be saved in…", suggested templates; a failed creation removes the empty folder) | APP-035, APP-056 | M03 engine, M15 UI |
+| AF, AG | courtesy accidentals: off by default, "also in other octaves", 1–4 bars, other staves of the instrument, parentheses (display only); later rule types | NOT-058, NOT-059 | M06 (UI M13) |
+| AF, AL | Identify chords: one symbol per beat above the top staff, never replaces an existing symbol, one undo step, unusual clusters not named; selection or whole score; Roman numerals; highlighting | NOT-014, ARR-055 to ARR-058 | M17 |
+| AF | engraving presets as plain style files in the user's Styles folder | ENG-023 | M07 (UI M13) |
+| AF, AI | accented (non-ASCII) file names; save over an existing file; export and re-import | FIL-014, FIL-037 | M03 (tests), M04 |
+| AG, AL | linked passages: linking changes nothing at first; options changeable later; unlinking rules; tuplet or grace-note rhythm changes refused with a message; the legacy limits (voice 1 only, full score only) lifted where feasible; in a part, the dialog explains that links are made in the full score; "Show" highlights the linked bars | ARR-059 to ARR-067 | M02 engine (SPEC-141), M13 UI |
+| AG | condensed-copy behaviour (superseded by live condensing, CR) and the 48-bar four-trumpet "no note lost" case | CND-001 to CND-003, CND-059 | M16 |
+| AH | overlapping articulation-playback passages: the later-starting passage wins, per articulation | PLY-041, PLY-045 | M09 |
+| AH | two articulations on one note: the rule is decided afresh in SPEC-062 and asked of the owner (the legacy rule is not adopted) | PLY-013 | M09 `[owner]` |
+| AH | Repeats… in the top-level Playback menu; "Play this repeat" in Properties and in the dialog | PLY-051, PLY-067, PLY-068 | M14 |
+| AI | the owner's kind of test (open, edit, save, reopen; save over; export and re-import; a separate data folder; coexistence); switching every courtesy option off restores the exact look | COM-043 | BENCHMARKS-AND-TESTING §5; M03, M04, M06, M12 |
+| AJ | Chamber Piano Trio and String Trio at 9×12; parts never inherit the full score's page or spacing; the Big Band order with Bass Trombone; open questions T6 | APP-016, APP-096, ENG-096 | M15 (house styles M08) |
+| AJ | no first-launch setup and no third-party sound-service warnings at start | APP-065 | M12 |
+| AJ | falls: no snap back, a fade, a smooth pitch path; doits, scoops and glissandos smooth too | PLY-038, PLY-064 | M09 |
+| AK | a later browser companion: the core builds without the GUI toolkit and without threads; file and audio-output abstractions; PDF download instead of printing; no native plug-ins | APP-034 | ARCH-R-02, ARCH-R-64 (M01); the companion itself is research only |
+| AL | test register: live tempo (steady, rit., accel., rubato, re-record, storage conditions), page turns, magnetic layout, video, large scores and long sessions | PLY-129 to PLY-133, ENG-074 to ENG-077, ENG-053, PLY-111, APP-032 | M14, M08, M07, M15, M21 |
+| AL | the order of the owner's earlier process | — | §8 item 13 `[confirm]` |
+| AL | the owner's checklist format (where to find it, what to do, what to see, what would be wrong, pass/fail, notes; critical items first; dependencies marked) | COM-043 | BENCHMARKS-AND-TESTING §5 (updated by R2b) |
+| AL | MIDI pedal input for live tempo (later) | PLY-009 | M14 (with PLY-135) |
+| AL | the YouTube connection needs the owner's approval; Learning Center content in the final phase | FIL-038, FIL-039, APP-022 | M15 (ARCH Q14), M19 |
+
 ## 8. Contradictions and tensions found in the inputs (for the owner and coordinator)
 1. **Audio export defaults:** 17 Nov (24-bit, 48 kHz) and 18 Nov (44.1 kHz; WAV 32-bit float; FLAC 16-bit; MP3 128 kbps) conflict. This was already flagged `[confirm]` in FB §J.
 2. **Magnetic layout default:** FB §AA (G3, approved) says "on for new scores, off for existing scores". FB §W (Phase 6 plan) says each behaviour is "off by default at first". `[owner]`
@@ -887,3 +940,4 @@ Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's
 | 0 | 1 Dec 2026 | coordinator | placeholder |
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | full milestone plan, SPEC schedule, dependency graph, critical path |
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: critical path and duration corrected (M-1); minimal `present` and the settings resolver moved from M08 to M06 (M-2); unassigned inventory items placed in M06–M19 and the new M23 "Extensions after 1.0" (M-3); printing, workspaces, effects, tuning, audio tracks scheduled (M-4, M-5); provenance and similarity-scan work in M01 and the milestone gates (M-6); §7a inventory-ID mapping; D-009 SPEC numbering; new SPECs 052, 065, 076, 105, 906, 015, 016; M12 depends on M04, M17 on M09; screening task before M02; contradictions 13–15 |
+| 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified (all present and consistent); status set to "Reviewed (agent)" (no Blocker). R2b M-11: FB §AE–§AL traced (§7 rows, new §7b) because the inventory predates them; status-bar sound-source line (M14) and the updater packaging check (M20) added. Minor: §0 and M23 wording on professional-baseline items (m-27); M06's dependency on M04 clarified as exit-only (m-28); ARR-072's Timeline lane moved to M18 (m-29); non-aligned polymeter conditionally in M23 (m-30); SPEC-001 status in M01 (m-31); §7a note on Appendix A, ENG-103, APP-115 and unused numbers. |
