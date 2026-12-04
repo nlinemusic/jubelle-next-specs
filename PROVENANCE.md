@@ -43,8 +43,9 @@ Further entries are added as each agent session completes (see below).
 | R2b | 2026-12-04 | completion of review R2 (ENV-A) | `sessions/2026-12-04-R2b-complete-architecture-review.prompt.md` | R2's work verified and completed; R2b found 0 Blocker, 1 Major, 11 Minor (totals 0/11/37). ARCH-001, BENCH-T, ROADMAP v0.3 **Reviewed (agent)** (commit 553d687; SHA-256 20cccf51…, 467ee887…, aeff17fd…; review 16919955…) | commissioned by ENV-C2; verifies R2's edits (a703b69..aae4f76) rather than starting over |
 | A-SPEC-021b | 2026-12-04 | SPEC-021 completion from §7.13 (ENV-A) | `sessions/2026-12-04-A-SPEC-021b-editing-operations-completion.prompt.md` | running | commissioned by ENV-C2 |
 | A-SPEC-010b | 2026-12-04 | SPEC-010 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-010b-completeness.prompt.md` | SPEC-010 v0.2 Draft, requirements renumbered (table in its change log); disagreements with SPEC-020 recorded as C-15..C-19 (commit 1b4c418; SHA-256 321a42e7…) | commissioned by ENV-C2 |
-| A-SPEC-020b | 2026-12-04 | SPEC-020 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-020b-completeness.prompt.md` | running | commissioned by ENV-C2 |
+| A-SPEC-020b | 2026-12-04 | SPEC-020 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-020b-completeness.prompt.md` | SPEC-020 v0.2 Draft: R-115..R-127 added, 0.1 numbers kept; SPEC-010's C-15, C-16, C-19 resolved on this side; new interface items in §12.1 (commit 9f34efe; SHA-256 875e8e86…) | commissioned by ENV-C2 |
 | R3 | 2026-12-04 | review of SPEC-010 (ENV-A) | `sessions/2026-12-04-R3-review-SPEC-010.prompt.md` | running | commissioned by ENV-C2; also handles R2's m-23 |
+| R4 | 2026-12-04 | review of SPEC-020 (ENV-A) | `sessions/2026-12-04-R4-review-SPEC-020.prompt.md` | running | commissioned by ENV-C2 |
 
 ## Legacy tasks done by coordinator sessions (kept apart from the specification work)
 | Date | Session | Task | Repository touched | Notes |
