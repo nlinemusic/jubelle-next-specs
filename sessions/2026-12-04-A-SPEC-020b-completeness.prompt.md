@@ -23,3 +23,5 @@ Check the document for **completeness against that prompt** and against `specs/S
 4. Add a change-log entry 0.2 listing what you checked and what you added. Keep the status **Draft** (a separate reviewer will review it).
 
 Write only that file. Reply briefly with the gaps you found and filled and any disagreements with SPEC-010 or SPEC-001.
+
+**Coordinator note (4 Dec, at launch):** the SPEC-010 completeness check has finished: SPEC-010 is now v0.2 (Draft). It records five disagreements with this spec as C-15 to C-19 (§10.1 and §11 of SPEC-010): which file digest identifies a saved file; values a save updates without an undo step versus this spec's R-38; how recovery data is found; the recovery prompt's wording; and the order of the backup and the `SaveIntent` record. Where this spec should change, change it; where SPEC-010 should, record a `[confirm]` item. SPEC-010 is being reviewed (R3) by another agent while you work.
