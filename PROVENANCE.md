@@ -47,6 +47,7 @@ Further entries are added as each agent session completes (see below).
 ## Legacy tasks done by coordinator sessions (kept apart from the specification work)
 | Date | Session | Task | Repository touched | Notes |
 |---|---|---|---|---|
+| 2026-12-04 | ENV-C2 | DN-14: started **Build: Windows** (run 47406852648) and **Build: macOS** (run 47406857485) on `jubelle/stable-fdkfree-4.7.7` at `a1436101`, with `build_mode=testing`, `publish=off`, no Sentry project | `nlinemusic/stavelle`, through the GitHub API only; **not cloned** | owner's approval in the 4 Dec message. To check the inputs, ENV-C2 read only the `workflow_dispatch` input block of the two workflow files (CI configuration; no program source). Nothing published. |
 
 ## Human contributions (ENV-O)
 Recorded here to support human authorship (LR-01):

@@ -29,3 +29,10 @@
 - [x] The MSI inspected by a read-only CI run (`46778546131`): `Jubelle.exe` contains the FDK strings; no FDK notice installed.
 - [x] Remediation plan written (legacy records branch and the claude.ai project).
 - [x] Corrected source prepared on `jubelle/stable-fdkfree-4.7.7` (FDK removal plus THIRD-PARTY-NOTICES). **Not built:** starting CI builds was refused to this session; the owner needs to start them (DN-14).
+
+## 4 Dec 2026 (coordinator session 2, ENV-C2)
+- [x] Both repositories on GitHub (owner, DN-02); cloned at `aae4f76` (specs) and `f982056` (implementation).
+- [x] Prompts stored and fresh agents started (at most 3 at a time): R2b (finish the architecture review), A-SPEC-021b (finish SPEC-021 from §7.13), A-SPEC-010b (SPEC-010 completeness check).
+
+### Legacy remediation (separate)
+- [x] DN-14: Build: Windows and Build: macOS started on `jubelle/stable-fdkfree-4.7.7` (`a1436101`), testing mode, `publish=off`. Results to be recorded when the runs finish. No release published.
