@@ -37,6 +37,9 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-30 | **Dotted notes across the middle of a 4/4 bar** (SPEC-021 Q-21-09): a dotted quarter or dotted half starting on beat 2 | one note, as many jazz and pop charts do · tied at the middle of the bar | tied, with a preference to switch | SPEC-021 rhythm writing |
 | DN-31 | **New notes in a follower passage** (SPEC-021 Q-21-13, amended by R5): the proposed "guessed pitch, marked for checking" differs from the "never guessed" behaviour you tested | guessed and marked · never guessed | guessed and marked | SPEC-141 |
 | DN-32 | **A save that fails while closing or quitting** (SPEC-002 Q-07; review R6): cancel the close and keep the score open with your changes? | yes · no | yes | SPEC-002, SPEC-010 |
+| DN-33 | **How tests on your own scores are run** (SPEC-901 Q-901-11; review R7): your scores never leave your machine | (A) a test action you start in a test build · (B) an agent runs them on your machine, with written permission each time; and whether an agent may see anything beyond counts | none chosen; affected checks reported "not run" | roadmap owner checks M04, M06–M09, M15, M21 |
+| DN-34 | **Items that may cost money or need a sign-up** (SPEC-901 Q-901-12, SPEC-900 Q-01..10, DN-28): Windows licences for test virtual machines, a Windows edition with Hyper-V, a Mac to host Mac virtual machines, an Intel Mac, a cloud-sync account for the OneDrive test, paid CI | **may cost money** | none for now; the affected tests are reported "not run" (SPEC-901 R-160: spending limit zero) | M03 onwards |
+| DN-35 | **Other people's free score files for import-robustness tests** (SPEC-901 Q-901-08, reworded by R7) | none · CC0 only · CC0 and CC-BY | none used until you answer | SPEC-012 MusicXML import |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 
