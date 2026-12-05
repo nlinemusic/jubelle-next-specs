@@ -4,13 +4,13 @@
 |---|---|
 | ID | SPEC-141 |
 | Title | Linked passages |
-| Status | **Draft** |
-| Version | 0.1 |
+| Status | **Reviewed (agent)** |
+| Version | 0.2 |
 | Date | 5 Dec 2026 |
 | Authoring session | `sessions/2026-12-01-A-SPEC-141-linked-passages.prompt.md` (prompt of 1 Dec, first used 5 Dec 2026, session 2, with the coordinator's launch note), fresh specification agent |
-| Reviewers | none yet |
+| Reviewers | R10 (fresh agent, 5 Dec 2026): `reviews/SPEC-141-review-R10.md` |
 | Inventory items covered | **Primary:** NOT-030, ARR-059, ARR-060, ARR-061, ARR-062, ARR-063, ARR-064, ARR-065, ARR-066, ARR-067. **Shared:** BUG-035 (no technical text, through ARR-066); ENG-055 (linked-passage markers take no part in magnetic layout: the rule stated here, the layout engine is SPEC-03x); NOT-028 (cut, copy and paste of linked music: the link rules only; the paste semantics stay in SPEC-021 §10). **Interfaces only:** ENG-013 (parts: what a linked passage looks like and does in a part). |
-| Depends on | SPEC-001 v0.2 (Reviewed (agent)): §5.15.1, §6, §7, §8; SPEC-021 v0.3 (Reviewed (agent)): §5.2, §10.6, §11, §19 (the editing side, which this specification builds on); SPEC-023 v0.1 (**Draft**): R-31, R-112, R-127, `[confirm]`; SPEC-020 v0.3 (Reviewed (agent)): R-15 to R-17 (step labels); SPEC-010 v0.3 (Reviewed (agent)): flow file, fragment package; SPEC-900 and SPEC-901 (**Draft**): PB-145, B-LINK and the test levels, `[confirm]`; not yet written: SPEC-083 (condensed editing), SPEC-094 and SPEC-096 (Properties and selection UI), SPEC-03x (layout), SPEC-140 (Big Band Harmony), `[confirm]` wherever used. |
+| Depends on | SPEC-001 v0.2 (Reviewed (agent)): §5.15.1, §6, §7, §8; SPEC-021 v0.3 (Reviewed (agent)): §5.2, §10.6, §11, §19 (the editing side, which this specification builds on); SPEC-023 v0.1 (**Draft**): R-31, R-112, R-127, `[confirm]`; SPEC-020 v0.3 (Reviewed (agent)): R-15 to R-17 (step labels); SPEC-010 v0.3 (Reviewed (agent)): flow file, fragment package; SPEC-900 v0.2 and SPEC-901 v0.2 (Reviewed (agent)): PB-145, B-LINK and the test levels; the new cases of §18 and §19 `[confirm]` *(0.2, R10 m3)*; not yet written: SPEC-083 (condensed editing), SPEC-094 and SPEC-096 (Properties and selection UI), SPEC-03x (layout), SPEC-140 (Big Band Harmony), `[confirm]` wherever used. |
 
 ## 0. Summary for the owner (plain language)
 
@@ -25,6 +25,7 @@ What this specification decides, and why:
 6. **Nothing is guessed silently.** A change that a following staff can't take is refused with a message saying where and why (tuplets and grace notes, as in the version you tested). Where the program does supply a pitch for a new note (proposed, your decision DN-31), the note is marked "please check" on screen.
 7. **What you see on screen is never printed:** a thin bracket with a link icon and the leading staff's name, the "own" dots and the "please check" marks never appear in PDF, print, images, video or exports.
 8. **The old limits are lifted:** links work in any voice, not only voice 1, and from the full score, a part or a custom layout.
+9. **Unlinking never removes notes.** Unlink and Remove link only delete the link itself; every note stays exactly as it is. The few commands that do write music (filling a staff from the leading staff, Re-sync, "Make the same length") tell you first how many notes they will replace, and the notice after an edit always says when following staves lost notes, even staves you can't see. *(0.2, review R10)*
 
 Three decisions stay yours (section 21): whether edits made in a *following* staff go back to the leader (DN-18 / SPEC-001 Q-05, proposed: no, they stay "your own"); what to do with new triplets and grace notes in the leader (DN-29, proposed: refuse, as tested); and whether a new note in a following staff gets a guessed pitch marked for checking (DN-31, proposed: yes, marked). This specification adds a few smaller questions.
 
@@ -154,7 +155,7 @@ Three decisions stay yours (section 21): whether edits made in a *following* sta
 
 **SPEC-141-R-06** Passages MUST be owned by their group (the leader directly, each follower passage by its follower) and MUST NOT also appear in the flow's spanner list. They use time anchors with the meaning of M R-084 (half-open interval of flow time) but are not spanners. *Reasoning:* SPEC-001 lists "linked passage" both as a spanner kind (M R-085) and as a flow collection (M §4.1, R-131); review R1 left this open (finding m7). A passage cannot live without its group, and group repair (§6.6) must see all of a group's passages together, so ownership by the group is the simpler single home. `[confirm]` SPEC-001 should drop the "linked passage" row from R-085 or mark it "range semantics only" (§20.2).
 
-**SPEC-141-R-07** **Unlinked followers are removed, not kept.** Unlinking a follower (§10.1) MUST delete the follower object from its group (with an exact inverse for undo). SPEC-001-R-131's per-follower "linked or unlinked state" MUST be read as the `paused` flag of R-05 if pause is adopted, and otherwise is not stored `[confirm]` (§20.2). *Reasoning:* an unlinked follower that stays in the file would still occupy its bars under the one-passage rule (R-10), would need its own drawing rules and would have nothing to do; the owner's Undo already restores a link removed by mistake.
+**SPEC-141-R-07** **Unlinking removes the link record, never the music.** *(reworded in 0.2, R10 m1)* Unlinking a follower (§10.1) MUST delete the follower **object** (the link record: its passage range, options, correspondence and marks) from its group, with an exact inverse for undo; the follower's notes, rests and markings are not touched (R-40, R-106, INV-08). No "unlinked" record is kept. SPEC-001-R-131's per-follower "linked or unlinked state" MUST be read as the `paused` flag of R-05 if pause is adopted, and otherwise is not stored `[confirm]` (§20.2). *Reasoning:* an unlinked follower that stays in the file would still occupy its bars under the one-passage rule (R-10), would need its own drawing rules and would have nothing to do; the owner's Undo already restores a link removed by mistake.
 
 ### 6.2 References, on-delete and copy policies
 **SPEC-141-R-08** The reference fields MUST declare these SPEC-001 policies (M R-161, R-164):
@@ -201,7 +202,7 @@ Percussion and rhythm-slash followers MUST have `own` (E R-175). *Reasoning:* SP
 
 ### 6.6 Group repair
 **SPEC-141-R-15** After the on-delete policies of a transaction have run (E R-005 step 3, and again in step 5), the edit layer MUST repair every group touched, in the same transaction:
-1. a group whose **leader passage** was deleted MUST promote the **first remaining follower in score order** to leader (FB AG "unlinking the leading staff makes the next staff lead"; E R-188): its passage becomes the leader passage, its own marks and guessed marks are discarded, and the correspondence of every other follower is rebuilt against the new leader by the link-time rule (E R-176, differences become own marks), so **no music changes**;
+1. a group whose **leader passage** was deleted MUST promote the **first remaining follower in score order** to leader (FB AG "unlinking the leading staff makes the next staff lead"; E R-188): its passage becomes the leader passage, its own marks and guessed marks are discarded (the step report gives the number of unchecked guessed pitches and offers "Select them", as R-36; *0.2, R10 m2*), and the correspondence of every other follower is rebuilt against the new leader by the link-time rule (E R-176, differences become own marks), so **no music changes**;
 2. a group left with **no follower** MUST be deleted (M INV-047), and the step report says "The link in bars 5–8 was removed because no linked staff is left";
 3. a promoted leader whose pitch relation was not `own` keeps its music; the relations of the other followers, which were defined against the old leader, MUST be kept as stored and listed in the step report ("Trumpet 3 now follows Trumpet 2; check its pitch setting") `[confirm]` (Q-141-06).
 
@@ -274,9 +275,11 @@ It MUST refuse, with the messages of §14: a compound range across flows (S R-08
 - `matchRhythm` ("Take the leading staff's rhythm and markings now, keep own pitches"): `link.create` then `link.resync` on every new follower in the same transaction (E R-176 `link.createAndMatch`); new notes get pitches by §9.2;
 - `copyLeader` ("Fill with the leading staff's notes"): the follower span is overwritten (E R-029 rules) with the leader's music in the follower voices, pitches by the chosen relation, or, for `own`, by an interval chosen in the dialog ("same sounding notes" by default, or "same written notes", or an interval). Every follower event then corresponds to its leader event; nothing is own and **nothing is guessed** (the user asked for these pitches). The relation stays as chosen, so with "Own pitches" the user then changes the follower pitches freely (E R-186: pitch edits on an `own` follower are not own edits).
 
-**SPEC-141-R-24** When a target's voices hold **no notes** in its span (only rests or empty bars), the dialog MUST say so ("Trumpet 2 has no notes in bars 1–4") and offer `copyLeader` next to `keep`. The preselected choice stays `keep` pending Q-141-02. *Reasoning:* with `keep`, an empty follower differs from the leader everywhere, so every rest is own and nothing would ever follow, which is rarely what an arranger wants; but FB AG records that linking changed nothing in the tested version, so the default is not changed without the owner.
+**SPEC-141-R-24** When a target's voices hold **no notes** in its span (only rests or empty bars), the dialog MUST say so ("Trumpet 2 has no notes in bars 1–4") and offer `copyLeader` next to `keep`. The preselected choice stays `keep` pending Q-141-02. For a target that **has** notes, R-103 applies. *Reasoning:* with `keep`, an empty follower differs from the leader everywhere, so every rest is own and nothing would ever follow, which is rarely what an arranger wants; but FB AG records that linking changed nothing in the tested version, so the default is not changed without the owner.
 
 ### 7.5 Checks at creation
+**SPEC-141-R-103** *(added in 0.2, R10 M1)* **Start options that write music ask first.** When `copyLeader` or `matchRhythm` would remove or change any note that a target already has in its span, the dialog MUST state, per target, how many notes would be replaced ("This replaces 14 notes of Trumpet 2 in bars 5–8 with Trumpet 1's"); that option MUST NOT be preselected for that target; and the command MUST need an explicit confirmation whose default button is Cancel. The step report repeats the counts. A target with no notes in its span (R-24) needs no confirmation. *Reasoning:* the tested behaviour is that linking changes nothing (FB AG), and REQ forbids unexpected overwriting of independent differences; Undo is a remedy, not a warning.
+
 **SPEC-141-R-25** `link.create` and `link.addFollowers` MUST refuse as a whole, creating nothing (M R-179), with the messages of §14 when:
 - a follower span would run past the end of the flow (E R-175), offering "Add bars and link" (which appends the bars needed, as E R-099 does for paste, in the same transaction);
 - a follower would overlap any passage in its staff and voices, including the leader (R-10);
@@ -342,7 +345,7 @@ Not own: pitch and spelling edits on an `own` follower (E R-186), except that th
 - for `own`: by E R-180 (parallel diatonic motion from the nearest pair, marked guessed; a rest if the passage has no pair) under the DN-31 default, or by refusal under the alternative (R-31).
 
 ### 9.3 Guessed pitches
-**SPEC-141-R-36** Every note pitched by E R-180 MUST be added to the follower's `guessedNotes` (R-05) in the same transaction and shown with the "please check" mark (§15.3). The mark MUST be cleared when: the user changes or respells that note's pitch (E R-186); the user chooses **Accept pitches** (`link.acceptGuesses`) for the note, a selection, the follower or the group; Re-sync recomputes the note (it is re-marked if it is guessed again); or the note is deleted. Unlinking a follower with guessed notes MUST say how many are still unchecked ("Trumpet 3 has 3 notes with pitches to check. They stay as they are."). Find and Select SHOULD offer "pitch to check" as a criterion (S criteria, `[confirm]` §20.5).
+**SPEC-141-R-36** Every note pitched by E R-180 MUST be added to the follower's `guessedNotes` (R-05) in the same transaction and shown with the "please check" mark (§15.3). The mark MUST be cleared when: the user changes or respells that note's pitch (E R-186); the user chooses **Accept pitches** (`link.acceptGuesses`) for the note, a selection, the follower or the group; Re-sync recomputes the note (it is re-marked if it is guessed again); or the note is deleted. Unlinking a follower with guessed notes MUST say how many are still unchecked ("Trumpet 3 has 3 notes with pitches to check. They stay as they are.") and MUST offer "Select them", which selects those notes after the step (as SPEC-021-R-173 (b)) *(0.2, R10 m2)*. Find and Select SHOULD offer "pitch to check" as a criterion (S criteria, `[confirm]` §20.5).
 
 ### 9.4 Re-sync
 **SPEC-141-R-37** **Re-sync** (E R-187) MUST be available for: one follower (whole passage); a range inside a follower (the selection); single own-marked elements ("Re-sync this note", from the right-click menu on a dot); and all followers of a group. It runs in one transaction, removes the own marks in its scope, rewrites the follower's synced categories from the leader, keeps the pitches of events that keep a correspondence (`own` relation), pitches new notes by §9.2, and rebuilds the correspondence. Clearing a dot is therefore always one command (FB AE "Re-sync clears it").
@@ -357,13 +360,15 @@ Not own: pitch and spelling edits on an `own` follower (E R-186), except that th
 *Inventory: ARR-061, ARR-064 (engine side).*
 
 ### 10.1 Unlink a follower
-**SPEC-141-R-40** `link.unlink(follower)` MUST remove the follower from its group (R-07), keep its music unchanged, discard its own and guessed marks (reporting unchecked guesses, R-36), and leave every other follower linked (REQ "without affecting the remaining linked passages"; E R-188). If it was the last follower, the group is removed (R-15 item 2).
+**SPEC-141-R-40** `link.unlink(follower)` MUST remove the follower's link record from its group (R-07), keep its music unchanged (every note, rest and marking; INV-08, INV-15), discard its own and guessed marks (reporting unchecked guesses, R-36), and leave every other follower linked (REQ "without affecting the remaining linked passages"; E R-188). If it was the last follower, the group is removed (R-15 item 2).
 
 ### 10.2 Unlink the leader
 **SPEC-141-R-41** `link.unlink(leader)` MUST promote the first follower in score order (R-15 item 1), changing no music, and report the new leader ("Trumpet 2 now leads Trumpets 3 and 4").
 
 ### 10.3 Remove a link
-**SPEC-141-R-42** `link.delete(group)` MUST remove the group and all its passages, changing no music.
+**SPEC-141-R-42** `link.delete(group)` MUST remove the group and the link records of all its passages, changing no music (INV-08) *(wording, 0.2, R10 m1)*.
+
+**SPEC-141-R-106** *(added in 0.2, R10 m1)* **No link command loses music.** Only these link commands MAY remove or change notes, rests or markings, and each only under its safeguard: `link.create`/`link.addFollowers` with `copyLeader` or `matchRhythm` (R-103), `link.createAndMatch` (R-103), `link.resync` (R-38), `link.makeSameLength` (R-104), and "Add bars and link" (which only appends empty bars, R-25). Every other link command (`keep` creation, `setCategories`, `setPitchRelation`, `unlink`, `delete`, `acceptGuesses`, `setRange`, `pause`, `resume`) MUST leave all music unchanged (INV-08, INV-15).
 
 ### 10.4 Changing what follows and the pitch relation
 **SPEC-141-R-43** Changing categories or the pitch relation after linking (FB AG) MUST change no music (E R-189). Ticking a category back on MUST NOT copy anything by itself; differences in that category that arose while it was off MUST be own-marked in the same transaction (the link-time rule of E R-176, restricted to that category), so the next leader change does not overwrite them; the Properties section then shows "Re-sync to copy Trumpet 1's articulations now". *Reasoning:* consistent with "linking changes nothing" and L3. `[confirm]` (§20.3). Consecutive changes in one Properties editing session MAY merge into one undo step (E R-015 (b)).
@@ -394,7 +399,7 @@ Not own: pitch and spelling edits on an `own` follower (E R-186), except that th
 When every passage of a group contains the insertion point (the usual δ = 0 case), all grow equally and stay fully linked; the new bars are empty (M R-045) in leader and followers alike, so they agree. Otherwise the group's rhythm becomes paused (§11.4).
 
 ### 11.2 Deleting bars
-**SPEC-141-R-48** Bar deletion MUST clip passages (M R-161 `clip`, R-162 item 2) and then normalise (R-09): a deleted first bar moves the start to offset 0 of the first surviving bar of the passage; a deleted last bar moves the end to the end-of-bar anchor of the last surviving bar of the passage. A passage wholly in the deleted bars is deleted and the group repaired (R-15; FB AF "deleting the whole passage removes the link"). Correspondence entries and marks of deleted elements go by R-08. If the passages end up with unequal durations, the rhythm becomes paused (§11.4).
+**SPEC-141-R-48** Bar deletion MUST clip passages (M R-161 `clip`, R-162 item 2) and then normalise (R-09): a deleted first bar moves the start to offset 0 of the first surviving bar of the passage; a deleted last bar moves the end to the end-of-bar anchor of the last surviving bar of the passage. Bars deleted wholly **before** a passage move it earlier, unchanged in length, and bars deleted wholly after it leave it unchanged (FB AF "deleting bars outside a link shifts it"; by construction of R-09) *(0.2, R10 m10)*. A passage wholly in the deleted bars is deleted and the group repaired (R-15; FB AF "deleting the whole passage removes the link"); its link record goes, as with any deletion of the music itself. Correspondence entries and marks of deleted elements go by R-08. If the passages end up with unequal durations, the rhythm becomes paused (§11.4).
 
 ### 11.3 Moving bars
 **SPEC-141-R-49** Moving whole bars (E R-116; REQ "rearranged") MUST keep passages attached to bar IDs (M R-163, R-212 (c)):
@@ -410,7 +415,9 @@ When every passage of a group contains the insertion point (the usual δ = 0 cas
 - **"Insert the same bars in the other passages"** (E R-191): inserts (or deletes) bars at the corresponding relative positions in every other passage's region. The dialog MUST warn that bars are inserted or deleted in **every staff** at those places ("This adds 2 bars after bar 36 in the whole score");
 - **"Link the following bars too"** (or "Stop linking the extra bars"): extends (or shortens) the shorter (or longer) passages' end anchors so all durations are equal, without inserting bars; newly covered music is own-marked as at link time. Refused if the extension would overlap another passage or pass the end of the flow.
 
-`[owner]` Q-21-12 (E) and Q-141-10 decide which is offered first; until then both are offered and neither is preselected.
+`[owner]` Q-21-12 (E) and Q-141-10 decide which is offered first; until then both are offered and neither is preselected, except as R-104 requires.
+
+**SPEC-141-R-104** *(added in 0.2, R10 M2)* **Make the same length never deletes music silently.** When the first method would **delete** bars, the dialog MUST state how many notes (rests excepted) the deletion removes in the whole score, naming the staves (up to three, then "and n more": "This deletes bars 37–38 in the whole score, removing 23 notes in Piano, Bass and Drum Set"), and MUST need an explicit confirmation whose default button is Cancel. If the bars to delete hold any note outside the group's own passages, that method MUST NOT be preselected and "Stop linking the extra bars" MUST be listed first. *Reasoning:* bar deletion is a whole-score operation (E R-110) that also removes the music of instruments that have nothing to do with the link. SPEC-021-R-191 should carry the same safeguard (§20.3 item 18).
 
 ### 11.5 Re-barring, meter changes, split and join, pickups, time-shifting
 **SPEC-141-R-52** Commands that re-bar music without changing what sounds (time-signature changes, split and join bars, pickups, Regroup rhythms) MUST re-anchor passages by flow time (E R-008) and normalise them (R-09). Because sync categories are defined by sounding onsets and lengths (E R-174), a re-notation that changes no onset or length is **not** a rhythm change and propagates nothing. Commands that remove time inside a passage (pickup creation, bar shortening) clip it as R-48. Time-shifting edits inside a leader voice (insert or delete time, E §9.3) are rhythm changes, propagated within the passage only (R-30).
@@ -428,7 +435,7 @@ When every passage of a group contains the insertion point (the usual δ = 0 cas
 
 **SPEC-141-R-56** Pasting a fragment that carries a group MUST recreate the group on the pasted music, with fresh IDs (M R-164), when all of these hold; otherwise it pastes ordinary music and the report says why:
 - the destination is the **same document** (decided as M R-217 requires, not by the identifier alone);
-- **no live group** in the document has `restoredFrom` equal to the payload's origin (the recreated group stores `restoredFrom`, R-03, §20.2 `[confirm]`); so the first paste restores the link, a second paste is ordinary music, and undoing the first paste makes the next paste restore it again;
+- **no live group** in the document has `restoredFrom` **or ID** equal to the payload's origin (the recreated group stores `restoredFrom`, R-03, §20.2 `[confirm]`); so the first paste restores the link, a second paste is ordinary music, undoing the first paste makes the next paste restore it again, and **undoing the Cut itself** (which brings the original group back under its own ID) makes every later paste ordinary music, so a pasted copy never becomes a second link *(ID condition added in 0.2, R10 M3; FB AG)*;
 - the recreated passages satisfy R-10 and R-11 at the destination (e.g. no existing passage in those bars and voices).
 
 For `times = n` and Repeat selection, only the first copy can restore the link. *Reasoning:* deciding "already pasted" from document data makes the rule deterministic, journal-safe and correct under undo, where a flag in the clipboard would not be (the clipboard is application state, SPEC-023).
@@ -446,7 +453,7 @@ For `times = n` and Repeat selection, only the first copy can restore the link. 
 **SPEC-141-R-59** Links MUST work in any voices 1 to 8 (E R-192), with any ordered voice list (R-04, R-05): a voice-2 line may lead or follow; two passages may share a staff in different voices (e.g. Horn 2 in voice 2 following Horn 1 in voice 1 on a shared staff). Voices of a staff that are not in a passage's list are never read or changed by its link; when a command adds music in such a voice inside the passage's bars, nothing propagates, and the Properties section of the passage MAY note "Voice 3 in these bars isn't part of the link". *Feasibility:* the model already anchors passages to a voice set (M R-131) and propagation is per voice stream (E R-179), so no restriction remains.
 
 ### 13.2 Any layout
-**SPEC-141-R-60** Linked music MUST behave the same whatever layout the edit is made in (full score, a part, a custom or combined part), because every layout shows the same shared music (M P1, R-114; E R-192). An edit in Trumpet 1's part propagates to Trumpets 2–4 even though they are not shown; the step report MUST mention followers outside the current layout the first time per session ("Also changed in Trumpets 2–4, which are linked").
+**SPEC-141-R-60** Linked music MUST behave the same whatever layout the edit is made in (full score, a part, a custom or combined part), because every layout shows the same shared music (M P1, R-114; E R-192). An edit in Trumpet 1's part propagates to Trumpets 2–4 even though they are not shown; the step report MUST mention followers outside the current layout the first time per session ("Also changed in Trumpets 2–4, which are linked"), and **every time** where R-105 applies *(0.2, R10 M4)*.
 
 **SPEC-141-R-61** **Creating and managing links from a part** MUST be possible (lifting "full score only"): "Link to…" in a part picks targets on the staves shown by clicking, and any other staff from the list of R-21; Show (§15.5) for a staff not in the layout offers "Show in the full score". The legacy behaviour (a dialog explaining that links are set up in the full score, FB AL) is replaced, pending Q-141-03. *Feasibility:* links are music data, not layout data, so nothing ties creation to one layout; the only obstacle in a part is that other staves are not visible, which the list picker solves.
 
@@ -493,6 +500,8 @@ For `times = n` and Repeat selection, only the first copy can restore the link. 
 | `L-PAUSED` | rhythm Re-sync while paused (R-39) | "Rhythm can't be copied while the linked passages have different lengths." | Make the same length |
 
 **SPEC-141-R-70** Non-blocking **reports** (shown as a brief notice and kept in the undo step's details, E R-012) MUST cover at least: a follower skipped because of own notes (E R-185: "Trumpet 3 kept your own notes in bar 5 and didn't follow this rhythm change"); guessed pitches (E R-180: "3 notes in Trumpet 3 were given pitches by following Trumpet 1's motion; please check them"); spanners, ties or markings not copied (counts, E R-182, R-30); leader promoted (R-15); link removed (R-15); rhythm paused (R-50); link not restored on paste (R-56); followers outside the layout changed (R-60). A command MUST NOT show more than one notice; several items are combined ("Trumpet 3: kept your own notes in bar 5; 1 slur not copied").
+
+**SPEC-141-R-105** *(added in 0.2, R10 M4)* **Removed follower notes are always reported.** Whenever propagation removes a sounding follower note or replaces it by a rest or by another note (SPEC-021-R-179, R-181; R-49), the command's notice MUST say so with a count per follower ("Also removed 3 notes in Trumpet 2 and 3 in Trumpet 4, which follow Trumpet 1"), every time, whether or not those staves are shown in the current layout, and the undo step's details MUST list the places (bar and beat). Pitch changes by a non-`own` relation are reported as "changed", not "removed". *Reasoning:* this is how the feature is meant to work, but music the owner cannot see must not disappear without a word.
 
 ---
 
@@ -565,6 +574,7 @@ In addition to SPEC-141-INV-01 to INV-07 (§6.8), SPEC-001's invariants and SPEC
 - **SPEC-141-INV-12 Never printed.** No display-list item on a printing or export back-end comes from the link layer (R-71).
 - **SPEC-141-INV-13 Layout-neutral.** For any document, the layout of printed layers with "Show linked passages" on equals the layout with it off, and equals the layout of the same music with all link data removed (R-72).
 - **SPEC-141-INV-14 Agreement.** SPEC-021-INV-07 (link consistency) holds, with the boundary rules of R-30.
+- **SPEC-141-INV-15 No silent loss.** *(0.2, R10)* A committed transaction of a link command not listed in R-106 as writing music removes or changes no note, rest or marking; and every committed transaction whose propagation removed or replaced a sounding follower note carries the report of R-105 with the right counts.
 
 ---
 
@@ -573,7 +583,7 @@ Measured as SPEC-021 §22 measures (reference machines of ARCHITECTURE §9.2 `[o
 
 | ID | Operation | Document | Target |
 |---|---|---|---|
-| **SPEC-141-R-86** | note entry in a 4-bar leader with 1 and with 3 followers (B-LINK) | RD-2 | command share ≤ +0.5 ms per follower p95 (E R-206); end to end ≤ PB-001 + 2 ms p95 (SPEC-900 PB-145) |
+| **SPEC-141-R-86** | note entry in a 4-bar leader with 1 and with 3 followers (B-LINK) | RD-2 (command share); BB-18×200 (end to end, as PB-145) *(0.2, R10 m4)* | command share ≤ +0.5 ms per follower p95 (E R-206); end to end ≤ PB-001 + 2 ms p95 (SPEC-900 PB-145) |
 | **SPEC-141-R-87** | `link.create` (`keep`), 8-bar passage, 3 followers | RD-2 | ≤ 10 ms p95 |
 | **SPEC-141-R-88** | `link.create` (`copyLeader`), 64-bar passage, 7 followers | RD-2 | ≤ 60 ms p95 |
 | **SPEC-141-R-89** | Re-sync of one 64-bar follower | RD-2 | ≤ 30 ms p95 |
@@ -583,26 +593,27 @@ Measured as SPEC-021 §22 measures (reference machines of ARCHITECTURE §9.2 `[o
 | **SPEC-141-R-93** | draw markers for a page with 50 visible passages | RD-2 | ≤ 1 ms per frame added; toggling "Show linked passages" triggers no layout job |
 | **SPEC-141-R-94** | open the Linked Passages panel with 500 groups | RD-1 + links | ≤ 100 ms |
 
-**SPEC-141-R-95** These targets MUST be in the automated benchmark suite (B-LINK, extended with the cases above), gated as ARCH-R-44 requires `[confirm]` with SPEC-900 (Draft).
+**SPEC-141-R-95** These targets MUST be in the automated benchmark suite (B-LINK, extended with the cases above), gated as ARCH-R-44 requires; R-87 to R-94 are new rows for SPEC-900 v0.2 `[confirm]`.
 
 ---
 
 ## 19. Test obligations
-Levels as SPEC-901 (Draft) `[confirm]`. Every requirement and invariant of this specification MUST be linked to at least one test in the implementation repository's register (as M R-207).
+Levels as SPEC-901 v0.2 (its R-225 row covers the trumpet example; the other cases are to be placed `[confirm]`). Every requirement and invariant of this specification MUST be linked to at least one test in the implementation repository's register (as M R-207).
 
 **SPEC-141-R-96** **Golden tests** (canonical dumps, M R-208), at least:
-1. **The owner's example** (REQ): four bars of Trumpet 1 with Trumpets 2–4 holding their own pitches and octaves; link with all categories; change the rhythm of Trumpet 1 (split a quarter into two eighths, join two eighths, turn a note into a rest, add a new note where a rest was); expected followers keep pitches and octaves, take the rhythm, and the guessed pitch (DN-31 default) is marked; one undo step restores all four staves exactly.
+1. **The owner's example** (REQ): four bars of Trumpet 1 with Trumpets 2–4 holding their own pitches and octaves; link with all categories; change the rhythm of Trumpet 1 (split a quarter into two eighths, join two eighths, turn a note into a rest, add a new note where a rest was); expected followers keep pitches and octaves, take the rhythm, and the guessed pitch (DN-31 default) is marked; one undo step restores all four staves exactly. *(0.2, R10 m11)* Run under each of the four combinations of the DN-29 and DN-31 switch (R-31), with the expected result for each (refusal message, or guessed and marked pitches).
 2. Each command of R-18 with each parameter value, including `initialContent` = `keep`, `matchRhythm`, `copyLeader` on empty and non-empty followers.
 3. Each pitch relation, including `writtenInterval` between B♭ trumpet and E♭ alto and after changing the follower's instrument type; out-of-range refusal.
 4. Each refusal of §14 (document unchanged, message text, no IDs) and each report of R-70.
-5. The bar-operation matrix of §11: insertion before, at the start, inside, at the end and after a passage, for δ = 0 and δ ≠ 0, mid-bar starts; deletion of first, last, inner and all bars of leader and follower; moves of whole passages, partial passages, bars into a passage, bars rearranged inside a leader only; time-signature change across a passage; pickups; paused state and both make-same-length methods.
-6. Cut and paste: copy-paste (ordinary music), cut of a whole group pasted once (restored), pasted twice (second ordinary), paste undone then pasted again (restored), cut of part of a group (promotion, no payload), restore refused by overlap, paste into leader (propagates) and follower (own).
+5. The bar-operation matrix of §11: insertion before, at the start, inside, at the end and after a passage, for δ = 0 and δ ≠ 0, mid-bar starts; deletion of first, last, inner and all bars of leader and follower, and of bars before and after a passage (*0.2, R10 m10*); moves of whole passages, partial passages, bars into a passage, bars rearranged inside a leader only; time-signature change across a passage; pickups; paused state and both make-same-length methods.
+6. Cut and paste: copy-paste (ordinary music), cut of a whole group pasted once (restored), pasted twice (second ordinary), paste undone then pasted again (restored), cut of part of a group (promotion, no payload), restore refused by overlap, paste into leader (propagates) and follower (own); *(0.2, R10 M3)* cut of a whole group, Undo of the cut, then paste (ordinary music, no second link), and the same after redo and after recovery from the journal.
+11. *(0.2, R10)* Safeguards: `copyLeader` and `matchRhythm` on a target with notes (R-103: counts, Cancel default, nothing changed on Cancel); make-same-length deleting bars that hold notes in unrelated staves (R-104); a leader deletion in a part propagating to followers not shown (R-105: counts every time, not only the first time per session); unlink and remove link leave every note (R-106, INV-15).
 7. Voices: leader in voice 2; two passages sharing a staff in voices 1 and 2; music in an unlinked voice inside the bars.
 8. Layouts: edits in a part propagating to staves not in it; link created from a part with the list picker; markers in a part naming a leader outside it; hidden staves.
 9. Boundary rules of R-30 (ties and slurs leaving the passage, crossing follower events).
 10. Group repair: leader deleted by bar deletion, by staff deletion, by cut; last follower removed.
 
-**SPEC-141-R-97** **Property-based tests** (as E R-222 and R-225, Claessen and Hughes), on random documents with 1–4 groups of 1–4 followers, random relations, δ = 0 and δ ≠ 0, random voices, random own marks, and random command sequences from every command of SPEC-021 and R-18: after each command, SPEC-141-INV-01 to INV-14 and SPEC-021-INV-07 hold; undo and redo are exact; refused commands change nothing; save and reload give canonical equality (R-83); the passage index equals one rebuilt from scratch (R-16).
+**SPEC-141-R-97** **Property-based tests** (as E R-222 and R-225, Claessen and Hughes), on random documents with 1–4 groups of 1–4 followers, random relations, δ = 0 and δ ≠ 0, random voices, random own marks, and random command sequences from every command of SPEC-021 and R-18, under each setting of the R-31 switch *(0.2, R10 m11)*: after each command, SPEC-141-INV-01 to INV-15 and SPEC-021-INV-07 hold; undo and redo are exact; refused commands change nothing; save and reload give canonical equality (R-83); the passage index equals one rebuilt from scratch (R-16).
 
 **SPEC-141-R-98** **Metamorphic tests:** link then unlink leaves the music identical (INV-08); link with `keep` then Re-sync equals `createAndMatch`; inserting n bars before every passage of a group then deleting them restores the document; the same edit in a part and in the full score gives the same document.
 
@@ -648,6 +659,18 @@ Levels as SPEC-901 (Draft) `[confirm]`. Every requirement and invariant of this 
 8. R-54: contained passages leave their group before the Cut's delete core (E R-106).
 9. R-15 item 3: the report when a promoted leader's followers had non-`own` relations (E R-188).
 
+*Added in 0.2 by review R10 (M5); each `[confirm]`; "change" says which side should change:*
+
+10. R-07, R-40: unlinking removes the follower's link record instead of setting it "unlinked" (E R-188); music kept in both. Change: SPEC-021-R-188 wording.
+11. R-23 `copyLeader`: a third start option (E R-176 has `keep` and `createAndMatch` only), with the safeguard of R-103. Change: SPEC-021-R-176 adds it, or SPEC-141 drops it if SPEC-021's reviewers object.
+12. R-25 "Add bars and link" where E R-175 refuses a follower past the end of the flow (the refusal stays when the action is declined). Change: SPEC-021-R-175.
+13. R-56 "restore once" decided from document data (`restoredFrom` or ID); after the restored group is removed, or the first paste undone, a later paste restores again, whereas E R-106 says every later paste is ordinary music. Change: SPEC-021-R-106 adopts SPEC-141's rule (deterministic and journal-safe).
+14. R-12 refusal `X-RANGE-LIMIT` when a pitch relation pushes a note out of range (E R-183 silent). Change: SPEC-021-R-190 lists it.
+15. R-15 item 1 also discards the promoted follower's guessed marks, with a report (E R-188 names own marks only). Change: SPEC-021-R-188.
+16. R-38 confirmation before a Re-sync replaces own music; R-39 Re-sync refuses `rhythm`/`durations` while rhythm is paused (E R-187 silent on both). Change: SPEC-021-R-187.
+17. R-11 `writtenInterval`, a fourth pitch relation (E R-183 knows transpose and diatonic shift). Change: SPEC-021-R-183 applies it through SPEC-141-R-12.
+18. R-104: the deleting variant of "Make the same length" asks with counts (E R-191 has no safeguard); R-105: removed follower notes reported every time (E R-179 has no such report); R-54's removal of contained passages is a pre-step before E R-005 step 1. Change: SPEC-021-R-191, R-179 (or R-012) and R-005.
+
 ### 20.4 Requested of SPEC-010 `[confirm]`
 Schema kind names `linkGroup`, `linkPassage`, `linkFollower` and their members (R-82); the `link` sub-member of SPEC-021's `editing` member of `fragment/provenance.json` (R-55; E C-21-02).
 
@@ -692,6 +715,7 @@ Each has a proposed answer used meanwhile; nothing here is decided until the own
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 5 Dec 2026 | Fresh specification agent (session `2026-12-01-A-SPEC-141-linked-passages.prompt.md`, launched 5 Dec with the coordinator's note on SPEC-021 v0.3) | First draft. Builds on SPEC-021 §19 without changing it; proposed refinements listed in §20.3. Owner questions DN-18 (Q-05), DN-29 and DN-31 kept open with their defaults. |
+| 0.2 | 5 Dec 2026 | Review R10 (fresh agent, `reviews/SPEC-141-review-R10.md`) | Applied all Majors: M1 new R-103 (start options that overwrite a follower's notes ask first, with counts); M2 new R-104 (make-same-length never deletes bars with music without counts and confirmation); M3 R-56 (no restore when the cut group is live again: a pasted copy is never a second link); M4 new R-105 (follower notes removed by propagation reported every time), R-60 amended; M5 §20.3 items 10–18. Applied Minors m1 (R-07, R-40, R-42 wording; new R-106 and INV-15; §0 item 9), m2 (guessed marks: "Select them" on unlink and promotion), m3 (header: SPEC-900/901 v0.2), m4 (R-86 documents), m10 (R-48 deletion outside a passage), m11 (tests under every DN-29/DN-31 setting). Open Minors m5–m9, m12–m14 (see the review). DN-18, DN-29, DN-31 still open with their defaults. Status: Reviewed (agent). |
 
 ---
 
