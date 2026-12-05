@@ -24,7 +24,8 @@ Records where every document in this repository came from: who or what wrote it,
 | `FEATURE_INVENTORY.md`, `BACKLOG_CURRENT_JUBELLE.md` | ENV-A | A1b | `inputs/` | — | Draft |
 | `architecture/*`, `ROADMAP.md` | ENV-A | A2 | `inputs/`, inventory, public sources | R2, completed by R2b | Reviewed (agent), v0.3 |
 | `specs/SPEC-001-score-data-model.md` | ENV-A | A3 | `inputs/`, inventory, architecture | R1 (13 Majors applied) | Reviewed (agent), v0.2 |
-| `specs/SPEC-010-native-project-format.md` | ENV-A | A-SPEC-010, A-SPEC-010b | `inputs/`, inventory, architecture, SPEC-001, SPEC-020 | R3 (running) | Draft, v0.2 |
+| `specs/SPEC-010-native-project-format.md` | ENV-A | A-SPEC-010, A-SPEC-010b | `inputs/`, inventory, architecture, SPEC-001, SPEC-020 | R3 | Reviewed (agent), v0.3 |
+| `specs/SPEC-002-engine-runtime.md` | ENV-A | A-SPEC-002r | `inputs/`, inventory, architecture, SPEC-001, SPEC-010, SPEC-020 | R6 (running) | Draft, v0.1 |
 | `specs/SPEC-020-undo-journal-recovery.md` | ENV-A | A-SPEC-021 (renumbered), A-SPEC-020b | `inputs/`, inventory, architecture, SPEC-001, SPEC-010 | R4 | Reviewed (agent), v0.3 |
 | `specs/SPEC-021-editing-operations.md` | ENV-A | A-SPEC-020 (renumbered), A-SPEC-021b | `inputs/`, inventory, architecture, SPEC-001, SPEC-020 | R5 (running) | Draft, v0.2 |
 
@@ -47,10 +48,12 @@ Further entries are added as each agent session completes (see below).
 | A-SPEC-021b | 2026-12-04 | SPEC-021 completion from §7.13 (ENV-A) | `sessions/2026-12-04-A-SPEC-021b-editing-operations-completion.prompt.md` | SPEC-021 v0.2 Draft: R-064..R-230, INV-01..12, §8–§25, Appendix A; owner questions Q-21-01..24; [confirm] C-21-01..14 (commit a8b017f; SHA-256 f58b2c99…) | commissioned by ENV-C2 |
 | A-SPEC-010b | 2026-12-04 | SPEC-010 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-010b-completeness.prompt.md` | SPEC-010 v0.2 Draft, requirements renumbered (table in its change log); disagreements with SPEC-020 recorded as C-15..C-19 (commit 1b4c418; SHA-256 321a42e7…) | commissioned by ENV-C2 |
 | A-SPEC-020b | 2026-12-04 | SPEC-020 completeness check (ENV-A) | `sessions/2026-12-04-A-SPEC-020b-completeness.prompt.md` | SPEC-020 v0.2 Draft: R-115..R-127 added, 0.1 numbers kept; SPEC-010's C-15, C-16, C-19 resolved on this side; new interface items in §12.1 (commit 9f34efe; SHA-256 875e8e86…) | commissioned by ENV-C2 |
-| R3 | 2026-12-04 | review of SPEC-010 (ENV-A) | `sessions/2026-12-04-R3-review-SPEC-010.prompt.md` | running | commissioned by ENV-C2; also handles R2's m-23 |
+| R3 | 2026-12-04 | review of SPEC-010 (ENV-A) | `sessions/2026-12-04-R3-review-SPEC-010.prompt.md` | `reviews/SPEC-010-review-R3.md`; SPEC-010 v0.3 **Reviewed (agent)**: 0 Blocker, 13 Major (all applied, including R4's SPEC-010-side items and R2's m-23), 30 Minor open (commit 2b6ba5b; SHA-256 88de77c9…, review 316e931c…). Copied to `jubelle-next/specs/approved/` (commit e6040c7) | commissioned by ENV-C2; interrupted at the usage limit ~14:00 CT, resumed 19:20 CT. Its web-page fetches timed out waiting for permission, so its Windows file-API details are from memory (C-25) |
 | R4 | 2026-12-04 | review of SPEC-020 (ENV-A) | `sessions/2026-12-04-R4-review-SPEC-020.prompt.md` | `reviews/SPEC-020-review-R4.md`; SPEC-020 v0.3 **Reviewed (agent)**: 1 Blocker, 9 Major (B1 and M1–M8 applied; M9 is SPEC-010's side), 29 Minor open (commit c0b89d5; SHA-256 57f5abed…, review 2c06b532…). Copied to `jubelle-next/specs/approved/` (commit 4dcfb79) | commissioned by ENV-C2 |
-| R5 | 2026-12-04 | review of SPEC-021 (ENV-A) | `sessions/2026-12-04-R5-review-SPEC-021.prompt.md` | running | commissioned by ENV-C2 |
-| A-SPEC-002r | 2026-12-04 | SPEC-002 engine runtime, restart (ENV-A) | `sessions/2026-12-04-A-SPEC-002-engine-runtime-restart.prompt.md` | running | commissioned by ENV-C2; the 1 Dec attempt wrote nothing |
+| R5 | 2026-12-04 | review of SPEC-021 (ENV-A) | `sessions/2026-12-04-R5-review-SPEC-021.prompt.md` | running | commissioned by ENV-C2; interrupted at the usage limit, resumed 19:20 CT |
+| R6 | 2026-12-04 | review of SPEC-002 (ENV-A) | `sessions/2026-12-04-R6-review-SPEC-002.prompt.md` | running | commissioned by ENV-C2 |
+| A-SPEC-900 | 2026-12-04 | performance budgets (ENV-A) | `sessions/2026-12-01-A-SPEC-900-performance-budgets.prompt.md` (1 Dec prompt plus a 4 Dec launch note) | running | commissioned by ENV-C2 |
+| A-SPEC-002r | 2026-12-04 | SPEC-002 engine runtime, restart (ENV-A) | `sessions/2026-12-04-A-SPEC-002-engine-runtime-restart.prompt.md` | SPEC-002 v0.1 Draft: R-01..R-175, 10 invariants, 24 tests; owner questions Q-01..06, [confirm] C-01..18 (commit 466ceef; SHA-256 aa188a66…) | commissioned by ENV-C2; interrupted at the usage limit, resumed 19:20 CT |
 
 ## Legacy tasks done by coordinator sessions (kept apart from the specification work)
 | Date | Session | Task | Repository touched | Notes |

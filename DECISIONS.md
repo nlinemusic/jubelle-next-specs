@@ -32,6 +32,7 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-25 | **How two articulations on one note should sound** (FB §AH; raised again by review R2b) | to be decided afresh in SPEC-062; the old program's rule is not adopted | none | SPEC-062 |
 | DN-26 | **Undo history after saving** (review R4, m15): the inventory (NOT-057) says history is "optionally kept after saving". SPEC-020 keeps it across a save always, and treats keeping it across close and reopen as the option (SPEC-020 Q-01) | as listed | SPEC-020's reading (follows ARCH-R-15) | — |
 | DN-27 | **Order at start-up** (review R4, m14): when the recovery window and the crash-report offer are both due, which comes first? | recovery first · crash report first | recovery first | — |
+| DN-28 | **A physical test machine for the power-cut test** (SPEC-010 T-47, C-27; review R3): if virtual machines can't simulate a real power cut reliably, buying a machine is needed | **may cost money** | none: try virtual machines first | M03 file-format work |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 

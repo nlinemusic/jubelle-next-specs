@@ -38,7 +38,10 @@
 - [x] SPEC-020 v0.2 (Draft): completeness check done (A-SPEC-020b).
 - [x] R4: SPEC-020 v0.3 **Reviewed (agent)** (1 Blocker and 8 Majors fixed; 29 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean). Its M9 and C-20/C-21 need changes on SPEC-010's side, after R3.
 - [x] SPEC-021 v0.2 (Draft): completed from §7.13 (A-SPEC-021b); 24 owner questions with proposed answers in use. Review R5 running.
-- [ ] SPEC-002 (restart, A-SPEC-002r): interrupted at the 5-hour usage limit (~14:00 CT, 863 lines saved); resumed 19:20 CT. R3 and R5 were interrupted at the same time and resumed too.
+- [x] SPEC-002 v0.1 (Draft): written (A-SPEC-002r; interrupted at the usage limit ~14:00 CT and resumed 19:20 CT). Review R6 running.
+- [x] R3: SPEC-010 v0.3 **Reviewed (agent)** (13 Majors fixed, including R4's SPEC-010-side items; 30 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean). SPEC-010 and SPEC-020 now agree on every interface point.
+- [ ] SPEC-900 (performance budgets): running.
+- [ ] Small follow-ups owed by other specs (from R3, R4): SPEC-001 m13 and R-008's "SPEC-09x"; SPEC-020 R-77 case, §1.2's SPEC-011 mention, R-133's write-through doubt (C-25); SPEC-021 R-107 to cite SPEC-010-R-31; ARCH-R-19's recovery wording; register ZIP, hashing and build-time tools in `DEPENDENCIES.md`.
 - [ ] Follow-ups from R2b, queued: next draft of the inventory to give FB §AE–§AL items IDs and fill its `M?` targets (fresh agent); R2's m-26 and m-36 to SPEC-001's next revision; register RapidCheck, minizip, simdjson (and Lua if chosen) in `DEPENDENCIES.md` before use.
 
 ### Legacy remediation (separate)
