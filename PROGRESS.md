@@ -53,3 +53,5 @@
 
 ## 5 Dec 2026 (coordinator session 2, continued)
 - [ ] SPEC-023, R7 (review of SPEC-901) and R8 (review of SPEC-900) were interrupted at the 5-hour usage limit on 4 Dec (~21:30 CT; SPEC-023 had 808 lines saved, the reviewers nothing yet). All three resumed 5 Dec 14:05 CT.
+- [x] SPEC-023 v0.1 (Draft): selection, clipboard, Find and Select (A-SPEC-023). Needs a review later.
+- [ ] SPEC-141 (linked passages): running.
