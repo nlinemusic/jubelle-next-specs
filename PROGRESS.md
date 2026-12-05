@@ -50,3 +50,6 @@
 
 ### Legacy remediation (separate)
 - [x] DN-14: Build: Windows and Build: macOS started on `jubelle/stable-fdkfree-4.7.7` (`a1436101`), testing mode, `publish=off`. Results: macOS succeeded; Windows MSI succeeded; Windows portable failed (Build step). No release published. Owner to test the MSI and DMG from the run pages, and decide whether the portable build should be fixed.
+
+## 5 Dec 2026 (coordinator session 2, continued)
+- [ ] SPEC-023, R7 (review of SPEC-901) and R8 (review of SPEC-900) were interrupted at the 5-hour usage limit on 4 Dec (~21:30 CT; SPEC-023 had 808 lines saved, the reviewers nothing yet). All three resumed 5 Dec 14:05 CT.
