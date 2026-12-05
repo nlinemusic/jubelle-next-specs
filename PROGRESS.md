@@ -38,8 +38,8 @@
 - [x] SPEC-020 v0.2 (Draft): completeness check done (A-SPEC-020b).
 - [x] R4: SPEC-020 v0.3 **Reviewed (agent)** (1 Blocker and 8 Majors fixed; 29 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean). Its M9 and C-20/C-21 need changes on SPEC-010's side, after R3.
 - [x] SPEC-021 v0.2 (Draft): completed from §7.13 (A-SPEC-021b); 24 owner questions with proposed answers in use. Review R5 running.
-- [ ] SPEC-002 (restart, A-SPEC-002r): running.
+- [ ] SPEC-002 (restart, A-SPEC-002r): interrupted at the 5-hour usage limit (~14:00 CT, 863 lines saved); resumed 19:20 CT. R3 and R5 were interrupted at the same time and resumed too.
 - [ ] Follow-ups from R2b, queued: next draft of the inventory to give FB §AE–§AL items IDs and fill its `M?` targets (fresh agent); R2's m-26 and m-36 to SPEC-001's next revision; register RapidCheck, minizip, simdjson (and Lua if chosen) in `DEPENDENCIES.md` before use.
 
 ### Legacy remediation (separate)
-- [x] DN-14: Build: Windows and Build: macOS started on `jubelle/stable-fdkfree-4.7.7` (`a1436101`), testing mode, `publish=off`. Results to be recorded when the runs finish. No release published.
+- [x] DN-14: Build: Windows and Build: macOS started on `jubelle/stable-fdkfree-4.7.7` (`a1436101`), testing mode, `publish=off`. Results: macOS succeeded; Windows MSI succeeded; Windows portable failed (Build step). No release published. Owner to test the MSI and DMG from the run pages, and decide whether the portable build should be fixed.

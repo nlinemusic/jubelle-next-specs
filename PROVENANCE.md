@@ -56,6 +56,7 @@ Further entries are added as each agent session completes (see below).
 | Date | Session | Task | Repository touched | Notes |
 |---|---|---|---|---|
 | 2026-12-04 | ENV-C2 | DN-14: started **Build: Windows** (run 47406852648) and **Build: macOS** (run 47406857485) on `jubelle/stable-fdkfree-4.7.7` at `a1436101`, with `build_mode=testing`, `publish=off`, no Sentry project | `nlinemusic/stavelle`, through the GitHub API only; **not cloned** | owner's approval in the 4 Dec message. To check the inputs, ENV-C2 read only the `workflow_dispatch` input block of the two workflow files (CI configuration; no program source). Nothing published. |
+| 2026-12-04 | ENV-C2 | DN-14 results: macOS run **succeeded**; Windows run **failed in the `windows_portable` job only** (its Build step); the `windows_x64` (MSI) job succeeded. Artifacts kept on GitHub until 4 Mar 2027 | `nlinemusic/stavelle`, GitHub API only (job and step names, annotations) | build logs not read; artifact download blocked by this workspace's network policy |
 
 ## Human contributions (ENV-O)
 Recorded here to support human authorship (LR-01):
