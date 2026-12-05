@@ -40,6 +40,8 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-33 | **How tests on your own scores are run** (SPEC-901 Q-901-11; review R7): your scores never leave your machine | (A) a test action you start in a test build · (B) an agent runs them on your machine, with written permission each time; and whether an agent may see anything beyond counts | none chosen; affected checks reported "not run" | roadmap owner checks M04, M06–M09, M15, M21 |
 | DN-34 | **Items that may cost money or need a sign-up** (SPEC-901 Q-901-12, SPEC-900 Q-01..10, DN-28): Windows licences for test virtual machines, a Windows edition with Hyper-V, a Mac to host Mac virtual machines, an Intel Mac, a cloud-sync account for the OneDrive test, paid CI | **may cost money** | none for now; the affected tests are reported "not run" (SPEC-901 R-160: spending limit zero) | M03 onwards |
 | DN-35 | **Other people's free score files for import-robustness tests** (SPEC-901 Q-901-08, reworded by R7) | none · CC0 only · CC0 and CC-BY | none used until you answer | SPEC-012 MusicXML import |
+| DN-36 | **Which score the orchestral speed budgets apply to** (SPEC-900 Q-12; review R8) | the busy ≈150,000-event ORCH-40×300 (as the architecture set them) · the typical ≈58,000-event RD-1 (looser) | ORCH-40×300 | SPEC-900 budgets |
+| DN-37 | **Test equipment you already have** (SPEC-900 Q-11): high-frame-rate camera or light sensor, audio interface and cable, MIDI loop, a Mac, an older PC, a laptop, a 120 Hz display. Nothing will be bought without your approval (see DN-34) | as listed | none assumed; the affected measurements are reported "not run" | M04 onwards |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 
