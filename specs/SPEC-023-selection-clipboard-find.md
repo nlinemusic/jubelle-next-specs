@@ -4,13 +4,13 @@
 |---|---|
 | ID | SPEC-023 |
 | Title | Selection, clipboard and Find and Select (model level) |
-| Status | **Draft** |
-| Version | 0.1 |
-| Date | 4 Dec 2026 |
+| Status | **Reviewed (agent)** (not yet approved by the owner) |
+| Version | 0.2 |
+| Date | 4 Dec 2026 (0.1); 5 Dec 2026 (0.2, after review R9) |
 | Authoring session | `sessions/2026-12-01-A-SPEC-023-selection-clipboard-find.prompt.md` (prompt written 1 Dec, first used 4 Dec, with the coordinator's launch note of 4 Dec), fresh specification agent, environment ENV-A |
-| Reviewers | none yet |
-| Inventory items covered | **Primary (engine and data side; the dialogs and menus are SPEC-096):** NOT-049, NOT-067, NOT-068, NOT-069, NOT-070. **Shared with SPEC-021 (this spec adds the parts SPEC-021 leaves out, §5.1):** NOT-028 (selection anchoring, extending and shrinking, the clipboard service and the system-clipboard flavours; the copy, cut and paste *semantics* stay in SPEC-021 §10). **Interfaces only:** CND-051 (selection on condensed staves: the selection value this spec defines; the mapping is SPEC-083); ARR-059 (a selected passage as the input of "Link to…"; SPEC-141); PLY-014, PLY-045, PLY-047 (a selection as the input of "Articulation playback for selection"); PLY-026 (loop playback of a selection: the time span of a selection, *added: professional baseline*); APP-086 (a selected rehearsal mark highlights its timeline marker: the selection notification); APP-042 (status-bar data: SPEC-021-R-025, used unchanged); ENG-037 (the image flavour reuses page-graphics rendering, *added: professional baseline*). |
-| Depends on | SPEC-001 v0.2 (Reviewed (agent)); SPEC-021 v0.3 (Reviewed (agent)): §5.6, §6 and §10 are the base this spec builds on; SPEC-020 v0.3 (Reviewed (agent)): selection before and after each step; SPEC-010 v0.3 (Reviewed (agent)): the fragment package, SPEC-010-R-30, R-31, R-37; SPEC-002 v0.2 (Reviewed (agent)): contexts, jobs, untrusted-input limits; SPEC-900 and SPEC-901 (Draft); SPEC-012 (MusicXML, not yet written), SPEC-083 (condensed editing, not yet written), SPEC-096 (selection and Find and Select UI, not yet written), SPEC-141 (linked passages, not yet written): `[confirm]` wherever they are used. |
+| Reviewers | R9 (`sessions/2026-12-05-R9-review-SPEC-023.prompt.md`), fresh agent; review in `reviews/SPEC-023-review-R9.md`: 0 Blocker, 14 Major (all applied in 0.2), 23 Minor (some applied, the rest open, §10.4) |
+| Inventory items covered | **Primary (engine and data side; the dialogs and menus are SPEC-096):** NOT-049, NOT-067, NOT-068, NOT-069, NOT-070. **Shared with SPEC-021 (this spec adds the parts SPEC-021 leaves out, §5.1):** NOT-028 (selection anchoring, extending and shrinking, the clipboard service and the system-clipboard flavours; the copy, cut and paste *semantics* stay in SPEC-021 §10). **Interfaces only:** CND-051 (selection on condensed staves: the selection value this spec defines; the mapping is SPEC-083); ARR-059 (a selected passage as the input of "Link to…"; SPEC-141); PLY-014, PLY-045, PLY-047 (a selection as the input of "Articulation playback for selection"); PLY-026 (loop playback of a selection: the time span of a selection, *added: professional baseline*); APP-086 (a selected rehearsal mark highlights its timeline marker: the selection notification); APP-042 (status-bar data: SPEC-021-R-025, used unchanged); ENG-037 (the image flavour reuses page-graphics rendering, *added: professional baseline*). *(0.2, review R9 m1)* Also interfaces: NOT-001 and ARR-001 (Harmonise: "select a melody", R-128); NOT-014 (chord identification on a selection, R-128); NOT-012 (transpose a selection: the enumeration it acts on); PLY-131 (a stretch of recorded tempo points as a list selection, R-13); PLY-132 (re-record bars N–M: the span, R-124); APP-087 (a marker click may set the view's selection, R-29); NOT-015 (Copy lyrics reuses the lyric text rule of R-110). |
+| Depends on | SPEC-001 v0.2 (Reviewed (agent)); SPEC-021 v0.3 (Reviewed (agent)): §5.6, §6 and §10 are the base this spec builds on; SPEC-020 v0.3 (Reviewed (agent)): selection before and after each step; SPEC-010 v0.3 (Reviewed (agent)): the fragment package, SPEC-010-R-30, R-31, R-37; SPEC-002 v0.2 (Reviewed (agent)): contexts, jobs, untrusted-input limits; SPEC-900 v0.2 and SPEC-901 v0.2 (Reviewed (agent)): benchmark names, layer targets, test layers and tiers *(0.2, review R9 M14)*; SPEC-012 (MusicXML, not yet written), SPEC-083 (condensed editing, not yet written), SPEC-096 (selection and Find and Select UI, not yet written), SPEC-141 (linked passages, not yet written): `[confirm]` wherever they are used. |
 
 ## 0. Summary for the owner (plain language)
 This document defines, behind the screen, **what you have selected, how that selection behaves while you edit, what goes onto the clipboard when you copy, and how Find and Select finds music**. The dialogs and menus come later (SPEC-096); this is the part that must be exactly right so that the dialogs can be simple.
@@ -18,13 +18,14 @@ This document defines, behind the screen, **what you have selected, how that sel
 Another document (SPEC-021, editing operations) already says what Copy, Cut and Paste *do to the music*: for example, that music pasted from a trumpet onto an alto sax keeps its sounding pitch, and that a paste never changes time signatures. This document does not repeat or change those rules. It adds what SPEC-021 leaves open, and it lists every paste case as a test (Appendix C).
 
 The main choices, and why:
-1. **A selection is tied to the music, not to bar numbers or screen positions.** If you select bars 9–12 of the trumpets and then insert two bars at bar 1, your selection is still the same music (now bars 11–14). If you insert a bar *inside* the selection, it grows to include it. If music you selected is deleted, the selection shrinks to what is left, or moves to the rest that was left behind.
+1. **A selection is tied to the music, not to bar numbers or screen positions.** If you select bars 9–12 of the trumpets and then insert two bars at bar 1, your selection is still the same music (now bars 11–14). If you insert a bar *inside* the selection, it grows to include it; bars inserted just *after* it stay outside it, exactly as for linked passages. If music you selected is deleted, the selection shrinks to what is left, or moves to the rest that was left behind.
 2. **One search engine does everything.** "Select similar", "Select all staccatos in this staff", "Select notes with the same pitch" and the full Find and Select dialog are all the same thing underneath: a *query*. So they behave consistently, they are all fast, and anything the right-click menu can do, the dialog can do too.
 3. **Find and Select queries are built from plain criteria** taken from your requirements: kind of item, instrument, staff, voice, pitch range (written or sounding), length, articulation or marking, bar range, the current selection. Criteria combine with "and"; a criterion can accept several values ("staccato or tenuto") and can be turned round ("not in voice 1"). A live count is shown before anything is selected.
 4. **Saved filters live in your own settings, not in the score**, as you asked. A saved filter names instruments by name ("Trumpet 1"), so it works in every score that has a Trumpet 1, and says plainly when a score has none.
 5. **Queries also have a short written form**, e.g. `notes in "Trumpet 1" where has staccato and value is eighth`. You never have to type it; the dialog builds it. It exists so that saved filters can be read, shared, used in scripts and quoted in bug reports. Whether the dialog should show it at all is a question for you (§10).
 6. **The clipboard holds an exact copy** in Jubelle's own format, so copy and paste between two scores, or between two open copies of Jubelle, loses nothing. At the same time Jubelle puts **MusicXML** on the clipboard so other notation programs can paste it, and **plain text** so that copying lyrics or text into an e-mail works. A **picture** of the selection is offered by a separate "Copy as image" command, not by every Copy, because drawing it takes time (§10 asks you to confirm).
 7. **Nothing on the clipboard reveals private information**: no file paths, no user names, and clipboard contents never go into logs.
+8. *(0.2)* **Selecting bars and pressing Delete never removes links, playback settings or page breaks** unless you ask for them in the selection filter; by default the filter covers "all music".
 
 Questions for you are in §10.1.
 
@@ -83,7 +84,7 @@ The coordinator's launch note asks for a defined boundary instead of redefinitio
 - `inputs/screened/feature-brief.md` (FB): §Q ("Find and Select…: e.g. every staccato eighth in one instrument"); §W **Advanced selection: Find and Select** [P6P A2]: the criteria (element type, instrument by name, staff, voice, pitch range "above F5" written or sounding, duration range "shorter than an eighth", articulation or marking type "every staccato in Trumpet 1", measure range or the current selection), combined criteria, a live match count before selecting, filters saved in user settings and not in the score, quick entries in the right-click Select menu; the black-box baseline "select similar (whole score, same staff, in range), select by the same type, staff, measure, beat or system, and select notes by pitch, notehead, type, duration, string, beat, measure, staff or voice, with add, replace or subtract, within the selection"; "a selection filter (which voices and element types a range includes)"; §V (the owner approved "Advanced Selection and Filtering" second in the Phase 6 order); §Z (articulation playback passages "over the selection, one per instrument in the selection"; they move with copy and paste); §AG (links "move with cut-and-paste; a pasted copy is not a second link"); §Y and §U (plain language, no technical text on screen).
 - `inputs/screened/condensing-requirements.md` (CR) "Editing": "clicking a note on a condensed staff selects its real note; for an a2 note, both players' notes are selected, and Tab cycles between them".
 
-**Repository documents:** `FEATURE_INVENTORY.md` (items listed in the header); `ROADMAP.md` (M02 scope "selection model (range, list, filters)… Find and Select engine (criteria, counts)"; M13 "selection and Find and Select UI"; catalogue row 7); `DECISIONS.md` (D-009 numbering; DN-16; DN-18); `architecture/ARCHITECTURE.md` v0.3 (§5.2 editing layer; §5.7 hit testing, selection overlays drawn separately; §6 ARCH-R-31, ARCH-R-33, ARCH-R-58; §7 `SelectionChanged` per view); `architecture/BENCHMARKS-AND-TESTING.md` (B-EDIT-3 "select all, add staccato to every eighth (Find and Select)"; the reference documents); SPEC-001 v0.2 (R-006, R-028, R-038 to R-040, R-045, R-048, R-054, R-063, R-064, R-083 to R-089, R-112, R-114, R-155 to R-166, R-176, R-186, R-189, R-208, R-209, R-217); SPEC-002 v0.2 (R-02, R-03, R-05, R-07, R-34 to R-38, R-87, R-102, R-130); SPEC-010 v0.3 (R-30, R-31, R-37, P-20); SPEC-020 v0.3 (R-06, R-07, R-11, R-39, R-66; interface I-6); SPEC-021 v0.3 (R-002, R-012, R-013, R-015, R-016, R-017 to R-025, R-096 to R-107, R-214, R-215; C-21-04, C-21-14; Q-21-15, Q-21-23); SPEC-900 (Draft; interaction-latency sample sizes); SPEC-901 (Draft; fakes for OS services including the clipboard).
+**Repository documents:** `FEATURE_INVENTORY.md` (items listed in the header); `ROADMAP.md` (M02 scope "selection model (range, list, filters)… Find and Select engine (criteria, counts)"; M13 "selection and Find and Select UI"; catalogue row 7); `DECISIONS.md` (D-009 numbering; DN-16; DN-18); `architecture/ARCHITECTURE.md` v0.3 (§5.2 editing layer; §5.7 hit testing, selection overlays drawn separately; §6 ARCH-R-31, ARCH-R-33, ARCH-R-58; §7 `SelectionChanged` per view); `architecture/BENCHMARKS-AND-TESTING.md` (B-EDIT-3 "select all, add staccato to every eighth (Find and Select)"; the reference documents); SPEC-001 v0.2 (R-006, R-028, R-038 to R-040, R-045, R-048, R-054, R-063, R-064, R-083 to R-089, R-112, R-114, R-155 to R-166, R-176, R-186, R-189, R-208, R-209, R-217); SPEC-002 v0.2 (R-02, R-03, R-05, R-07, R-34 to R-38, R-87, R-102, R-130); SPEC-010 v0.3 (R-30, R-31, R-37, P-20); SPEC-020 v0.3 (R-06, R-07, R-11, R-39, R-66; interface I-6); SPEC-021 v0.3 (R-002, R-012, R-013, R-015, R-016, R-017 to R-025, R-096 to R-107, R-214, R-215; C-21-04, C-21-14; Q-21-15, Q-21-23); SPEC-900 v0.2 (Reviewed (agent); interaction-latency sample sizes, B-SELECT, B-FIND, PB-011 to PB-013, PB-148); SPEC-901 v0.2 (Reviewed (agent); layers L2 to L13, tiers, fakes for OS services including the clipboard, R-160 cost register).
 
 **Public standards and literature:**
 - W3C Music Notation Community Group, *MusicXML 4.0* (2021): the media types `application/vnd.recordare.musicxml+xml` (uncompressed) and `application/vnd.recordare.musicxml` (compressed, `.mxl`), as registered with IANA; the `score-partwise` document structure. Used for the MusicXML clipboard flavour. Platform clipboard identifiers for MusicXML (a macOS Uniform Type Identifier, a Windows registered clipboard format name) were not found in the specification pages read for this draft: `[confirm]` in SPEC-012.
@@ -99,7 +100,7 @@ The coordinator's launch note asks for a defined boundary instead of redefinitio
 
 ## 3. Design principles (the reasoning behind the design)
 - **P1. Selections name music, not places on the page.** A selection is made of model IDs and SPEC-001 Positions (bar ID, offset, grace slot). Bar IDs are permanent (SPEC-001-R-028, R-029), so a selection survives insertion and deletion of bars elsewhere without any work. Page coordinates, bar numbers and indexes are never stored. *Reasoning:* the same property that keeps timeline markers and linked passages attached to the right music (SPEC-001 §0 item 3) applies to the selection, and it makes remapping after an edit cheap (proportional to the change, not the score).
-- **P2. Remapping is conservative and explainable.** After an edit, a selection keeps what still exists, replaces a deleted element by what took its place when the editing layer says so, and otherwise shrinks. It never grows to include music the user did not select, except where bars are inserted inside a selected range (the user selected "this stretch"; the stretch got longer).
+- **P2. Remapping is conservative and explainable.** After an edit, a selection keeps what still exists, replaces a deleted element by what took its place when the editing layer says so, and otherwise shrinks. It never grows to include music the user did not select, except where bars are inserted inside a selected range (the user selected "this stretch"; the stretch got longer) and where outward re-snapping (R-10) takes in the whole of a note that an edit wrote across the range's old boundary *(0.2, review R9 m6)*.
 - **P3. One query engine.** Select similar, select by property, select all of a kind, the right-click Select entries and the Find and Select dialog all produce a **query** (§5.8) evaluated by one engine. *Reasoning:* the inventory lists about twenty selection commands (NOT-069); built separately they would disagree in edge cases (grace notes, cue notes, ties, hidden staves). One engine gives one set of rules and one set of tests.
 - **P4. Queries are data.** A query is a value with a structured form (for the dialog and for storage) and a text form (for reading, scripts and bug reports), which convert into each other without loss. *Reasoning:* saved filters must outlive program versions and be inspectable; a value can be versioned, validated and tested; a dialog state cannot.
 - **P5. The model clipboard is exact; other flavours are courtesy.** The private flavour carries SPEC-010's fragment package, which round-trips every object (SPEC-010-INV-11). MusicXML, plain text and images are lossy views produced for other programs. Paste prefers the exact flavour whenever it is present and current.
@@ -158,7 +159,7 @@ Conventions: MUST, SHOULD, MAY as in RFC 2119. Names of fields are illustrative;
 - **kind**: none, single, list or range (SPEC-021-R-017), or compound range (R-08, `[confirm]`);
 - for **single**: one element ID;
 - for **list**: an ordered sequence of distinct element IDs and an **anchor element** (a member of the list);
-- for **range**: flow ID; start and end Positions (SPEC-001-R-038), start < end in (flow time, grace slot) order (SPEC-001-R-040); an **ordered staff set** (staff IDs, ordered by the active layout's staff order at the time the range was made); the **anchor interval** [a0, a1), the first unit the user selected (an event, a bar…), which lies inside [start, end); the **active end** (`start` or `end`, the end that moves when the range is extended, §5.6); and, for staff extension, the **anchor staff** (the staff where the range was begun) and the **active staff**;
+- for **range**: flow ID; start and end Positions (SPEC-001-R-038) in the normal form of R-164, start < end in (flow time, grace slot) order (SPEC-001-R-040); an **ordered staff set** (staff IDs, ordered by the active layout's staff order at the time the range was made); the **anchor interval** [a0, a1), the first unit the user selected (an event, a bar…), which lies inside [start, end); the **active end** (`start` or `end`, the end that moves when the range is extended, §5.6); and, for staff extension, the **anchor staff** (the staff where the range was begun) and the **active staff**;
 - the **filter** in force (§5.5), for ranges; lists and singles carry no filter (R-33);
 - the **revision** of the document the value was last remapped to (§5.3), and the **view** it belongs to.
 
@@ -176,33 +177,32 @@ Conventions: MUST, SHOULD, MAY as in RFC 2119. Names of fields are illustrative;
 
 **SPEC-023-R-12** Every selection value MUST be convertible, by pure functions, to: (a) the **enumerated element list** (SPEC-021-R-018 order; for a list, the list's order); (b) the **span** (§5.15); (c) the status description (SPEC-021-R-025); (d) the serial form (§5.16).
 
-**SPEC-023-R-13** Selections of non-musical objects (frame items, layout breaks, spacers, timeline markers, element overrides of the active layout) MUST be single or list selections; a range never contains layout-only objects unless the filter's "breaks and layout spacers" category asks for them (SPEC-021-R-019, R-020), and then only those of the view's layout.
+**SPEC-023-R-13** Selections of non-musical objects (frame items, layout breaks, spacers, timeline markers, recorded tempo points in the timeline's tempo lane *(0.2, R9 m1; PLY-131)*, element overrides of the active layout) MUST be single or list selections; a range never contains layout-only objects unless the filter's "breaks and layout spacers" category asks for them (SPEC-021-R-019, R-020), and then only those of the view's layout.
 
 **SPEC-023-R-14** A selection MUST NOT be written to the score file (SPEC-020-R-39). It MAY be written to the recovery journal only inside history steps (SPEC-020 step data, §5.16), and to the per-document view state that the application restores on reopening `[confirm]` (SPEC-096; whether the selection is restored on reopening is a UI decision).
 
 ### 5.3 Stable anchoring and remapping
 *Covers NOT-028; refines SPEC-021-R-024. Reasoning P1, P2.*
 
-**SPEC-023-R-15** After every committed transaction on a document (an edit in this view or another view of the same document, an undo or redo, a background transaction such as a tempo recording or a Big Band Harmony apply, a linked-passage propagation), every selection value of every view of that document MUST be remapped to the new revision before the next `SelectionChanged` notification or command in that view, using only the change summary (SPEC-001-R-176), the successor hints of the transaction (R-18) and the new snapshot. Remapping MUST NOT create a transaction.
+**SPEC-023-R-15** After every committed transaction on a document (an edit in this view or another view of the same document, an undo or redo, a background transaction such as a tempo recording or a Big Band Harmony apply, a linked-passage propagation), every selection value of every view of that document MUST be remapped to the new revision before the next `SelectionChanged` notification or command in that view, using only the change summary (SPEC-001-R-176), the successor hints of the transaction (R-18), the **old snapshot** (the revision the value refers to) and the new snapshot. Remapping MUST NOT create a transaction. *(0.2, review R9 M3)* The old snapshot is needed for what the change summary does not hold: the old bar order (R-19 item 3) and the Positions of deleted events (R-17); it is an immutable handle (SPEC-002-R-19), released once every view of the document has been remapped. Lookups in it are O(log n) and do not change R-23's bound.
 
-**SPEC-023-R-16** **Order.** In the view that issued the command, the command's own resulting selection (SPEC-021-R-013) replaces the selection first; on undo and redo, the stored selection before or after replaces it first (SPEC-020-R-06, R-07; SPEC-021-R-024); then remapping (R-17 to R-23) is applied to that value, so it refers only to live objects. In every other view, remapping is applied to the view's current selection.
+**SPEC-023-R-16** **Order.** In the view that issued the command, the command's own resulting selection (SPEC-021-R-013) replaces the selection first; on undo and redo, the stored selection before or after replaces it first (SPEC-020-R-06, R-07; SPEC-021-R-024); then remapping (R-17 to R-23) is applied to that value, so it refers only to live objects. In every other view, remapping is applied to the view's current selection. *(0.2, review R9 m4)* SPEC-020-R-06 and R-07 restore the stored selection in the **active** view; if that view shows another layout than the one the step was made in (e.g. undo in a part of a step made in the full score), the restored value is then reduced by R-22's layout-switch rule.
 
 **SPEC-023-R-17** **Single and list.** For each ID in the value:
 1. if the object is live in the new snapshot, it stays (its position in the list unchanged), **even if it moved** to another voice, staff or bar (identity preserved by SPEC-021-R-007);
 2. otherwise, if a successor hint names a live replacing object, the replacing object takes its place, unless it is already in the list;
-3. otherwise, if the deleted object was a note and its event is live, the event replaces it; if the deleted object was an attachment or note whose host is live, nothing replaces it;
-4. otherwise it is removed.
+3. otherwise it is removed.
 
-A single selection whose element is removed becomes **none**, unless the single was a note or event, in which case it becomes the event (rest or chord) that now occupies the same staff and voice at the deleted event's onset (found through the deleted event's Position recorded in the change summary's inverse data), or none if no event starts there. An anchor element that is removed passes to the last remaining list member. A list that becomes empty becomes none.
+*(0.2, review R9 M2: v0.1's item 3 replaced a deleted note by its event in lists too, which contradicted P2 and INV-07.)* In a **list**, nothing replaces a removed element except a successor hint (item 2), because replacing a deleted note by its chord would add the chord's other notes, which the user did not select. A **single** selection whose element is removed becomes, in this order: (a) the successor named by a hint; (b) for a deleted note whose event is live, that event; (c) for a deleted note or event, the event (rest or chord) that now starts on the same staff and voice at the deleted event's onset, found through the deleted event's Position read from the old snapshot (R-15); (d) otherwise **none**. An anchor element that is removed passes to the last remaining list member. A list that becomes empty becomes none.
 
 **SPEC-023-R-18** `[confirm]` (C-02) Editing commands SHOULD attach **successor hints** to their proposals wherever SPEC-021-R-007 or R-013 implies a replacement (an event split: first fragment; events merged: the merged event; a note deleted from a chord: the chord; a deleted chord: the rest left behind; re-barring: the event at the same flow time). The hints are view data: they are not primitives, are never journalled, and are not stored in the history. *Reasoning:* SPEC-021-R-024 already says a deleted single "becomes the element that replaced it"; hints make that precise without the selection layer having to understand each command.
 
 **SPEC-023-R-19** **Range.** A range's start and end Positions are remapped as follows:
-1. **bar still live and not re-barred**: the Position is unchanged (bar ID and offset). Inserting or deleting bars elsewhere therefore needs no work, and **bars inserted between the start bar and the end bar are inside the range** (the range grows; P2);
+1. **bar still live and not re-barred**: the Position is unchanged (bar ID and offset). Inserting or deleting bars elsewhere therefore needs no work, and **bars inserted between the start bar and the end bar are inside the range** (the range grows; P2). Because of the normal form of R-164, the end bar of a range that ends on a barline is the **last selected bar**, so bars inserted after it, and the deletion of the bar after it, leave the range unchanged *(0.2, review R9 M1)*;
 2. **bar re-barred** (its duration changed, SPEC-021 §11.6): the Position is re-anchored to the Position with the same flow time, as SPEC-021-R-008 requires for anchored items, clamped to the flow's end;
 3. **bar deleted**: the start moves to offset 0 of the first surviving bar after the deleted range (in the old order); the end moves to the end-of-bar Position of the last surviving bar before the deleted range; if this makes start ≥ end, or no bar of the range survives, the range becomes **none**. *Reasoning:* the same "clip" policy SPEC-001-R-161 applies to time-anchored ranges, so the selection and, for example, a playback passage behave alike when bars are deleted;
 4. **bars moved** (SPEC-001-R-163, R-212): the range keeps its bar IDs; if after the move the start bar follows the end bar, the range becomes the bars of the start bar's new contiguous block only `[confirm]` (rare; the editing layer normally supplies the moved range as the command's resulting selection, SPEC-021-R-013);
-5. then boundaries are snapped outward (R-10), and the anchor interval is remapped by the same rules and clamped into [start, end) (if it becomes empty, it becomes the first event-boundary interval of the range at the anchor end's side).
+5. then boundaries are snapped outward (R-10) and put in the normal form of R-164, and the anchor interval is remapped by the same rules and clamped into [start, end) (if it becomes empty, it becomes the first event-boundary interval of the range at the anchor end's side).
 
 **SPEC-023-R-20** **Staff set.** Deleted staves MUST be removed from a range's staff set (if none remains the range becomes none); added staves are never added. If the anchor staff is deleted, the first remaining staff becomes the anchor staff.
 
@@ -213,6 +213,13 @@ A single selection whose element is removed becomes **none**, unless the single 
 **SPEC-023-R-23** **Cost.** Remapping MUST cost O(size of the selection value + size of the change summary's deleted and moved sets) (hash lookups), never O(score). Targets: SPEC-021-R-214 (≤ 0.2 ms for a range) and R-150 below.
 
 **SPEC-023-R-24** **Stale selection guard.** Every command and every query receiving a selection MUST check that the value's revision equals the snapshot's revision, and remap first if it does not. A command MUST never act on a selection that refers to a non-live ID (SPEC-021-INV-10).
+
+**SPEC-023-R-164** *(0.2, review R9 M1)* **Normal form of range boundaries.** Every range boundary MUST be stored in this normal form, produced by every operation that creates or changes a range and by remapping:
+- the **start** has grace slot as selected (≤ 0) and is never an end-of-bar anchor: a start that falls on a barline is (the following bar, offset 0);
+- the **end**, when it falls on a barline, is the **end-of-bar anchor** of the bar before the barline (that bar's ID, offset = its actual duration, SPEC-001-R-038), never (next bar, offset 0); a mid-bar end keeps its offset in its bar;
+- a range that ends at the end of its flow therefore ends with the end-of-bar anchor of the flow's last bar.
+
+*Reasoning:* the same rule as SPEC-141-R-09 for linked passages, for the same reason: with an end stored as "the start of the next bar", inserting bars after a selection of bars 9–12 would make it bars 9–14, and deleting bar 13, which was never selected, would move it. The arranger's expectation (FB AF for links: "inserting or deleting bars outside a link shifts it; inserting inside extends it") must hold for selections too, so that a link or a playback passage made from a selection and the selection itself react alike. SPEC-001-R-038 permits the end-of-bar anchor "for spanner ends and structure items"; a selection is application state, not model data, but SPEC-001 should list selection-range ends among its uses `[confirm]` (C-15).
 
 ### 5.4 Views, layouts and presentation aliases
 *Covers CND-051 (interface), APP-086 (interface).*
@@ -237,7 +244,7 @@ A single selection whose element is removed becomes **none**, unless the single 
 ### 5.5 The selection filter
 *Covers NOT-070; refines SPEC-021-R-020, R-021.*
 
-**SPEC-023-R-31** The filter MUST consist of: a set of allowed **voices** (1–8, SPEC-001-INV-022; default all) and a set of allowed **categories** (default all). Each category MUST be defined by the SPEC-001 element kinds it admits, as in Table 2. Every selectable element kind MUST belong to exactly one category, so that "all categories" admits everything and no kind is filtered by two switches. Rows marked *(proposed)* are additions or assignments that SPEC-021-R-020 does not state; they are proposed to SPEC-021 `[confirm]` (C-03).
+**SPEC-023-R-31** The filter MUST consist of: a set of allowed **voices** (1–8, SPEC-001-INV-022; default all) and a set of allowed **categories** (default: every category except the opt-in categories 13, 14 and 15, R-165). Each category MUST be defined by the SPEC-001 element kinds it admits, as in Table 2. Every selectable element kind MUST belong to exactly one category, so that "all categories" admits everything and no kind is filtered by two switches. Rows marked *(proposed)* are additions or assignments that SPEC-021-R-020 does not state; they are proposed to SPEC-021 `[confirm]` (C-03).
 
 **Table 2. Filter categories and the element kinds they admit**
 
@@ -266,13 +273,15 @@ A single selection whose element is removed becomes **none**, unless the single 
 
 **SPEC-023-R-34** Changing the filter while a range is selected MUST produce a new selection value with the new filter (and a `SelectionChanged`), so that the highlight and the status description follow at once; the range's boundaries MUST then be re-snapped outward (R-10) because the voices that define event boundaries may have changed.
 
-**SPEC-023-R-35** The filter MUST be view-session state (SPEC-021-R-021): it is kept per view across selections until changed, and a new view starts with "all". Whether the last filter is remembered between sessions is `[owner]` (Q-23-10); the proposal is no, because a forgotten filter silently changes what Copy copies.
+**SPEC-023-R-35** The filter MUST be view-session state (SPEC-021-R-021): it is kept per view across selections until changed, and a new view starts with the default filter "All music" (R-165). Whether the last filter is remembered between sessions is `[owner]` (Q-23-10); the proposal is no, because a forgotten filter silently changes what Copy copies.
 
-**SPEC-023-R-36** When the filter is not "all", every status description of a range (SPEC-021-R-025) MUST say so in plain words ("Bars 9–12, 4 staves · filter: voice 1, notes only"), and the UI MUST show it (SPEC-096). *Reasoning:* the commonest surprise with selection filters in notation programs (black-box) is a filter left on by mistake.
+**SPEC-023-R-36** When the filter is not the default "All music" (R-165), every status description of a range (SPEC-021-R-025) MUST say so in plain words ("Bars 9–12, 4 staves · filter: voice 1, notes only"), and the UI MUST show it (SPEC-096). *Reasoning:* the commonest surprise with selection filters in notation programs (black-box) is a filter left on by mistake.
 
-**SPEC-023-R-37** The engine MUST provide named **filter presets**: "Everything" (all), "Notes only" (categories 1, 2, 6), "Markings only" (everything except categories 1, 2 and 6), "Voice 1 only", "Voice 2 only". Users MAY save their own presets in user settings (SPEC-096) `[confirm]`.
+**SPEC-023-R-37** The engine MUST provide named **filter presets**: "All music" (the default: all voices, categories 1 to 12 and 16), "Everything" (all voices and all categories, including the opt-in categories 13 to 15), "Notes only" (categories 1, 2, 6), "Markings only" (categories 3 to 5 and 7 to 12), "Voice 1 only", "Voice 2 only" (each with the categories of "All music"). *(0.2, review R9 M5: presets restated for the opt-in categories.)* Users MAY save their own presets in user settings (SPEC-096) `[confirm]`.
 
 **SPEC-023-R-38** The filter MUST be honoured by Copy, Cut, Delete, Paste of a fragment made from a filtered range (the fragment contains only what passed, SPEC-021-R-096), transpose, the "current selection" scope of queries (§5.8.2) and "select similar within the range" (§5.7). It MUST NOT be applied to scopes other than the current selection.
+
+**SPEC-023-R-165** *(0.2, review R9 M5)* **Opt-in categories.** Categories 13 (breaks and layout spacers), 14 (playback passages) and 15 (linked-passage markers) MUST be **opt-in**: they are off in the default filter and in every preset except "Everything", and a range admits their objects only while the user has turned them on. When any of them is on, the status description MUST say so (R-36). *Reasoning:* range enumeration feeds Delete, Cut and transpose (SPEC-021-R-021). With these categories on by default, selecting bars 9–12 and pressing Delete to clear the notes would also delete the links, playback overrides and system breaks in those bars, which an arranger never expects (FB AG: a link is removed when its *whole passage* is deleted, not when notes in it are cleared). SPEC-021-R-019 already excludes these objects "unless the filter asks for them explicitly", while SPEC-021-R-020 says the default is "all"; this requirement resolves that ambiguity the safe way and is proposed to SPEC-021 `[confirm]` (C-03). What a range Delete does to a link when category 15 is on is SPEC-141's `[confirm]` (C-13).
 
 ### 5.6 Building, extending and shrinking
 *Covers NOT-028, NOT-069 (select by staff, measure, beat, system); refines SPEC-021-R-022, R-023.*
@@ -301,7 +310,7 @@ A single selection whose element is removed becomes **none**, unless the single 
 
 **SPEC-023-R-47** **By the same staff, measure, beat or system** (FB W, black-box baseline): given a seed element, the engine MUST build: *same staff*: all in its staff (R-46); *same measure*: the bar range of its bar on its staff; *same measure, all staves*: the system range of its bar; *same beat*: the range of the beat containing its onset (R-39) on its staff; *same beat, all staves*: the same over every staff of the view's layout; *same system*: R-46. Each MAY be combined with the current selection by the four combination modes (R-84).
 
-**SPEC-023-R-48** **Conversions.** Range → list MUST yield the filtered enumeration (SPEC-021-R-022); list → range MUST yield the smallest range covering the listed events' intervals on the contiguous staff block that contains their staves (SPEC-021-R-022), with the filter "all".
+**SPEC-023-R-48** **Conversions.** Range → list MUST yield the filtered enumeration (SPEC-021-R-022); list → range MUST yield the smallest range covering the listed events' intervals **on exactly the staves of the listed elements**, in the view's layout staff order, gaps allowed (SPEC-021-R-017, R-022), with the default filter (R-165). *(0.2, review R9 M4: v0.1 used the contiguous staff block containing those staves; since SPEC-021-R-097 copies a list through this conversion and turns unselected events into rests, that would have copied a staff of rests for every staff in a gap, and a paste would then have overwritten music there. Contiguity applies only to ranges built by staff extension and dragging, R-42.)*
 
 **SPEC-023-R-49** **Clear.** `clear(selection)` MUST yield none.
 
@@ -363,14 +372,14 @@ A single selection whose element is removed becomes **none**, unless the single 
 *Covers NOT-049, NOT-067; FB Q, FB W. Satisfies the Find-engine bullet of SPEC-021-R-022.*
 
 #### 5.8.1 Structure
-**SPEC-023-R-59** A **query** MUST be a value with: a **target** (§5.8.4, Table 4); a **scope** (§5.8.2); an ordered list of **criteria** (§5.8.3), possibly empty; a **pitch basis** (`written`, `sounding` or `displayed`; default: the view's, R-66); and a **format version** (R-91). Its meaning MUST be: *every live element of the target kinds, inside the scope, for which every criterion holds*. Criteria are combined by **AND**; inside one criterion, a **set of values** is combined by **OR** ("staccato or tenuto"); each criterion MAY be **negated** ("not in voice 1").
+**SPEC-023-R-59** A **query** MUST be a value with: a **target** (§5.8.4, Table 4); a **scope** (§5.8.2); an ordered list of **criteria** (§5.8.3), possibly empty; a **pitch basis** (`written`, `sounding` or `displayed`), present **only** when the query has at least one pitch criterion (C3, C4, C23), and then always resolved to one of the three values when the query is created (from the view, R-66), never stored as "the view's default" *(0.2, review R9 M10)*; and a **format version** (R-91). Its meaning MUST be: *every live element of the target kinds, inside the scope, for which every criterion holds*. Criteria are combined by **AND**; inside one criterion, a **set of values** is combined by **OR** ("staccato or tenuto"); each criterion MAY be **negated** ("not in voice 1").
 
 **SPEC-023-R-60** Nested boolean expressions (OR between different criteria, brackets) MUST NOT be part of the query model in this version. *Reasoning:* the owner asked for "several criteria combined" (FB W), which AND plus value sets covers; full boolean logic makes the dialog hard to read for a non-programmer and adds little, because a union of two queries is available through the "add" combination mode (R-84). This is revisited if the owner asks for it (Q-23-04).
 
 **SPEC-023-R-61** A query MUST be **validated** before evaluation: every criterion applies to the target (Table 5's "applies to" column), values are well formed, ranges are non-empty. An invalid query MUST NOT be evaluated; the validator MUST return each problem with a plain-language message naming the criterion ("'String' only applies to notes; this query looks for dynamics.").
 
 #### 5.8.2 Scope
-**SPEC-023-R-62** The scope MUST be the intersection of these parts, each optional (absent = everything):
+**SPEC-023-R-62** The scope MUST be the intersection of these parts, each optional (absent = everything). *(0.2, review R9 M9)* Several items of the **same** part are combined by **union**, whatever separator the text form uses: `in "Alto Sax 1", "Alto Sax 2" and bars 33-40` means (Alto Sax 1 ∪ Alto Sax 2) ∩ (bars 33–40). Players, instruments, types and families form one part; staves another; bar intervals and rehearsal-mark spans another; flows another. *Reasoning:* "Alto 1 and Alto 2" means both in plain English, and an intersection of two different players is always empty, so no other reading is useful.
 - **flows**: a set of flows (by flow ID when evaluated, by flow title or number when saved, R-92);
 - **bars**: one or more bar intervals, given as displayed bar numbers (resolved per flow at evaluation, including display overrides such as "12a" and numbering restarts; where a displayed number occurs more than once in a flow, the first occurrence after the previous interval's end is used, and the evaluation report says so), or as rehearsal marks ("from B to D": from the bar of rehearsal mark B to the bar before mark D, or to the end of the flow) *(rehearsal-mark bounds: added: professional baseline)*;
 - **players and instruments**: by name (R-63), by instrument type, or by family or section (e.g. all trumpets) `[confirm]` with the instrument catalogue specification;
@@ -380,7 +389,7 @@ A single selection whose element is removed becomes **none**, unless the single 
 
 **SPEC-023-R-63** **Names.** A name in a scope MUST match, after Unicode NFC normalisation and default case folding, any of: the player's name, the instrument's full name, or its short name, as shown in the full score (e.g. "Trumpet 1", "Tpt. 1", "B♭ Trumpet 1"). A name that matches nothing MUST make the evaluation report "No instrument called 'Trumpet 5' in this score" and the result empty; it MUST NOT be treated as an error. A name that matches several players MUST match all of them (e.g. "Trumpet" alone matches no player unless one is named exactly so; the family scope is the way to say "all trumpets"). *Reasoning:* saved filters must work across scores by name (FB W "instrument (by name)"); exact matching after normalisation is predictable, whereas fuzzy matching would make a filter select a different instrument in another score.
 
-**SPEC-023-R-64** Elements on staves hidden in the view's layout MUST be included only when the scope names their players or staves explicitly; the count MUST report how many matches are on hidden staves, if any. Derived content (cue notes, mirror staves, condensed presentation) is never a candidate (SPEC-021-R-019).
+**SPEC-023-R-64** Elements on staves hidden in the view's layout MUST be included only when the scope names their players or staves explicitly, or contains the item `hidden staves` (which adds every staff hidden in the view's layout to the candidates of the other scope parts) *(0.2, review R9 M8)*; the count MUST report how many matches are on hidden staves, if any. Derived content (cue notes, mirror staves, condensed presentation) is never a candidate (SPEC-021-R-019).
 
 #### 5.8.3 Criteria
 **SPEC-023-R-65** The query model MUST support the criteria of Table 5. Each criterion has a property, the relations allowed, a value type, the targets it applies to, and its source. Criteria marked *owner* come from FB W's list; *baseline* are added from the black-box baseline already recorded in FB W; *added* are this specification's additions, which are **not owner requirements** until the owner accepts them (inventory OD-01) and MAY be deferred.
@@ -412,18 +421,18 @@ A single selection whose element is removed becomes **none**, unless the single 
 | C21 | dynamic kind | is one of {kinds} | dynamics | baseline (kind of the target) |
 | C22 | percussion component | is one of {drum-kit component names, M R-060} | unpitched notes | added (supports the drum-stem work, REQ §6) |
 | C23 | outside instrument range | outside {amateur, professional} range of the note's instrument `[confirm]` (range data belongs to the instrument catalogue) | pitched notes | added |
-| C24 | generated | generated by Big Band Harmony (M R-149 generation tag); in a linked follower; marked as own edit | notes, events | added |
+| C24 | generated and linked | generated by Big Band Harmony (M R-149 generation tag); in a linked leader; in a linked follower; marked "your own"; marked "please check" (SPEC-141-R-05, R-17 `[confirm]`) | notes, events | added *(0.2: leader and "please check" added, review R9 M8 and m15)* |
 
 **SPEC-023-R-66** **Pitch basis.** C3, C4 and C23 MUST be evaluated in the query's pitch basis:
 - `sounding`: the stored concert pitch (M R-056);
 - `written`: the pitch the player reads, i.e. the concert pitch transposed by the instrument's transposition, with its written spelling override if any (M R-055), **not** shifted by octave lines (an octave line changes where the note is printed, not which note is played, M R-086);
 - `displayed`: the pitch as printed on the staff in the view's layout (concert or transposed per the layout, with octave lines applied).
 
-The default basis MUST be `written` in a transposed layout and `sounding` in a concert-pitch layout. A query saved with an explicit basis keeps it. *Reasoning:* FB W asks for "written or sounding pitch for transposing instruments". The distinction between written and displayed matters for "above F5" in a passage under an 8va line; arrangers checking a trumpet's written range mean the written note, not its printed position. Whether `displayed` is needed at all is `[owner]` (Q-23-05).
+The default basis MUST be `written` in a transposed layout and `sounding` in a concert-pitch layout; it is resolved into the query when the query is created or when its first pitch criterion is added (R-59), so a query value never depends on the view afterwards *(0.2, review R9 M10)*. A saved query keeps its basis. *Reasoning:* FB W asks for "written or sounding pitch for transposing instruments". The distinction between written and displayed matters for "above F5" in a passage under an 8va line; arrangers checking a trumpet's written range mean the written note, not its printed position. Whether `displayed` is needed at all is `[owner]` (Q-23-05).
 
 **SPEC-023-R-67** **Pitch relations.** "Above X" MUST mean a semitone pitch strictly greater than X's; "at or above" greater or equal; "between X and Y" inclusive of both; "is X" MUST compare spelled pitches (letter, alteration and octave: F♯5 is not G♭5); "is enharmonic to X" compares semitone pitches. Quarter-tone alterations compare by their exact rational semitone value (M R-003). Whether the owner's "above F5" includes F5 is `[owner]` (Q-23-06); the proposal follows plain English (strictly above), with "at or above" available.
 
-**SPEC-023-R-68** **Value and length.** C5 MUST compare the **notated value** (base value and dots, M R-035), so a triplet eighth **is** an eighth by C5. C6 MUST compare the **logical duration** (M R-036), so a triplet eighth (1/12) **is shorter than** an eighth (1/8). Grace notes have logical duration 0 for C6 and match C5 by their notated value. *Reasoning:* the owner's two examples use the two meanings: "staccato eighth" is about what is written; "shorter than an eighth" is about time.
+**SPEC-023-R-68** **Value and length.** C5 MUST compare the **notated value** (base value and dots, M R-035), so a triplet eighth **is** an eighth by C5. C6 MUST compare the **logical duration** (M R-036), so a triplet eighth (1/12) **is shorter than** an eighth (1/8). Grace notes are never matched by C6 and match C5 by their notated value when R-166 lets them be candidates. *Reasoning:* the owner's two examples use the two meanings: "staccato eighth" is about what is written; "shorter than an eighth" is about time.
 
 **SPEC-023-R-69** **Tied length.** C6 MUST by default compare each note's own logical duration. With the option `tied`, it MUST compare the total logical duration of the tie chain the note belongs to, and only the first note of each chain matches. Whether the owner expects the tied total by default is `[owner]` (Q-23-05).
 
@@ -432,7 +441,9 @@ The default basis MUST be `written` in a transposed layout and `sounding` in a c
 **SPEC-023-R-71** **Has marking.** C7 MUST look at event-level attachments of the event that owns the note (or the event itself). Applied to a note target, "has staccato" matches every note of a chord that has a staccato.
 
 #### 5.8.4 Targets
-**SPEC-023-R-72** The query target MUST be one or more of the classes and kinds of Table 3, or the special targets **notes** (every note, including grace notes unless C11 excludes them), **chords** (chord events), **rests**, **events** (chords and rests; never spaces) or **any** (every selectable element in the scope; equivalent to a range enumeration, SPEC-021-R-018).
+**SPEC-023-R-72** The query target MUST be one or more of the classes and kinds of Table 3, or the special targets **notes** (every note; grace notes only as R-166 allows), **chords** (chord events), **rests**, **events** (chords and rests; never spaces) or **any** (every selectable element in the scope; equivalent to a range enumeration, SPEC-021-R-018).
+
+**SPEC-023-R-166** *(0.2, review R9 M6)* **Grace notes.** The targets `notes`, `chords` and `events` MUST NOT match grace notes or grace events unless the query has a **positive** C11 criterion (`grace`, or a grace kind, or `grace before`/`after`); then only grace notes match that criterion as usual. C6 (length) MUST never match a grace note. *Reasoning:* v0.1 included grace notes by default and gave them length 0, so the owner's own query "shorter than an eighth" would have selected every grace note in the score, and "every staccato eighth" would have taken in eighth-note grace notes; a following duration change or delete would then act on notes the arranger never meant. Excluding them by default also makes Find and Select agree with Select similar (Table 3), as P3 requires.
 
 **Table 4. What the result contains for each target**
 
@@ -543,7 +554,7 @@ The default basis MUST be `written` in a transposed layout and `sounding` in a c
 **SPEC-023-R-110** **Plain-text flavour.** Its content MUST depend on what was copied:
 - a list of **text-bearing items only** (text items, lyrics, chord symbols, rehearsal marks, tempo text, playing techniques): their displayed texts in fragment order, one per line; lyrics of one verse line joined into words using their syllabic types (hyphens removed inside a word, M R-075), lines separated by line breaks; chord symbols as displayed with their bar number ("bar 5: Cmaj7");
 - **music** (a range or a list with events): a one-line plain description in the user's interface language, e.g. "Jubelle music: Trumpet 1, Trumpet 2 · bars 9–12 · 4 bars · 37 notes", produced from SPEC-021-R-025's description data, so that pasting into an e-mail or a bug report says what was copied without exposing anything else.
-The plain text MUST be UTF-8 (or the platform's Unicode text flavour), NFC-normalised.
+The plain text MUST be UTF-8 (or the platform's Unicode text flavour), NFC-normalised. *(0.2, review R9 m2)* The command **Copy lyrics** (NOT-015; its menu place is SPEC-096) MUST use the lyric rule above over the lyrics of the selection, or of the whole score when nothing is selected, one paragraph per verse line, and MUST put only the plain-text flavour on the clipboard.
 
 **SPEC-023-R-111** **MusicXML content rules.** The MusicXML flavour MUST: represent sounding pitch as MusicXML requires for its encoding of transposing instruments (written pitches with a `transpose` element, per MusicXML 4.0) so that other programs read the correct sounding pitch; include only what passed the selection filter; carry no file paths or user names (R-101); and carry no Jubelle-private data. Its exact mapping is SPEC-012's `[confirm]`.
 
@@ -556,7 +567,9 @@ The plain text MUST be UTF-8 (or the platform's Unicode text flavour), NFC-norma
 
 **SPEC-023-R-114** **Choice of source.** Paste MUST choose its source in this order: (1) the clipboard slot, if not stale (R-103); (2) the private flavour on the system clipboard (another Jubelle instance, or this one after a restart), decoded and verified as a SPEC-010 package (R-117); if its digest equals the slot's, the slot's decoded fragment MAY be reused; (3) MusicXML (uncompressed, or compressed `.mxl` bytes, media type `application/vnd.recordare.musicxml`) read by SPEC-012's importer into a fragment (R-116); (4) when the destination is a text-bearing item being edited, plain text (handled by the text editor, a non-goal here); (5) an image, only when the destination is a frame or page and picture insertion is offered `[confirm]` (NOT-016 "images"); otherwise Paste MUST do nothing and say "There's nothing Jubelle can paste here." Plain text alone MUST NOT be interpreted as music in this version `[confirm]` (Q-23-02).
 
-**SPEC-023-R-115** **The Paste command's enabled predicate** (SPEC-021-R-001) MUST be cheap: it MUST look only at the slot, the change counter and the list of flavour identifiers on the system clipboard, never decode a flavour.
+**SPEC-023-R-115** **The Paste command's enabled predicate** (SPEC-021-R-001) MUST be cheap: it MUST look only at the slot and the **clipboard summary** of R-167, never call the operating system and never decode a flavour. *(0.2, review R9 M12: v0.1 read the system clipboard's flavour list in the predicate.)*
+
+**SPEC-023-R-167** *(0.2, review R9 M12)* **Clipboard summary.** The platform adapter (R-03 (b)) MUST keep a summary of the system clipboard: its change counter and the set of flavour identifiers present that Jubelle can use (private fragment, MusicXML uncompressed or compressed, plain text, image). It MUST refresh the summary when the platform reports a change (where it does), when the application becomes active, and before menus or toolbars update their enabled states, at most once per frame interval; the refresh runs in the application layer, off the engine's pure functions. The summary is an explicit input of `chooseSource` and of the enabled predicate, so both stay pure and can be tested with a fake summary. Paste itself (R-114) MUST re-read the counter and the flavours, because the summary may be up to one refresh old. *Reasoning:* asking the window system for its clipboard types can take an unbounded time (on macOS it is a request to a system service) and cannot be measured headlessly; menus are updated far more often than the clipboard changes.
 
 **SPEC-023-R-116** **MusicXML as a source.** A fragment read from MusicXML MUST be a range fragment whose staves are the MusicXML parts' staves in document order, whose duration is the sum of the measures' durations, and whose notes are at the concert pitches the MusicXML encodes (applying `transpose`), so that SPEC-021-R-099's sounding-pitch rule applies. Time signatures, key signatures, barlines, repeats and other structure in the MusicXML MUST NOT be pasted (SPEC-021-R-096, Q-21-23); where its measures do not match the destination's bars, SPEC-021-R-099 step 4 (re-notation against the destination's meters) applies. The importer's report (unsupported items) MUST be shown as the paste's partial-completion report (SPEC-021-R-012). Details are SPEC-012's `[confirm]` (C-06).
 
@@ -596,14 +609,14 @@ The plain text MUST be UTF-8 (or the platform's Unicode text flavour), NFC-norma
 
 **SPEC-023-R-126** **Articulation playback for selection** (PLY-014, PLY-047; FB Z "one per instrument in the selection, covering the selected bars or beats") MUST receive the span's interval and the **instruments** of the span's staves (one playback passage per instrument, SPEC-021 §20.4 creates them).
 
-**SPEC-023-R-127** **Link to…** (ARR-059; REQ "select a passage in one instrument and link it") MUST receive a single-flow range on one staff (or one staff and a voice set, M R-132); SPEC-141 defines what other selections it accepts `[confirm]`.
+**SPEC-023-R-127** **Link to…** (ARR-059; REQ "select a passage in one instrument and link it") MUST receive a single-flow range on one staff (or one staff and a voice set, M R-132); SPEC-141 defines what other selections it accepts `[confirm]`. *(0.2, review R9 m15)* The **voice set** handed to it is the voices allowed by the range's filter that hold events in the range, in ascending order (for a list, the voices of its events), so it matches the ordered voice list of a passage (SPEC-141-R-04) `[confirm]` with SPEC-141 §7.1. The range's normal form (R-164) is the passage normal form of SPEC-141-R-09, so the link starts and ends exactly where the selection did.
 
 **SPEC-023-R-128** **Big Band Harmony** (ARR-001 "select a melody") and **chord identification** (FB AL "selection or whole score") MUST receive the selection value and `span`; they decide what they accept (SPEC-140 to SPEC-146).
 
 ### 5.16 Serial form for the history and the journal
 **SPEC-023-R-129** A selection value MUST have a canonical serial form (JSON, RFC 8259) used by SPEC-020 for the *selection before* and *selection after* of each step (SPEC-020 step data, item 4) and by the view state of R-14: `{"kind": …, "ids": [...], "anchor": id, "flow": id, "start": {"bar": id, "offset": "n/d", "grace": g}, "end": {...}, "anchorInterval": [...], "activeEnd": "start"|"end", "staves": [...], "anchorStaff": id, "activeStaff": id, "filter": {"voices": [...], "categories": [...]}, "parts": [...]}` (`parts` for a compound range), with IDs as SPEC-010 encodes them and rationals as SPEC-010 encodes them. Decoding MUST validate it like any journal data; an invalid stored selection becomes none (it never blocks undo or recovery).
 
-**SPEC-023-R-130** `[confirm]` (C-07) **Compaction.** A list selection of more than 1 024 IDs (e.g. after "Select all staccatos" in RD-1) SHOULD be stored in history steps in a compact form: the IDs sorted and delta-encoded, or, where the list was produced by a query on the step's *before* revision and not changed since, the query itself plus the revision. *Reasoning:* SPEC-020 stores a selection before and after every step; 20 000 IDs × 2 × many steps would dominate the undo memory budget (ARCH-R-15). Restoring a compacted selection MUST give exactly the stored list.
+**SPEC-023-R-130** `[confirm]` (C-07) **Compaction.** A list selection of more than 1 024 IDs (e.g. after "Select all staccatos" in RD-1) SHOULD be stored in history steps in a compact form: the IDs sorted and delta-encoded, with the list's order kept as a permutation only when it differs from SPEC-021-R-018 order. *(0.2, review R9 M11: v0.1 also allowed storing the query that produced the list; a query holds instrument names and text values, which R-131 forbids in the serial form, and re-evaluating it on redo would need a snapshot that is no longer current.)* *Reasoning:* SPEC-020 stores a selection before and after every step; 20 000 IDs × 2 × many steps would dominate the undo memory budget (ARCH-R-15). Restoring a compacted selection MUST give exactly the stored list.
 
 **SPEC-023-R-131** The serial form MUST NOT be shown to the user (M R-158) and MUST NOT contain names or text from the score (it holds only IDs, Positions and filter switches), so that a journal record of a selection carries no content.
 
@@ -612,15 +625,15 @@ The plain text MUST be UTF-8 (or the platform's Unicode text flavour), NFC-norma
 ## 6. Invariants
 Every selection value published to observers, every query result turned into a selection, and every clipboard operation MUST satisfy these. The test suite checks them after every operation in the property tests (T-23-01).
 
-- **SPEC-023-INV-01** A published selection value's revision equals its document's current revision, and every ID it holds is live in that revision (with SPEC-021-INV-10).
+- **SPEC-023-INV-01** Whenever a selection value is delivered to observers (`SelectionChanged`), to a command or to a query, its revision equals its document's current revision, and every ID it holds is live in that revision (with SPEC-021-INV-10). *(0.2, R9 m5: between a commit and the remapping of another view, that view's value may be one revision old.)*
 - **SPEC-023-INV-02** No selection value holds the ID of a derived or presentation object (R-06).
-- **SPEC-023-INV-03** A range has start < end in (flow time, grace slot) order; both are valid Positions of live bars of its flow (SPEC-001-INV-013); both are event boundaries in the union of its filtered voices or the range lies inside one atomic block (R-10, SPEC-021-R-023); its anchor interval lies within [start, end).
+- **SPEC-023-INV-03** A range has start < end in (flow time, grace slot) order; both are valid Positions of live bars of its flow (SPEC-001-INV-013); both are event boundaries in the union of its filtered voices or the range lies inside one atomic block (R-10, SPEC-021-R-023); its anchor interval lies within [start, end); its start and end are in the normal form of R-164.
 - **SPEC-023-INV-04** A range's staff set is non-empty, without duplicates, contains only staves of players taking part in its flow, and is ordered by the view's layout staff order; its anchor staff and active staff are members.
 - **SPEC-023-INV-05** A list is non-empty, without duplicates, and its anchor element is a member. A single holds exactly one ID. "none" holds nothing.
 - **SPEC-023-INV-06** A compound range's parts are single-flow ranges in consecutive flows with the same staff set (restricted per flow), all inner flows covered entirely (R-08).
-- **SPEC-023-INV-07** Remapping never adds to a single or list selection an element that was neither in it nor named by a successor hint (R-17, P2).
+- **SPEC-023-INV-07** Remapping never adds to a **list** an element that was neither in it nor named by a successor hint; a **single** selection is replaced only by the elements R-17 (a) to (c) name (R-17, P2). *(0.2, review R9 M2.)*
 - **SPEC-023-INV-08** Query evaluation does not change the document (its canonical dump, SPEC-001-R-208, is unchanged) and is deterministic (R-89).
-- **SPEC-023-INV-09** `parse(print(q)) = q` for every valid query (R-76); saved queries round-trip through JSON unchanged (R-91).
+- **SPEC-023-INV-09** `parse(print(q)) = q` for every valid query (R-76), where a query value is normalised as R-59 requires (basis present and resolved only with pitch criteria) and scope items of one part are compared as sets (R-62); saved queries round-trip through JSON unchanged (R-91).
 - **SPEC-023-INV-10** A query result is duplicate-free, contains only elements of its target kinds that lie inside its scope, and is ordered as SPEC-021-R-018 orders them.
 - **SPEC-023-INV-11** Copy then Paste of the private flavour into an empty copy of the same staves at the same metrical position reproduces the copied music: the pasted region's canonical dump equals the source region's except for IDs (consistent remapping) (with SPEC-021's own round-trip tests).
 - **SPEC-023-INV-12** No flavour produced by Jubelle contains a file path, the user's account name or home folder (R-101); no log record contains clipboard content (SPEC-002-R-102).
@@ -698,34 +711,35 @@ Measured as SPEC-021 §22 measures: on the reference machines (ARCHITECTURE §9.
 | **SPEC-023-R-157** | Paste from the private flavour of another instance: read, verify, decode 8 bars × 18 staves (before SPEC-021-R-210's paste) | RD-2 | ≤ 30 ms |
 | **SPEC-023-R-158** | memory: a list selection of 100 000 IDs; the clipboard slot for 100 bars × 40 staves (fragment + package) | RD-1 | ≤ 1 MB; ≤ 3 × the package size |
 | **SPEC-023-R-159** | parse and validate a query text of ≤ 500 characters | — | ≤ 0.1 ms |
-| **SPEC-023-R-160** | the Paste command's enabled predicate (R-115) | — | ≤ 50 µs p99 (SPEC-021-R-204) |
+| **SPEC-023-R-160** | the Paste command's enabled predicate (R-115), reading the slot and a clipboard summary (R-167); the summary refresh itself is application-layer work, measured but not gated here | — | ≤ 50 µs p99 (SPEC-021-R-204) |
 
 **SPEC-023-R-161** Cost MUST be proportional to the work, not the score (SPEC-021-R-219): R-151 and R-155 on RD-3 (100 staves × 1 000 bars) MUST be within 20% of their RD-1 and RD-2 values.
 
 **SPEC-023-R-162** **Quality targets.** (a) Zero wrong selections: in the property tests (T-23-01), 0 invariant failures in 10⁶ nightly cases. (b) Query correctness: on the query golden set (T-23-30), 100% agreement with the expected result lists. (c) Clipboard round trip: 100% of the fragment corpus (T-23-40) round-trips through the private flavour with equal canonical dumps.
 
-**SPEC-023-R-163** These targets MUST be in the automated benchmark suite (new benchmarks B-SELECT, B-FIND, B-CLIP), gated as ARCH-R-44 requires; interaction-latency sample sizes follow SPEC-900.
+**SPEC-023-R-163** *(0.2, review R9 M14: v0.1 declared "new" B-SELECT and B-FIND, which SPEC-900 v0.2 already defines with other content.)* These targets MUST be in the automated benchmark suite, gated as ARCH-R-44 requires, as **layer targets** of SPEC-900's existing benchmarks, in the way SPEC-900 already treats SPEC-021-R-214 and R-215: R-150 to R-152 and R-161 under **B-SELECT** (engine share of PB-011 to PB-013), R-153, R-154 and R-159 under **B-FIND** (with PB-148); and R-155 to R-158 and R-160 under one **new** benchmark **B-CLIP** (copy, flavours, paste source decoding). SPEC-900 should list these layer targets and adopt B-CLIP `[confirm]` (C-16). Interaction-latency sample sizes follow SPEC-900.
 
 ---
 
 ## 9. Test obligations
-All tests run headlessly through the engine API or `jubelle-cli` (R-02), with a fake system clipboard (R-03; SPEC-901). Owner-facing checks are written in the owner's checklist format (FB AL: where to find it, what to do, what you should see, what would be wrong, pass/fail, notes).
+All tests run headlessly through the engine API or `jubelle-cli` (R-02), with a fake system clipboard (R-03; SPEC-901), except T-23-48. *(0.2, review R9 M14)* SPEC-901 layers: T-23-01, T-23-04, T-23-31 (random part) and T-23-40 are L3; T-23-40 to T-23-42 also L5; T-23-43 is L10; T-23-60 is L11; T-23-48 is L13 at tier NIGHTLY; the others are L6 command goldens at tier PR (with L2 negative cases for INV-01 to INV-13). Owner-facing checks are written in the owner's checklist format (FB AL: where to find it, what to do, what you should see, what would be wrong, pass/fail, notes).
 
 **Selection model**
 - **T-23-01 Property tests** [R-05 to R-24, R-39 to R-49, INV-01 to INV-07]: random documents (SPEC-001-R-201's generator) and random sequences of selection operations interleaved with random SPEC-021 commands, undo and redo; after every step, the invariants hold and every published value is at the current revision. 10⁶ cases nightly (R-162 (a)).
-- **T-23-02 Anchoring golden cases** [R-17, R-19, R-20, R-22]: (a) bars 9–12 of Trumpets 1–2 selected; insert 2 bars at bar 1 → the selection is displayed bars 11–14 of the same music; (b) insert 1 bar after bar 10 → the range covers 5 bars; (c) delete bars 11–20 → the range is bars 9–10; (d) delete bars 8–13 → none; (e) change the meter of bars 9–12 from 4/4 to 3/4 with re-barring → the range covers the same flow time, re-snapped outward; (f) delete Trumpet 2 → the range keeps Trumpet 1; (g) switch to the Trumpet 1 part → the range keeps only Trumpet 1; (h) a single note selected, its chord deleted → the rest left behind is selected (successor hint), and without hints the event at the same onset.
+- **T-23-02 Anchoring golden cases** [R-17, R-19, R-20, R-22]: (a) bars 9–12 of Trumpets 1–2 selected; insert 2 bars at bar 1 → the selection is displayed bars 11–14 of the same music; (b) insert 1 bar after bar 10 → the range covers 5 bars; (c) delete bars 11–20 → the range is bars 9–10; (d) delete bars 8–13 → none; (e) change the meter of bars 9–12 from 4/4 to 3/4 with re-barring → the range covers the same flow time, re-snapped outward; (f) delete Trumpet 2 → the range keeps Trumpet 1; (g) switch to the Trumpet 1 part → the range keeps only Trumpet 1; (h) a single note selected, its chord deleted → the rest left behind is selected (successor hint), and without hints the event at the same onset; *(0.2, review R9 M1, M2)* (i) bars 9–12 selected, insert 2 bars after bar 12 → still bars 9–12 (4 bars); (j) delete bar 13 → unchanged; (k) select to the end of the flow, append 4 bars → the range does not grow; (l) a list holding one note of a chord, that note deleted → the list loses it and does not gain the chord.
 - **T-23-03 Other views** [R-15, R-25]: two views on one document; an edit in view A remaps view B's selection; B's selection never becomes A's.
 - **T-23-04 Undo and redo** [R-16, R-129, SPEC-020-R-06, R-07]: after each step, undo restores the *selection before*, redo the *selection after*, both remapped; a compacted 20 000-ID list (R-130) restores exactly.
 - **T-23-05 Extend and shrink** [R-39 to R-43]: scripted Shift-arrow sequences in 4/4, 6/8, 2+2+3/8, with tuplets (no boundary inside a tuplet), grace notes and two voices; extend right then left returns to the anchor; continuing turns round; never smaller than the anchor; system and page units with and without a layout snapshot (fallback flagged).
-- **T-23-06 Filter** [R-31 to R-38]: each Table 2 category admits exactly its kinds (every SPEC-001 selectable kind in exactly one category); voice filtering of staff-position items without a voice; filtered range copy contains only what passed; status text names the filter.
+- **T-23-06 Filter** [R-31 to R-38, R-165]: each Table 2 category admits exactly its kinds (every SPEC-001 selectable kind in exactly one category); voice filtering of staff-position items without a voice; filtered range copy contains only what passed; status text names the filter; *(0.2)* with the default filter, Delete on bars holding a linked passage, a playback passage and a system break removes the music and leaves all three; with "Everything", they are enumerated.
+- **T-23-09 List to range** [R-48] *(0.2, review R9 M4)*: a list of notes in Trumpets 1 and 3 converts to a range on exactly those two staves; copying the list and pasting it leaves the destination's Trumpet 2 untouched.
 - **T-23-07 Presentation aliases** [R-26 to R-28]: with SPEC-083's test fixtures `[confirm]`: an a2 note selects both players' notes; cycling visits each and wraps; a fret selects the source note; a cue note selects the cue spanner; a multi-bar rest selects its bars.
 - **T-23-08 Notification** [R-29, R-30]: one `SelectionChanged` per change (coalesced per frame); selecting a rehearsal mark lets the timeline observer find its marker (APP-086).
 
 **Select similar and queries**
 - **T-23-20 Select similar** [R-51 to R-58]: each class and kind of Table 3 in each scope of R-53, on RD-2; the result equals the equivalent hand-written query's result; hidden staves excluded unless named; cue and mirror content never included.
 - **T-23-21 Select by property** [R-54]: each property row with seeds in a transposing instrument (pitch in written and in concert layouts).
-- **T-23-30 Query golden set** [R-59 to R-73, R-162 (b)]: at least 150 hand-checked queries on a purpose-built score (all criteria of Table 5; each relation; negation; value sets; pitch bases with an 8va line and a transposing instrument; triplet eighths under C5 and C6; tie chains; beats in a pickup bar and in additive meters; names with accents and different case; ambiguous displayed bar numbers), including the owner's four examples (R-73).
-- **T-23-31 Text form** [R-76 to R-79, INV-09]: round trip of the golden set; random query generation and `parse(print(q)) = q` (10⁵ cases); parse errors at each grammar point give a position and a plain message; Unicode accidentals and ASCII accidentals parse alike.
+- **T-23-30 Query golden set** [R-59 to R-73, R-162 (b)]: at least 150 hand-checked queries on a purpose-built score (all criteria of Table 5; each relation; negation; value sets; pitch bases with an 8va line and a transposing instrument; triplet eighths under C5 and C6; grace notes excluded from `notes` unless a positive C11 criterion is present, and never matched by C6 (R-166); scope union within a part (R-62); tie chains; beats in a pickup bar and in additive meters; names with accents and different case; ambiguous displayed bar numbers), including the owner's four examples (R-73).
+- **T-23-31 Text form** [R-76 to R-79, INV-09]: round trip of the golden set; random query generation and `parse(print(q)) = q` (10⁵ cases); parse errors at each grammar point give a position and a plain message; Unicode accidentals and ASCII accidentals parse alike; *(0.2, review R9 M7, M8)* every row of Table 5 and every kind name of Table B-2 has at least one parsing case; the lexical cases of B.1 (`bb5`, `Bbb4`, `9-24` and `9 - 24`, `16th` as a value and `2nd from top`, `12a`); queries without pitch criteria round-trip without a basis.
 - **T-23-32 Evaluation behaviour** [R-81 to R-90]: combination modes with list and range current selections; empty result leaves the selection unchanged; freshness: an edit between count and confirm causes re-evaluation; determinism across two runs and both platforms; > 100 000 results selectable.
 - **T-23-33 Saved queries** [R-91 to R-95]: save, rename, duplicate, delete, reorder, export and import; a query naming "Trumpet 1" runs in a second score with a Trumpet 1 and reports in a score without one; a query file with an unknown criterion (newer version) is kept and not run.
 
@@ -738,10 +752,10 @@ All tests run headlessly through the engine API or `jubelle-cli` (R-02), with a 
 - **T-23-45 Flavour content** [R-108 to R-113]: plain text for lyrics (words rejoined), chord symbols (with bars) and music (the description); MusicXML validates against the MusicXML 4.0 schema and re-imports to the same sounding pitches for a B♭ trumpet and an E♭ alto; image: Copy as image of a range draws whole bars, no highlight, no never-printed items; size limits omit flavours with the message.
 - **T-23-46 Destination resolution** [R-118 to R-122]: each row of R-118's table, including the proposed rows (marked provisional until C-04 is settled).
 - **T-23-47 Paste case matrix** [SPEC-021 §10; Appendix C]: every row of Appendix C, as scripted tests with expected canonical dumps. Failures are reported against the SPEC-021 requirement named in the row.
-- **T-23-48 Platform adapters** [R-03, R-104, R-109]: on Windows and macOS CI runners, publish and read each flavour through the real system clipboard once per build (a small smoke test), including the deferred flavours.
+- **T-23-48 Platform adapters** [R-03, R-104, R-109, R-167]: on a Windows and a macOS machine with an interactive desktop session, publish and read each flavour through the real system clipboard (a small smoke test), including the deferred flavours, and check that the clipboard summary (R-167) is refreshed after another program replaces the clipboard. *(0.2, review R9 M14)* Tier NIGHTLY (SPEC-901 L13); where no such machine is available at no cost, the test is reported "not run" (SPEC-901-R-160), never "passed".
 
 **Performance**
-- **T-23-60** Benchmarks B-SELECT (R-150 to R-152, R-161), B-FIND (R-153, R-154, R-159), B-CLIP (R-155 to R-158, R-160), recorded per build and gated (R-163).
+- **T-23-60** Layer targets under SPEC-900's B-SELECT (R-150 to R-152, R-161) and B-FIND (R-153, R-154, R-159), and the new B-CLIP (R-155 to R-158, R-160), recorded per build and gated (R-163, C-16).
 
 **Owner hands-on checks** (written for M13, when the UI exists; listed here so they are not forgotten):
 - **O-23-1** Select bars 9–12 of the trumpets, insert two bars at the start of the score: the same music is still selected.
@@ -771,11 +785,13 @@ Each question has a proposal that stands provisionally; nothing here is an owner
 - **Q-23-12 Built-in filters.** Should Jubelle come with some ready-made filters (e.g. "All staccatos", "Notes above the written range")? Which?
 - **Q-23-13 Pasting into a selection of a different length.** If you select 4 bars and paste 8 copied bars, should all 8 be pasted (proposed, with a message), or only 4? If you select 16 bars and paste 4, should the 4 be pasted once (proposed) or repeated to fill the 16?
 - **Q-23-14 Pasting one staff into several.** If you copy one staff and then select four staves, should Paste put the music into **all four** (proposed)?
+- **Q-23-15 "From B to D".** *(0.2, review R9 m12)* When a search is limited "from rehearsal mark B to D", should the bars of section D be left out (proposed: B up to the bar before D, so "from B to D" means sections B and C) or included?
+- **Q-23-16 What Delete leaves alone.** *(0.2, review R9 M5)* When you select bars and press Delete, Jubelle proposes to remove the music and its markings but **not** linked passages, playback settings for passages, or system and page breaks in those bars, unless you switch them on in the selection filter. Is that what you want?
 
 ### 10.2 Items to confirm with other specifications `[confirm]`
 - **C-01 SPEC-021** (R-017): anchor interval and active end in the range kind (R-05); the compound range across flows (R-08), with the refusals of single-flow commands.
 - **C-02 SPEC-021** (R-013, R-024): successor hints on proposals (R-18), and the outward re-snapping rule (R-10).
-- **C-03 SPEC-021** (R-020): the category mapping of Table 2, including the proposed category 16 (clefs, local keys and meters) and the proposed assignments marked *(proposed)*.
+- **C-03 SPEC-021** (R-020): the category mapping of Table 2, including the proposed category 16 (clefs, local keys and meters) and the proposed assignments marked *(proposed)*; *(0.2)* and the opt-in categories 13 to 15 (R-165): SPEC-021-R-020's "default all" should read "all except breaks and layout spacers, playback passages and linked-passage markers", in line with its own R-019.
 - **C-04 SPEC-021** (R-099, R-104): destination resolution rows 3 and 5 to 10 of R-118 (anchor element of a list; range longer or shorter than the fragment; one-staff fragment into several staves; non-music selections; compound ranges).
 - **C-05 SPEC-010** (R-31, C-02 there): the private clipboard format name (R-109); naming the `editing` member (already asked by SPEC-021 C-21-02); clipboard reading limits (R-117).
 - **C-06 SPEC-012**: the MusicXML flavour's encoding of a fragment (R-108 row 2, R-111) and reading MusicXML as a fragment (R-116); platform identifiers for MusicXML on the clipboard (a macOS type identifier, a Windows format name), which this draft could not confirm from the MusicXML 4.0 pages read.
@@ -785,8 +801,14 @@ Each question has a proposal that stands provisionally; nothing here is an owner
 - **C-10 SPEC-05x (rendering)**: Copy as image region and exclusions (R-112).
 - **C-11 SPEC-002**: the live count's priority class (R-82); the deferred-flavour layout snapshot held up to 10 minutes (R-107).
 - **C-12 Instrument catalogue specification**: instrument types and families for scopes (R-62), and amateur and professional ranges for C23.
-- **C-13 SPEC-141**: which selections "Link to…" accepts (R-127).
+- **C-13 SPEC-141**: which selections "Link to…" accepts (R-127), and *(0.2)* the voice set handed to it; what a range Delete with category 15 on does to a link (R-165); the criterion C24 terms "leader", "your own" and "please check". The range normal form (R-164) already agrees with SPEC-141-R-09.
 - **C-14 User settings specification (SPEC-09x)**: storage of saved queries and filter presets (R-37, R-91).
+- **C-15 SPEC-001** *(0.2, review R9 M1)*: R-038 should list selection-range ends among the permitted uses of the end-of-bar anchor (R-164); R-166 should give a range a filter of voices **and categories** (SPEC-021-R-020), not only a voice filter (R9 m23).
+- **C-16 SPEC-900** *(0.2, review R9 M14)*: list R-150 to R-160 as layer targets under B-SELECT, B-FIND and a new B-CLIP (R-163).
+- **C-17 SPEC-020** *(0.2, review R9 m16)*: step data item 4 should cite this specification's serial form (R-129) rather than SPEC-001-R-166's, because restoring a range for further extension needs its anchor and active ends.
+
+### 10.4 Review R9 findings not yet applied *(0.2)*
+Minor findings of `reviews/SPEC-023-review-R9.md` left open for the next revision: m3 (Table 2 completeness and kinds outside the filter), m7 (empty result of subtract and intersect), m8 (bar numbers in several flows), m10 (change counter and deferred flavours), m11 (MusicXML concert-score indication, for SPEC-012), m12 in part (more natural canonical wording for `beat on`, quarter-tone accidentals, `tied from`), m13 (target `any` with criteria), m14 ("select all" in a part view), m17 (element count of RD-1 in R-152), m18 (where the view state is stored), m19 (close C-11's priority-class half), m20 (row 3 of R-118: anchor element or earliest event), m21 (compound range fallback until C-01 is accepted).
 
 ### 10.3 Uncertainties stated plainly
 - The MusicXML clipboard identifiers on each platform are not confirmed (C-06). Programs that exchange MusicXML through the clipboard may use different names; interoperability with any particular program must be checked by black-box testing once SPEC-012 exists.
@@ -799,6 +821,7 @@ Each question has a proposal that stands provisionally; nothing here is an owner
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 4–5 Dec 2026 | fresh specification agent (session prompt `sessions/2026-12-01-A-SPEC-023-selection-clipboard-find.prompt.md`, launch note of 4 Dec) | First draft. Written in stages; interrupted once at a usage limit after §10 and completed (change log and appendices) after the reset, with no change to §0 to §10. Builds on SPEC-021 v0.3 §6 and §10 and SPEC-010 v0.3 R-31 without redefining them; proposals to those specifications are listed as C-01 to C-07. |
+| 0.2 | 5 Dec 2026 | Review R9 (fresh agent, not the author; `reviews/SPEC-023-review-R9.md`): 0 Blocker, 14 Major, 23 Minor | **All Major findings applied:** range boundary normal form, so bars inserted after a selection stay outside it, as for linked passages (M1: new R-164; R-05, R-19, INV-03, T-23-02 (i)–(k); C-15); single and list remapping made consistent with P2 and INV-07 (M2: R-17, INV-07); remapping takes the old snapshot (M3: R-15, R-17); list → range on exactly the listed staves, so copying a list no longer copies staves of rests (M4: R-48; T-23-09); breaks, playback passages and linked-passage markers are opt-in filter categories, so Delete never removes them by default (M5: new R-165; R-31, R-35 to R-37, §0 item 8, T-23-06, Q-23-16, C-03, C-13); grace notes excluded from `notes` unless asked for (M6: new R-166; R-68, R-72, T-23-30); Appendix B given lexical rules and a kind vocabulary, LL(1) claim corrected (M7: B.1, B.2); missing productions (C1, beat offset, not tied, visible, leader, please check) and the `hidden staves` scope item defined (M8: Appendix B, R-64, C24); union of items within a scope part (M9: R-62, Appendix B rule 6); the pitch basis resolved at creation and present only with pitch criteria (M10: R-59, R-66, INV-09, Appendix B rules 1 and 4); history compaction by query removed (M11: R-130); the Paste enabled predicate reads a clipboard summary, not the operating system (M12: new R-167; R-115, R-160, T-23-48); benchmarks as layer targets of SPEC-900's B-SELECT and B-FIND plus a new B-CLIP, SPEC-900/901 cited as v0.2, test layers and tiers named, the real-clipboard test moved to NIGHTLY (M14: R-163, header, §9, T-23-48, T-23-60, C-16); paste matrix completed with P-49 to P-62 (M13). **Minor findings applied:** m1 (interface items in the header and A.1; R-13 recorded tempo points), m2 (Copy lyrics, R-110), m4 (undo in another view, R-16), m5 (INV-01), m6 (P2), m9 (P-19, P-21), m12 in part (Q-23-15; `voice is not`), m15 (voice set for Link to…, R-127; C24), m16 and m23 (C-15, C-17). Other Minor findings open (§10.4). Requirement numbering unchanged; new IDs R-164 to R-167, T-23-09, P-49 to P-62, Q-23-15, Q-23-16, C-15 to C-17. Status set to Reviewed (agent). |
 
 ---
 
@@ -819,6 +842,11 @@ Each question has a proposal that stands provisionally; nothing here is an owner
 | APP-086 | Selected rehearsal mark highlights its timeline marker | R-29 (interface) | timeline specification |
 | APP-042 | Status-bar data | R-36 (the filter note); otherwise SPEC-021-R-025 | SPEC-021 |
 | ENG-037 | Graphics export | R-112 (Copy as image, interface) | SPEC-05x |
+| NOT-001, ARR-001, NOT-014 *(0.2)* | Harmonise a selected melody; identify chords in a selection | R-128 (interface) | SPEC-140 to SPEC-146 |
+| NOT-012 *(0.2)* | Transpose a selection | enumeration (R-12, R-38) | SPEC-021 |
+| PLY-131, PLY-132 *(0.2)* | Select a stretch of recorded tempo; re-record bars N–M | R-13 (tempo points as list selections), R-124 (span) | tempo specification |
+| APP-087 *(0.2)* | A marker click shows the place in the score | R-29 (the view may set its selection; notification) | timeline specification |
+| NOT-015 *(0.2)* | Copy lyrics | R-110 | lyrics specification, SPEC-096 |
 
 ### A.2 Topics of the commission → this specification
 | Topic named in the prompt | Where |
@@ -837,7 +865,22 @@ Each question has a proposal that stands provisionally; nothing here is an owner
 ---
 
 ## Appendix B: Grammar of the query text form
-*Normative for R-76 to R-79.* Notation: ISO/IEC 14977 EBNF; terminals in single quotes; keywords are case-insensitive; spaces separate tokens and are otherwise ignored. The grammar is LL(1) and is parsed by recursive descent (Aho et al. 2006). Designed for this specification; it imitates no other program's syntax.
+*Normative for R-76 to R-79.* Notation: ISO/IEC 14977 EBNF; terminals in single quotes; keywords are case-insensitive; tokens are defined by B.1. The grammar becomes LL(1) after left factoring of the alternatives that share a first keyword (`pitch`, `has`, `tied`, `beat`), and is parsed by recursive descent with one token of look-ahead (Aho et al. 2006). *(0.2, review R9 M7: v0.1 claimed LL(1) for the unfactored grammar and had no lexical rules.)* Designed for this specification; it imitates no other program's syntax.
+
+### B.1 Lexical rules *(0.2, review R9 M7)*
+The text is NFC-normalised (Unicode) before tokenising. Tokens are read left to right, longest match first, from these classes; white space separates tokens and is otherwise ignored:
+- **quoted name**: `"` … `"`, with `""` for an inner quote (production `name`); the only place where user text appears;
+- **pitch token**: one letter A–G or a–g, then an optional accidental, then an octave of an optional `-` and one digit, with nothing between; the letter is always exactly one character, so `bb5` is B♭5, `Bbb4` is B𝄫4, `Ab4` is A♭4. Accidentals: `#`, `##`, `x`, `b`, `bb`, `♯`, `♭`, `𝄪`, `𝄫`, `♮`, and the quarter-tone forms `+` (quarter sharp) and `d` (quarter flat) `[confirm]`. A pitch name without octave (production `pitchName`, used only after `pitch class is`) is the same pattern without the octave;
+- **ordinal or note value**: a digit sequence followed directly by `st`, `nd`, `rd` or `th` is one token (`2nd`, `16th`); the parser reads it as a note value after `value is`, `than`, `to`, `most`, `least`, `between` or `and` inside a length criterion, and as an ordinal before `from top`/`from bottom`;
+- **bar reference**: a digit sequence optionally followed directly by one lower-case or upper-case letter (`12a`) — this `letter` is any of a–z, unlike the pitch letter; a bar range is `barRef - barRef` with or without spaces around `-`;
+- **fraction**: `integer / integer` with or without spaces;
+- **integer**: a digit sequence without sign; **digit**: 0–9;
+- **punctuation**: `,`, `:`, `-`, `/`;
+- **word**: a run of letters, digits and `-` starting with a letter, which is either a **keyword** (every quoted terminal of the grammar, compared case-insensitively) or a **kind name** (B.2). A kind name may never equal a keyword; where a kind would (e.g. a dynamic called `in`), the registry gives it another identifier.
+- A run such as `d4` or `b` matches both a pitch form and a word; the parser decides by position: a pitch is expected only inside a pitch criterion (after `above`, `below`, `is`, `to`, `between` and its `and`) and a pitch name only after `pitch class is` and its `or`; everywhere else the run is a word.
+
+### B.2 Kind vocabulary *(0.2, review R9 M7)*
+`kindName`, the notehead words and the class names are drawn from a **kind registry** owned by this specification and versioned with the query format (R-75, R-91): one stable, lower-case, hyphenated English identifier per SPEC-001 kind (for example `staccato`, `staccatissimo`, `tenuto`, `accent`, `strong-accent`, `fermata`, `fall`, `doit`, `scoop`, `trill`, `mordent`, `turn`, `jazz-turn`, `p`, `mf`, `sfz`, `crescendo`, `diminuendo`, `octave-line`, `pedal`, `trill-line`, `glissando`, `staff-text`, `expression`, `playing-technique`, `system-text`, `tempo-text`, `harmon-mute`; noteheads `normal`, `x`, `diamond`, `slash`, `triangle`). The full registry is a table in the implementation's resources, generated from SPEC-001's kind lists and checked by T-23-31; adding an identifier is a minor format change, renaming or removing one is not allowed. The dialog shows translated labels for these identifiers (R-77); the identifiers themselves are never translated. A query naming an identifier this version does not know is a "newer" query (R-93), not a parse error, when it comes from saved settings.
 
 ```
 query        = target , [ scope ] , [ 'where' , criterion , { 'and' , criterion } ] ;
@@ -863,7 +906,8 @@ barRef       = integer , [ letter ] ;               (* displayed bar number, e.g
 name         = '"' , { character - '"' | '""' } , '"' ;
 
 criterion    = [ 'not' ] , condition ;
-condition    = 'voice' , 'is' , integer , { 'or' , integer }
+condition    = 'kind' , 'is' , [ 'not' ] , kindOrClass , { 'or' , kindOrClass }   (* C1, 0.2 *)
+             | 'voice' , 'is' , [ 'not' ] , integer , { 'or' , integer }        (* 'is not': 0.2 *)
              | 'pitch' , pitchRel , [ basis ]
              | 'pitch' , 'class' , 'is' , pitchName , { 'or' , pitchName } , [ 'enharmonic' ] , [ basis ]
              | 'value' , 'is' , value , { 'or' , value }
@@ -873,25 +917,30 @@ condition    = 'voice' , 'is' , integer , { 'or' , integer }
              | 'under' , kindName , { 'or' , kindName }
              | 'notehead' , 'is' , word , { 'or' , word } | 'parenthesised'
              | 'grace' , [ 'acciaccatura' | 'appoggiatura' | 'before' | 'after' ]
-             | 'cue' | 'tied' , ( 'forward' | 'from' ) | 'laissez' , 'vibrer'
+             | 'cue' | 'tied' , [ 'forward' | 'from' , [ 'behind' ] ] | 'laissez' , 'vibrer'
+                                   (* bare 'tied' = tied either way; 'not tied' = C15 "not tied", 0.2 *)
              | 'in' , 'tuplet' , [ integer , ':' , integer ]
              | 'string' , 'is' , integer , { 'or' , integer }
-             | 'beat' , ( 'is' , integer , { 'or' , integer } | 'on' | 'off' | 'downbeat' )
+             | 'beat' , ( 'is' , integer , { 'or' , integer } | 'on' | 'off' | 'downbeat'
+                        | 'offset' , 'is' , integer , '/' , integer )          (* offset: 0.2 *)
              | 'chord' , 'size' , countRel
              | ( 'top' | 'bottom' | 'inner' ) , 'note'
              | ordinal , 'from' , ( 'top' | 'bottom' )
-             | 'hidden'
+             | 'hidden' | 'visible'                                            (* visible: 0.2 *)
              | 'text' , ( 'contains' | 'is' | 'starts' , 'with' ) , name , [ 'match' , 'case' ]
              | 'component' , 'is' , name , { 'or' , name }
              | 'outside' , ( 'amateur' | 'professional' ) , 'range'
-             | 'generated' | 'follower' | 'own' , 'edit' ;
+             | 'generated' | 'leader' | 'follower' | 'your' , 'own' | 'please' , 'check' ;
+                                   (* C24; 'leader', 'please check' and the wording 'your own'
+                                      (SPEC-141's on-screen term; v0.1 had 'own edit'): 0.2 *)
+kindOrClass  = kindName | className ;
 
 pitchRel     = ( 'above' | 'below' | 'at' , 'or' , ( 'above' | 'below' ) | 'is' | 'enharmonic' , 'to' ) , pitch
              | 'between' , pitch , 'and' , pitch ;
 basis        = 'written' | 'sounding' | 'displayed' ;
 pitch        = pitchName , octave ;                (* C4 = middle C *)
-pitchName    = letter , [ accidental ] ;
-accidental   = '#' | 'b' | 'x' | 'bb' | '♯' | '♭' | '𝄪' | '𝄫' | '♮' | '+' | 'd' ;  (* +, d: quarter tones [confirm] *)
+pitchName    = letter , [ accidental ] ;           (* letter here: A-G or a-g only, B.1 *)
+accidental   = '#' | '##' | 'b' | 'x' | 'bb' | '♯' | '♭' | '𝄪' | '𝄫' | '♮' | '+' | 'd' ;  (* +, d: quarter tones [confirm] *)
 octave       = [ '-' ] , digit ;
 value        = [ 'dotted' | 'double-dotted' | 'triple-dotted' | 'quadruple-dotted' ] , baseValue ;
 baseValue    = 'maxima' | 'longa' | 'breve' | 'whole' | 'half' | 'quarter' | 'eighth'
@@ -904,18 +953,21 @@ ordinal      = integer , ( 'st' | 'nd' | 'rd' | 'th' ) ;
 ```
 
 **Semantic rules** (checked by the validator, R-61):
-1. A `basis` after a pitch criterion sets the query's pitch basis (R-66); all pitch criteria of one query MUST name the same basis or none. Without one, the view's default applies; `print` always writes the basis explicitly, so a saved query never depends on the view.
+1. A `basis` after a pitch criterion sets the query's pitch basis (R-66); all pitch criteria of one query MUST name the same basis or none. Without one, the parser resolves the view's default into the query (R-59), so the parsed value never depends on the view afterwards. A query without pitch criteria has no basis, and a `basis` is accepted only after a pitch criterion. *(0.2, review R9 M10)*
 2. `has dynamic` is C8; `has` with any other kind name is C7; `under` is C9.
 3. A criterion that does not apply to every target item (Table 5) is an error, not an empty match.
-4. `print` writes keywords in lower case, one space between tokens, criteria in the order stored, value sets in the order stored, pitches with ASCII accidentals, and names in double quotes with `""` for an inner quote. This is the canonical form of R-76.
+4. `print` writes keywords in lower case, one space between tokens (none around `-` in a bar range and `/` in a fraction), criteria in the order stored, value sets in the order stored, pitches with ASCII accidentals, and names in double quotes with `""` for an inner quote; the basis once, after the **last** pitch criterion; scope items of one part separated by `,` and different parts by `and`, parts in the order flows, players and instruments, staves, bars, selection, hidden staves; a negated `voice` or `kind` criterion as `voice is not …` / `kind is not …`, any other negated criterion with a leading `not`; `tied from` as `tied from behind`. This is the canonical form of R-76. *(0.2: basis placement, scope order, negation forms, review R9 M8 to M10.)*
 5. Keywords are fixed English words (R-77); user names and texts are only ever inside quotes, so a player named "Bass" can never be mistaken for a keyword.
+6. *(0.2, review R9 M9)* Scope items of the same part are combined by union and different parts by intersection (R-62), whether they are separated by `,` or `and`.
+7. *(0.2)* `kind is` (C1) is valid only with the target `any` or a target of several classes; `beat offset is n/d` requires 0 ≤ n/d < the beat's length; `leader`, `follower`, `your own` and `please check` follow SPEC-141's definitions `[confirm]`.
 
 **Examples** (each is canonical):
 - `notes in "Trumpet 1" where has staccato and value is eighth` (FB Q)
 - `articulations of kind staccato in "Trumpet 1"` (FB W)
 - `notes where pitch above F5 written` (FB W)
 - `notes where length shorter than an eighth` (FB W)
-- `notes in "Alto Sax 1", "Alto Sax 2" and bars 33-40 where not voice is 1`
+- `notes in "Alto Sax 1", "Alto Sax 2" and bars 33-40 where voice is not 1` (both saxes, within bars 33–40, rule 6)
+- `notes where tied from behind and beat offset is 1/8`
 - `notes in family "trumpet" and from rehearsal "B" to "D" where top note and pitch at or above C6 written`
 
 ---
@@ -943,9 +995,9 @@ ordinal      = integer , ( 'st' | 'nd' | 'rd' | 'th' ) ;
 | P-16 | meters | 4/4 fragment → 3/4 bars | re-notated against the destination's bars with ties across barlines | R-099 (4), §8 |
 | P-17 | meters | 6/8 fragment → 2+2+3/8 | re-notated by the destination's beat grouping | R-099 (4), §8 |
 | P-18 | meters | fragment with a triplet that would cross a destination barline | whole paste fails, bar named | R-099 (4), `X-TUPLET-CROSSES-BAR` |
-| P-19 | meters | fragment never carries meter, key or bar changes | destination meters and keys unchanged | R-096 (Q-21-23) |
+| P-19 | meters | fragment never carries global meter, global key or bar changes | destination's global meters and keys unchanged (local changes: P-60) | R-096 (Q-21-23) |
 | P-20 | partial bars | fragment from beat 3 of bar 5 to beat 2 of bar 7 pasted on beat 1 | written against destination bars; surrounding music kept | R-099 (2)–(4) |
-| P-21 | partial bars | fragment pasted inside a destination tuplet | fails `X-SPLITS-ATOMIC` | R-099 (3) |
+| P-21 | partial bars | paste span with a destination tuplet partly inside it (e.g. starting in the middle of a triplet) | fails `X-SPLITS-ATOMIC` | R-099 (3) |
 | P-22 | partial bars | fragment from a pickup bar into a full bar | placed at the onset; rest of the bar untouched | R-099 (2), (4) |
 | P-23 | flow end | paste runs past the end of the flow | fails, offering "Add bars and paste"; with `appendBars` bars are appended | R-099 (2) |
 | P-24 | ties | note tied out of the fragment, equal pitch follows at destination | re-tied | R-100 |
@@ -973,3 +1025,17 @@ ordinal      = integer , ( 'st' | 'nd' | 'rd' | 'th' ) ;
 | P-46 † | selection shape | 16-bar range selected, 4-bar fragment | pasted once at the start | proposed R-118 row 5 |
 | P-47 † | selection shape | compound range or a timeline marker selected | refused with a plain message | proposed R-118 rows 9–10 |
 | P-48 | undo | undo of any paste above | document equal to before (canonical dump); selection before restored | M R-172; SPEC-020-R-06 |
+| P-49 | cut | Cut of a range with the filter "voice 1 only" | one transaction labelled "Cut"; only voice 1 removed and in the fragment; undo restores all | R-098, R-020 |
+| P-50 | repeat | Repeat selection on a 4-bar range | fragment pasted right after the range end on the same staves, one undo step; at the flow end, fails with "Add bars and paste" unless `appendBars` | R-103, R-099 (2) |
+| P-51 | repeat | Repeat selection on a list of three dynamics | each pasted at the next event of its host's voice | R-103 |
+| P-52 | staves | destination's second staff hidden in the active layout | the hidden staff still counts in the staff offsets and receives its fragment staff | R-099 (1) |
+| P-53 | system items | fragment with a rehearsal mark pasted where the destination has one at the same place | the destination's mark is replaced, not doubled `[confirm]` | R-099 (6) |
+| P-54 | lists | three dynamics and a hairpin copied, one event selected | items placed at the same relative offsets from it; an event-level item whose relative onset has no event is skipped and reported | R-104 |
+| P-55 | lists | one accent copied, pasted on notes of which some have a marcato | the exclusive-group rule applies on each host | R-104, R-094 |
+| P-56 | modes | Paste special with categories "dynamics and hairpins" and "slurs" only | only those items pasted; notes unchanged | R-102 |
+| P-57 | modes | `mergeChords` where a destination host already has a staccato and the pasted event has one | no second staccato | R-102 |
+| P-58 | links | Cut of a range holding the leader but not every follower of a link group | the removed passage leaves the group (leader promotion as SPEC-021-R-188); the fragment carries no link; pasting it makes ordinary music | R-106 |
+| P-59 | links | Cut of a whole link group, pasted into **another** document | ordinary music, no link | R-106 |
+| P-60 | staff items | fragment containing a local clef change and a local key change | pasted at the same relative positions on the destination staff `[confirm]` | R-096 |
+| P-61 | staff kinds | slash notes pasted onto a percussion staff and a pitched staff | pasted on both | R-101 (M INV-020) |
+| P-62 | instances | P-10 and P-24 repeated between two running instances (private flavour through the fake system clipboard) | results equal to the same-instance results | R-105, R-016 |
