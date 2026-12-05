@@ -60,3 +60,4 @@
 - **Implementation gate (handoff §4 step 8):** SPEC-001, SPEC-002, SPEC-900 and SPEC-901 are now all at least Reviewed (agent). **Still required: the owner's review of SPEC-001.** No program code until then.
 - [ ] R9 (review of SPEC-023): running. SPEC-141: running. SPEC-906 (provenance and similarity scan, needed by M01; ROADMAP order 4a): running.
 - [ ] Queued after these: one fresh agent to apply the small cross-spec follow-ups the reviews named (reference-score names in SPEC-001, SPEC-010, SPEC-020, SPEC-021, SPEC-901, BENCH-T; R-008's "SPEC-09x"; the other items listed above), then reviews of SPEC-141 and SPEC-906, then ROADMAP §3 from SPEC-012.
+- [x] SPEC-141 v0.1 (Draft): linked passages (A-SPEC-141). Review R10 running.
