@@ -36,6 +36,7 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-29 | **Linked passages: new triplets or grace notes in the leader** (SPEC-021 Q-21-25; review R5): when a follower with its own pitches has no notes for them | refuse the change (as in the version you tested) · add them with guessed pitches marked for checking | refuse (R-233) | SPEC-141 |
 | DN-30 | **Dotted notes across the middle of a 4/4 bar** (SPEC-021 Q-21-09): a dotted quarter or dotted half starting on beat 2 | one note, as many jazz and pop charts do · tied at the middle of the bar | tied, with a preference to switch | SPEC-021 rhythm writing |
 | DN-31 | **New notes in a follower passage** (SPEC-021 Q-21-13, amended by R5): the proposed "guessed pitch, marked for checking" differs from the "never guessed" behaviour you tested | guessed and marked · never guessed | guessed and marked | SPEC-141 |
+| DN-32 | **A save that fails while closing or quitting** (SPEC-002 Q-07; review R6): cancel the close and keep the score open with your changes? | yes · no | yes | SPEC-002, SPEC-010 |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 
