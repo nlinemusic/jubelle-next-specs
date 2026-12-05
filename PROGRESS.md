@@ -42,7 +42,7 @@
 - [x] R6: SPEC-002 v0.2 **Reviewed (agent)** (13 Majors fixed; 19 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean). LR-17 (hazard-pointer patent status) added for the owner.
 - [x] R3: SPEC-010 v0.3 **Reviewed (agent)** (13 Majors fixed, including R4's SPEC-010-side items; 30 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean). SPEC-010 and SPEC-020 now agree on every interface point.
 - [x] R5: SPEC-021 v0.3 **Reviewed (agent)** (1 Blocker and 11 Majors fixed; 20 Minors open). Copied to `jubelle-next/specs/approved/` (guard clean).
-- [ ] SPEC-900 (performance budgets): running.
+- [x] SPEC-900 v0.1 (Draft): performance budgets written (A-SPEC-900). Review R8 running; it must settle the reference-score naming (RD-1 vs ORCH-40×300) across BENCH-T, SPEC-010, SPEC-020, SPEC-021 and SPEC-901.
 - [x] SPEC-901 v0.1 (Draft): test strategy written (A-SPEC-901). Review R7 running.
 - [ ] SPEC-023 (selection, clipboard, Find and Select): running.
 - [ ] Small follow-ups owed by other specs (from R3, R4): SPEC-001 m13 and R-008's "SPEC-09x"; SPEC-020 R-77 case, §1.2's SPEC-011 mention, R-133's write-through doubt (C-25); SPEC-010-R-31 to name the `editing` member of clipboard fragments; SPEC-020-R-23 merge row for Properties edits, and I-6/I-7 marked answered; SPEC-001 to allow an event to change between chord, rest and space keeping its ID (C-21-15); ARCH-R-19's recovery wording; register ZIP, hashing and build-time tools in `DEPENDENCIES.md`; from R6: SPEC-010-R-41/R-72 notifications "posted to the editing context", SPEC-010-R-50 failed save cancels the close, SPEC-020-R-59 digest records in a background job.
