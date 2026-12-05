@@ -55,3 +55,8 @@
 - [ ] SPEC-023, R7 (review of SPEC-901) and R8 (review of SPEC-900) were interrupted at the 5-hour usage limit on 4 Dec (~21:30 CT; SPEC-023 had 808 lines saved, the reviewers nothing yet). All three resumed 5 Dec 14:05 CT.
 - [x] SPEC-023 v0.1 (Draft): selection, clipboard, Find and Select (A-SPEC-023). Needs a review later.
 - [ ] SPEC-141 (linked passages): running.
+- [x] R7: SPEC-901 v0.2 **Reviewed (agent)** (1 Blocker on owner-score privacy and 11 Majors fixed). Copied to `specs/approved/`. DN-33..DN-35 added.
+- [x] R8: SPEC-900 v0.2 **Reviewed (agent)** (1 Blocker on reference-score naming and 11 Majors fixed). Copied to `specs/approved/`. DN-36, DN-37 added.
+- **Implementation gate (handoff §4 step 8):** SPEC-001, SPEC-002, SPEC-900 and SPEC-901 are now all at least Reviewed (agent). **Still required: the owner's review of SPEC-001.** No program code until then.
+- [ ] R9 (review of SPEC-023): running. SPEC-141: running. SPEC-906 (provenance and similarity scan, needed by M01; ROADMAP order 4a): running.
+- [ ] Queued after these: one fresh agent to apply the small cross-spec follow-ups the reviews named (reference-score names in SPEC-001, SPEC-010, SPEC-020, SPEC-021, SPEC-901, BENCH-T; R-008's "SPEC-09x"; the other items listed above), then reviews of SPEC-141 and SPEC-906, then ROADMAP §3 from SPEC-012.
