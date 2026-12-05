@@ -33,6 +33,9 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-26 | **Undo history after saving** (review R4, m15): the inventory (NOT-057) says history is "optionally kept after saving". SPEC-020 keeps it across a save always, and treats keeping it across close and reopen as the option (SPEC-020 Q-01) | as listed | SPEC-020's reading (follows ARCH-R-15) | — |
 | DN-27 | **Order at start-up** (review R4, m14): when the recovery window and the crash-report offer are both due, which comes first? | recovery first · crash report first | recovery first | — |
 | DN-28 | **A physical test machine for the power-cut test** (SPEC-010 T-47, C-27; review R3): if virtual machines can't simulate a real power cut reliably, buying a machine is needed | **may cost money** | none: try virtual machines first | M03 file-format work |
+| DN-29 | **Linked passages: new triplets or grace notes in the leader** (SPEC-021 Q-21-25; review R5): when a follower with its own pitches has no notes for them | refuse the change (as in the version you tested) · add them with guessed pitches marked for checking | refuse (R-233) | SPEC-141 |
+| DN-30 | **Dotted notes across the middle of a 4/4 bar** (SPEC-021 Q-21-09): a dotted quarter or dotted half starting on beat 2 | one note, as many jazz and pop charts do · tied at the middle of the bar | tied, with a preference to switch | SPEC-021 rhythm writing |
+| DN-31 | **New notes in a follower passage** (SPEC-021 Q-21-13, amended by R5): the proposed "guessed pitch, marked for checking" differs from the "never guessed" behaviour you tested | guessed and marked · never guessed | guessed and marked | SPEC-141 |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 
