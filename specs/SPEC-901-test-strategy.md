@@ -4,12 +4,12 @@
 |---|---|
 | ID | SPEC-901 |
 | Title | Test strategy, test corpus and golden formats: test layers, the test register and traceability, harnesses and test doubles, golden-file formats and comparison tolerances, golden review and update, fault injection, fuzzing, coverage, flaky tests, UI, installer and platform-parity testing, the owner's hands-on checklists and judgement sessions, CI tiers and gates, and the rule that nothing is called "passed" unless it was run |
-| Status | **Draft** |
-| Version | 0.1 |
-| Date | 4 Dec 2026 |
+| Status | **Reviewed (agent)** (not yet approved by the owner) |
+| Version | 0.2 |
+| Date | 4 Dec 2026 (0.1); 5 Dec 2026 (0.2, after review R7) |
 | Authoring session | `sessions/2026-12-01-A-SPEC-901-test-strategy.prompt.md` (prompt of 1 Dec, first used on 4 Dec with the coordinator's launch note), fresh specification agent, environment ENV-A |
-| Reviewers | none yet (an agent review is required before "Reviewed (agent)") |
-| Depends on | `architecture/ARCHITECTURE.md` v0.3 and `architecture/BENCHMARKS-AND-TESTING.md` v0.3 (Reviewed (agent)); `ROADMAP.md` v0.3 (Reviewed (agent)); SPEC-001 v0.2, SPEC-010 v0.3, SPEC-020 v0.3, SPEC-021 v0.3 (Reviewed (agent)); SPEC-002 v0.1 (**Draft**, under review R6: every dependency on it is `[confirm]`); SPEC-900 (being written in parallel: every dependency on it is `[confirm]`); SPEC-906 (provenance and similarity scan; not yet written: `[confirm]`) |
+| Reviewers | R7 (`sessions/2026-12-04-R7-review-SPEC-901.prompt.md`), fresh agent; review in `reviews/SPEC-901-review-R7.md`. 1 Blocker and 11 Major findings, all applied in 0.2; Minor findings m1–m6, m8, m13, m15, m17 applied; the others open (§11.3) |
+| Depends on | `architecture/ARCHITECTURE.md` v0.3 and `architecture/BENCHMARKS-AND-TESTING.md` v0.3 (Reviewed (agent)); `ROADMAP.md` v0.3 (Reviewed (agent)); SPEC-001 v0.2, SPEC-010 v0.3, SPEC-020 v0.3, SPEC-021 v0.3 (Reviewed (agent)); SPEC-002 v0.2 (Reviewed (agent), after review R6; *0.2: v0.1 of this spec was written against SPEC-002 v0.1 Draft*; `[confirm]` is kept only where SPEC-002 itself keeps one); SPEC-900 v0.1 (**Draft**, under review R8: every dependency on it is `[confirm]`); SPEC-906 (provenance and similarity scan; not yet written: `[confirm]`) |
 | Refines | `architecture/BENCHMARKS-AND-TESTING.md` (BENCH-T) §2, §3, §4 and §5. BENCH-T §1 (benchmark plan) and §3.7 (performance gates) are refined by SPEC-900; this specification only says how performance tests are *reported* (§5.14). Appendix B lists, item by item, what is kept, refined or changed. |
 | Inventory items covered | **Primary (test obligations and rules):** FIL-018 (representative corpus and regression suite), FIL-052 (MusicXML round-trip tests, test side), FIL-048 (Noteflight exports, test side), APP-138 (no command disappears), APP-155 (proofread tests: one score per check, a clean score with zero findings), APP-148 (performance test scores, shared with SPEC-900), APP-124 and APP-125 (Big Band template judged on real music and measured), APP-040 and FIL-040 (checked at 100 %, 150 % and 200 % scaling, test side), ENG-101 (owner's visual review of printed parts), ENG-102 (font compatibility test), ENG-112 (engraving regression tests against reference images per font and per template), PLY-093 (glissando checks with whole, dotted, tied and tuplet notes, test side), PLY-110 (WAV-against-MP4 comparison), PLY-119 (no plug-in format called compatible until built and tested), PLY-128 (swing at 80–240 bpm then A/B listening), PLY-138 (the owner's listening test), ARR-073 (Big Band Harmony test material), CND-059 to CND-065 (condensing test obligations), COM-039 (no release before verification and the owner's approval, test side), COM-043 (hands-on checklist; status audit; verification in separate steps), COM-045 (honesty rules: tests never weakened), COM-015 (the "tests" part of provenance records). **Regression guards:** BUG-001 (swing), BUG-002 (squished symbols), BUG-003 and BUG-007 (templates), BUG-004 (Report a Bug), BUG-018 (no "Made with…" screen), BUG-020 (clipped export settings), BUG-024 to BUG-028 (export limiter, dither, clipping, repeatability, limiter latency). **Test side of:** FIL-044 to FIL-047, APP-064 (coexistence, verified with negative controls), COM-024 (uninstaller keeps user data), APP-033 and APP-110 (benchmarks and baselines; the protocol is SPEC-900). |
 | Companion documents | `architecture/BENCHMARKS-AND-TESTING.md`; SPEC-900 (performance budgets and benchmark protocol); SPEC-906 (provenance records and similarity scan); SPEC-905 (platform parity checklist, M21) |
@@ -24,12 +24,12 @@ The main choices, and why:
 1. **Nothing is called "passed" unless it was actually run.** Every test result is recorded with the exact build, the computer (Windows or Mac) and the date. If a test was not run, the report says "not run", never "should work". You will always see the counts: how many tests ran, passed, failed and were skipped, on each platform.
 2. **Progress is reported in your four steps:** code written → our automatic tests → builds → your hands-on test. A feature is **done only when you confirm it**. An agent can never tick a box on your checklist, and a "Fail" from you can only be closed by you.
 3. **Many kinds of automatic tests,** each catching a different kind of problem: small checks of each part; thousands of random edits checked against the rules of the score (and against Undo); "golden" comparisons that show exactly what moved on a page ("the stem of this note moved a quarter of a space"); picture comparisons of whole pages; sound comparisons; crash tests that kill the program in the middle of saving thousands of times; and "fuzzing", which feeds the file readers millions of damaged files to make sure a bad file can never crash Jubelle.
-4. **The test music is clean.** It comes from: music we write ourselves for the tests; music our generator creates (for example a 40-staff, 300-bar orchestral score); and public-domain music that we type in ourselves from old editions. **Nothing from MuseScore or any other notation program's files, demos or test sets is ever used.** **Your own scores stay on your computer**, are never put in any repository or sent anywhere, and are used only with your permission, for the uses you name.
+4. **The test music is clean.** It comes from: music we write ourselves for the tests; music our generator creates (for example a 40-staff, 300-bar orchestral score); and public-domain music that we type in ourselves from old editions. **Nothing from MuseScore or any other notation program's files, demos or test sets is ever used.** **Your own scores stay on your computer**, are never put in any repository or sent anywhere, and are used only with your permission, for the uses you name. The same applies to anything made from them (a page picture, a short excerpt that shows a problem): it stays on your computer unless you say otherwise, and if we need a test case for a problem found in your score, we write a new one from a description of the problem, without copying your music.
 5. **Your checklists keep your format:** where to find the feature, what to do, what you should see, what would mean something is wrong, a Pass/Fail box and space for notes. The most important work comes first (create, save, reopen), and a test that depends on an earlier one says so. No developer commands, ever.
 6. **Your ears and eyes decide** for swing, sound, Big Band Harmony and engraving. Automatic measurements help us find problems before you see them, but they never overrule your verdict.
 7. **Tests are never weakened to make a change pass.** If an expected result has to change (for example because the engraving got better), the change is shown as before-and-after pictures, explained in writing, reviewed, and shown to you if it affects your music.
 
-What we need from you is in §11.1: mainly the testing budget (a test computer or paid build minutes), whether your scores may be used in automatic tests on your own machine, and how you would like listening tests run.
+What we need from you is in §11.1: mainly the testing budget (a test computer, paid build minutes or other items that cost money, Q-901-01 and Q-901-12), whether your scores may be used in automatic tests on your own machine and who runs those checks (Q-901-02, Q-901-11), and how you would like listening tests run.
 
 ---
 
@@ -63,6 +63,7 @@ What we need from you is in §11.1: mainly the testing budget (a test computer o
    - 5.22 CI tiers, gates and budget
    - 5.23 Build checks and static tooling
    - 5.24 Test-tool dependencies
+   - 5.25 Owner privacy in practice, costs and claims (added in 0.2, review R7)
 6. Invariants of the test system
 7. Operations and behaviours (workflows, including errors)
 8. Performance and quality targets
@@ -116,7 +117,7 @@ This specification defines, for the whole product (engine, application, commerci
 - `condensing-requirements.md`: "Test obligations" 1–7.
 - `big-band-harmony-requirements.md` §1 (testing material; "The owner's listening decides musical quality").
 
-**Project documents (this repository):** `CLEANROOM.md`; `architecture/ARCHITECTURE.md` v0.3 (P4 determinism, P5 testability, ARCH-R-01 to ARCH-R-03, ARCH-R-13, ARCH-R-16 to ARCH-R-29, ARCH-R-34, ARCH-R-44, ARCH-R-57 to ARCH-R-64, §12.2 build and CI, §15); `architecture/BENCHMARKS-AND-TESTING.md` v0.3 (BT-R-01 to BT-R-07, §2 to §6); `ROADMAP.md` v0.3 (milestone exit criteria and owner checks, §3 catalogue, §8 contradictions); `DECISIONS.md` (D-009 numbering; DN-16, DN-28); `DEPENDENCIES.md` (D-03, policy items 1–5); `LEGAL_RISKS.md` (LR-01, LR-03, LR-06, LR-16); `FEATURE_INVENTORY.md` Draft 1; `BACKLOG_CURRENT_JUBELLE.md`; SPEC-001 v0.2 (§7 invariants, R-168 to R-186, R-189 reference documents, R-199 to R-218 test obligations, R-208 canonical equality and dump); SPEC-002 v0.1 Draft (R-91 build flavours, R-94 to R-97, R-115 to R-128 determinism classes D1–D3, R-T01 to R-T24, C-10, C-18); SPEC-010 v0.3 (§8 targets, §9 T-01 to T-58, R-23, R-24); SPEC-020 v0.3 (§10 targets, §11 R-100 to R-135); SPEC-021 v0.3 (§22, §23 R-220 to R-230, INV-01 to INV-12).
+**Project documents (this repository):** `CLEANROOM.md`; `architecture/ARCHITECTURE.md` v0.3 (P4 determinism, P5 testability, ARCH-R-01 to ARCH-R-03, ARCH-R-13, ARCH-R-16 to ARCH-R-29, ARCH-R-34, ARCH-R-44, ARCH-R-57 to ARCH-R-64, §12.2 build and CI, §15); `architecture/BENCHMARKS-AND-TESTING.md` v0.3 (BT-R-01 to BT-R-07, §2 to §6); `ROADMAP.md` v0.3 (milestone exit criteria and owner checks, §3 catalogue, §8 contradictions); `DECISIONS.md` (D-009 numbering; DN-16, DN-28); `DEPENDENCIES.md` (D-03, policy items 1–5); `LEGAL_RISKS.md` (LR-01, LR-03, LR-06, LR-16); `FEATURE_INVENTORY.md` Draft 1; `BACKLOG_CURRENT_JUBELLE.md`; SPEC-001 v0.2 (§7 invariants, R-168 to R-186, R-189 reference documents, R-199 to R-218 test obligations, R-208 canonical equality and dump); SPEC-002 v0.2, Reviewed (agent) (R-48, R-91 build flavours, R-94 to R-97, R-115 to R-128 determinism classes D1–D3, R-185 canonical comparison form, R-186 seeded test executor, R-T01 to R-T29, C-10, C-18); SPEC-900 v0.1 Draft (R-05 machine register, R-17, R-18 alias rule, R-77, R-81, X-04); SPEC-010 v0.3 (§8 targets, §9 T-01 to T-58, R-23, R-24); SPEC-020 v0.3 (§10 targets, §11 R-100 to R-135); SPEC-021 v0.3 (§22, §23 R-220 to R-230, INV-01 to INV-12).
 
 **Public literature and standards (cited by title; no text copied):**
 - K. Claessen and J. Hughes, "QuickCheck: a lightweight tool for random testing of Haskell programs", ICFP 2000 (property-based testing with shrinking).
@@ -174,13 +175,14 @@ Black-box knowledge of other programs is not used in this specification, except 
 | **Golden** | a stored expected output (§5.9, §5.10). Its **kind** is `characterisation`, `verified` or `owner-reviewed`. |
 | **Bless** | the explicit, reviewed act of accepting new golden outputs (§5.9.3). |
 | **Oracle** | an independent way of computing the expected result (a reference implementation, a from-scratch recomputation, a rule checker). |
-| **Determinism class** | D1, D2, D3 as defined in SPEC-002-R-115 `[confirm]` (SPEC-002 is Draft). |
+| **Determinism class** | D1, D2, D3 as defined in SPEC-002-R-115, judged on each output's canonical comparison form (SPEC-002-R-185; SPEC-901-R-158). |
 | **Corpus item** | one test document or file, with a manifest entry (§5.19). Tiers C1 to C7. |
-| **Reference documents** | RD-1 to RD-4 (SPEC-001-R-189) and the BENCH-T generated documents (ORCH-40×300, BB-18×200, …). Both are C2 corpus items with distinct IDs (§5.19.2; Appendix C, X-01). |
+| **Reference documents** | RD-1 to RD-4 (SPEC-001-R-189) and the BENCH-T generated documents (ORCH-40×300, BB-18×200, …). Each generated document has one canonical ID fixed by SPEC-900; other names are aliases in its manifest entry (*0.2, review R7 F-08*; R-119; Appendix C, X-01). |
 | **Flaky test** | a test that has produced both `passed` and `failed` on the same build and inputs (§5.21). |
 | **Environment-sensitive test** | a test whose outcome may depend on the machine's state (UI automation, real audio devices, installers in VMs, wall-clock timing). Only these may be retried (§5.21). |
 | **Owner check** | a hands-on checklist item, a listening session or a visual review performed by the owner (§5.18). |
 | **Scenario script** | the plain-text format for a sequence of commands with checkpoints (§5.4.2). |
+| **C1-derived material** | anything produced from a C1 file: minimised cases, reproductions, dumps, goldens, images, diff reports, logs or messages with musical locations, excerpts (*0.2*; R-154). It is treated as C1. |
 | **Musical location** | a position given as flow, bar number (as displayed), beat, staff (by instrument name) and voice; used in every failure message and diff report. |
 
 ---
@@ -208,7 +210,7 @@ Black-box knowledge of other programs is not used in this specification, except 
 4. a requirement whose only tests are skipped, quarantined or `not run` is **not verified**;
 5. a feature is **done** only when the owner has confirmed it in a hands-on check (FB §U); until then its best status is "built, tested, awaiting owner" (ROADMAP §1 item 2).
 
-**SPEC-901-R-03 Result record.** Every result record MUST contain: test ID; the requirement IDs it covers (from the register); the commit (full hash) and whether the working tree was clean; build flavour (SPEC-002-R-91 `[confirm]`); platform (OS name and build, processor architecture, machine identifier; "Linux" is a platform of its own); toolchain versions; corpus version and golden-set version (§5.9.2); random seeds; start time (UTC) and duration; status; number of cases executed (for property, fuzz and fault-injection tests: the actual count, not the configured one); the runner (CI job ID or local machine name and session); and a pointer to the log and artefacts. Records are append-only.
+**SPEC-901-R-03 Result record.** Every result record MUST contain: test ID; the requirement IDs it covers (from the register); the commit (full hash) and whether the working tree was clean; build flavour (SPEC-002-R-91); platform (OS name and build, processor architecture, machine identifier; "Linux" is a platform of its own); toolchain versions; corpus version and golden-set version (§5.9.2); random seeds; start time (UTC) and duration; status; number of cases executed (for property, fuzz and fault-injection tests: the actual count, not the configured one); the runner (CI job ID or local machine name and session); and a pointer to the log and artefacts. Records are append-only.
 
 **SPEC-901-R-04 Aggregation.** A suite, a requirement or a milestone is reported with **counts per platform**: run, passed, failed, error, skipped, not run, blocked, quarantined. A summary MUST NOT say "all green" or "all tests pass" when any count other than `passed` is non-zero; it MUST list the non-passing items by name. Property, fuzz and fault-injection totals are reported as cases executed against cases required.
 
@@ -264,7 +266,7 @@ Black-box knowledge of other programs is not used in this specification, except 
 **SPEC-901-R-16 Requirement status audit.** A tool MUST produce, for any build, the **status audit** that FB §V and M22 require: for every inventory ID → its requirement IDs → their tests → the latest result per platform (§5.1 statuses) → the owner's latest checklist result for that inventory ID. Its plain-language form for the owner lists each inventory item as one of: *not started*, *built, not tested*, *tested automatically (Windows / Mac)*, *awaiting your hands-on test*, *you confirmed it (date, build)*, *you reported a problem (date)*. The audit MUST follow SPEC-901-R-02: an item with any unverified requirement is never shown as "tested automatically".
 
 ### 5.4 Harnesses, scenario scripts and test doubles
-*Covers ARCH-R-03, ARCH P5; BENCH-T §3; SPEC-002-R-48 `[confirm]`; SPEC-010 T-36; SPEC-020-R-100, R-127 item 14.*
+*Covers ARCH-R-03, ARCH P5; BENCH-T §3; SPEC-002-R-48; SPEC-010 T-36; SPEC-020-R-100, R-127 item 14.*
 
 #### 5.4.1 The command-line driver
 **SPEC-901-R-17** `jubelle-cli` (ARCH-R-03) MUST be the driver for every L5–L8 golden test and every engine benchmark, so that each test can be re-run by one command line from the result record. Its outputs used as goldens (dumps, exports) MUST be D1 or D2 as §5.10 says. It MUST accept: a corpus item or scenario script; options (flavour-independent); seeds; and an output directory; and MUST write nothing outside it.
@@ -291,7 +293,7 @@ expect model: same as input
 Each `do:` names a command ID of the command registry (SPEC-021 R-001 `[confirm]` naming; SPEC-090 for application commands) with its parameters; each `expect` names a golden (§5.10) or an inline value. A random property-test failure, once shrunk, MUST be written out as a scenario script (§5.6) so that it reads as a short musical story.
 
 #### 5.4.3 Deterministic execution and virtual time
-**SPEC-901-R-19** Functional tests (all layers except L11, L12 and the timing parts of L13, L14) MUST NOT depend on wall-clock time, sleeps, real thread interleavings or the machine's load. They MUST use the runtime's **deterministic test executor** and a **virtual clock** (SPEC-002-R-48 and R-67 `[confirm]`): time advances only when the test says so, and the interleaving of jobs is chosen by a seed. A test that needs real time is environment-sensitive by definition and is labelled so.
+**SPEC-901-R-19** Functional tests (all layers except L11, L12 and the timing parts of L13, L14) MUST NOT depend on wall-clock time, sleeps, real thread interleavings or the machine's load. They MUST use the runtime's **deterministic test executor** and a **virtual clock** (SPEC-002-R-48 and R-67): time advances only when the test says so, and the interleaving of jobs is chosen by a seed. A test that needs real time is environment-sensitive by definition and is labelled so.
 
 #### 5.4.4 Test doubles
 **SPEC-901-R-20** The following shared test doubles MUST exist, each with its own tests (§9), in the test tree only:
@@ -319,9 +321,9 @@ Each `do:` names a command ID of the command registry (SPEC-021 R-001 `[confirm]
 
 **SPEC-901-R-22** Every module MUST have L1 tests for its public contract, including every documented error code and its plain-language message. Each primitive and each value type has the exhaustive tests SPEC-001-R-199 and R-200 require.
 
-**SPEC-901-R-23 Negative invariant tests.** For every invariant of every specification (SPEC-001-INV-xx, SPEC-010-INV-xx, SPEC-020-INV-xx, SPEC-021-INV-xx, SPEC-002-RINV-xx), at least one test MUST construct a violation and check that it is rejected or detected with the error naming that invariant (SPEC-001-R-205). An invariant without a negative test fails the completeness check (§5.3).
+**SPEC-901-R-23 Negative invariant tests.** For every invariant of every specification (SPEC-001-INV-xx, SPEC-010-INV-xx, SPEC-020-INV-xx, SPEC-021-INV-xx, SPEC-002-RINV-xx), at least one test MUST construct a violation and check that it is **rejected** (for invariants enforced by transactions: the transaction is refused with `E-INVARIANT` naming that invariant, SPEC-001-R-205) or **detected** with an error naming the invariant (only for invariants checked at load, by a validator or by recovery, e.g. SPEC-010 and SPEC-020 file-level invariants) (*0.2, review R7 m1*). An invariant without a negative test fails the completeness check (§5.3).
 
-**SPEC-901-R-24 One plain-language deny-list.** The forbidden-term lists of SPEC-020-R-112 and SPEC-021-R-229 MUST be maintained as **one** shared list (with the union of their terms: journal, checksum, CRC, checkpoint, transaction, segment, snapshot, record, node, ID, hash, primitive, voice stream, fragment, and later additions), used by one **message test** over the whole message catalogue (golden G12, §5.10.12). The test also checks: no internal identifiers, no file paths of the user, a musical location where the message is about music, and a suggestion where the owning specification gives one. Additions to the list are not weakening; removals are (SPEC-901-R-09).
+**SPEC-901-R-24 One plain-language deny-list file, with scopes** (*0.2, review R7 F-07: v0.1 applied the union of the lists to every message, which changed the owning specifications' scope and would fail correct messages such as "Record tempo"*). The forbidden terms of SPEC-020-R-112 (journal, checksum, CRC, checkpoint, transaction, segment, snapshot, record, node, ID, hash) and SPEC-021-R-229 (transaction, primitive, ID, voice stream, fragment, segment, …) MUST be kept in **one** shared list file used by one **message test** over the message catalogue (golden G12, §5.10.12). Each entry carries the **scope** its owning specification gives it (SPEC-020's terms: recovery, journal and undo-failure messages; SPEC-021's terms: editing reason codes and partial-completion reports; a term is global only where an owning specification says so, e.g. "ID" through SPEC-001-R-158 and SPEC-021-R-229). Matching is whole-word and case-insensitive; a reviewed **allowlist** keeps musical and interface words that the product must use (e.g. "Record", "recorded tempo", "re-record"). The test also checks: no internal identifiers, no file paths of the user, a musical location where the message is about music, and a suggestion where the owning specification gives one. Additions of terms are not weakening; removals, narrowed scopes and allowlist additions are (SPEC-901-R-09) and need a reviewer. Checklists (R-107) use the union of all scopes, since the owner reads them.
 
 ### 5.6 Property-based, metamorphic and oracle tests
 *Covers SPEC-001-R-201, R-202, R-218; SPEC-010 T-02, T-37; SPEC-020-R-100 to R-102; SPEC-021-R-222, R-223, R-225; BENCH-T §3.2; CR obligations 2, 4, 5 (CND-060, CND-062, CND-063); ROADMAP M01, M02 exit criteria.*
@@ -331,9 +333,9 @@ Each `do:` names a command ID of the command registry (SPEC-021 R-001 `[confirm]
 2. **command sequences** drawn from **every** command ID of SPEC-021 and the other editing specifications, plus undo, redo, jumps, saves, failed saves, crashes and checkpoints as SPEC-020-R-101 lists;
 3. **shrinking** that reduces a failing case to a minimal document and sequence (Claessen and Hughes);
 4. a **coverage report** per run: which command IDs, object kinds and invariants were exercised; a command or object kind not exercised fails the run (SPEC-020-R-102; SPEC-021-R-222).
-Generators are deterministic functions of their seed (SPEC-002-R-121 `[confirm]`: SplitMix64 or the algorithm SPEC-002 fixes).
+Generators are deterministic functions of their seed (SPEC-002-R-121 and R-186: SplitMix64).
 
-**SPEC-901-R-26 Seeds and replay.** Every property run MUST record its master seed and each failing case's seed; the result record gives one command line that replays the failure. A shrunk failure MUST be saved as a scenario script plus its input document into corpus tier **C7** (regression cases) and run in every later PR gate (§5.19).
+**SPEC-901-R-26 Seeds and replay.** Every property run MUST record its master seed and each failing case's seed; the result record gives one command line that replays the failure. A shrunk failure MUST be saved as a scenario script plus its input document into corpus tier **C7** (regression cases) and run in every later PR gate (§5.19), **unless it is C1-derived** (R-154): then it stays on the owner's machine, and a committed regression case is re-authored as R-154 says (*0.2, review R7 F-01*). Property and fuzz runs whose results may be committed are seeded only from C2 to C7.
 
 **SPEC-901-R-27 Case counts.** The minimum case counts are those of the owning specifications, collected here (they are not changed by this spec):
 
@@ -344,7 +346,7 @@ Generators are deterministic functions of their seed (SPEC-002-R-121 `[confirm]`
 | History against the oracle: sequences of 10,000 actions | ≥ 100 sequences | ≥ 10,000 sequences | as nightly | SPEC-020-R-101 |
 | Editing commands with INV-01 to INV-12 | ≥ 10,000 | ≥ 1,000,000 (0 failures; SPEC-021-R-220 (a)) | as nightly | SPEC-021-R-222 |
 | Schedule exploration (seeds with random cancellations) | ≥ 1,000 seeds | ≥ 100,000 | as nightly | SPEC-002 R-T04 `[confirm]` |
-| Incremental = from scratch (layout, condensing, playback preparation, change summaries) | every 100th operation of the above, and ≥ 1,000 dedicated cases | ≥ 100,000 | as nightly | SPEC-002-R-94 `[confirm]`; SPEC-001-R-202; BENCH-T §3.2; CND-063 |
+| Incremental = from scratch (layout, condensing, playback preparation, change summaries) | every 100th operation of the above, and ≥ 1,000 dedicated cases | ≥ 100,000 | as nightly | SPEC-002-R-94; SPEC-001-R-202; BENCH-T §3.2; CND-063 |
 
 These counts carry the `[confirm]` their sources carry about CI cost (FB §V). If a PR-tier count does not fit the PR time budget (§8), it MUST NOT be lowered silently: the coordinator records the decision in `DECISIONS.md` (moving the count to NIGHTLY while keeping a PR smoke count of at least 1,000 cases), and the owner is told in the next progress report (SPEC-901-R-09).
 
@@ -365,16 +367,18 @@ These counts carry the `[confirm]` their sources carry about CI cost (FB §V). I
 ### 5.7 Concurrency and determinism tests
 *Covers SPEC-001-R-203; SPEC-002 R-T01 to R-T06, R-T11, R-T12; ARCH-R-26, ARCH-R-64; BENCH-T §3.3 ("display-list goldens must be identical across OSes").*
 
-**SPEC-901-R-30 Sanitizers.** The L1–L6 suites MUST run nightly in the address-and-undefined-behaviour sanitizer build and, separately, in the thread-sanitizer build (SPEC-002-R-91, R-T03 `[confirm]`), with zero reports. A suppression is allowed only for third-party code, each with a reason in the register.
+**SPEC-901-R-30 Sanitizers.** The L1–L6 suites MUST run nightly in the address-and-undefined-behaviour sanitizer build and, separately, in the thread-sanitizer build (SPEC-002-R-91, R-T03), with zero reports. A suppression is allowed only for third-party code, each with a reason in the register.
 
-**SPEC-901-R-31 D1 cross-platform comparison.** Each NIGHTLY run MUST produce the **D1 artefact set** — G1 dumps, G3 and G3a dumps, G5 dumps, G6 MIDI and MusicXML bytes, native file bytes (SPEC-010 T-03) and G10 analysis dumps — for the D1 corpus set (all of C4, C2's small documents, RD-4, and a C3 sample) on Windows x86-64, macOS arm64 and macOS x86-64 `[confirm]` (§5.17), in the Release and Test flavours, with worker counts 1, 2, 4, 8 and 64 and in at least three locales and two time zones (SPEC-002 R-T11 `[confirm]`). A comparison job MUST check that all of them are byte-identical. Any difference fails the run and is reported with the first differing line and its musical location.
+**SPEC-901-R-31 D1 cross-platform comparison** (SPEC-002 R-T11; *0.2, review R7 F-04, F-05*). Runs MUST produce the **D1 artefact set** — G1 dumps, G3 and G3a dumps, G5 dumps, G6 MIDI and MusicXML bytes, the **native content parts and content digest in their canonical comparison form** (SPEC-002-R-115, R-185; SPEC-010 T-03; R-158) and G10 analysis dumps — on Windows x86-64, macOS arm64 and macOS x86-64 (§5.17), and a comparison job MUST check that they are identical in their comparison forms (R-158). Any difference fails the run and is reported with the first differing line and its musical location.
+1. **Corpus.** The **full** C2, C3 and C4 D1 set (as SPEC-002 R-T11 names it) runs at every MILESTONE and RELEASE gate and at least **weekly**. A NIGHTLY run MAY use a smaller set (all of C4, C2's small documents, RD-4, and a rotating C3 sample covering all of C3 within the week) only once that reduction is recorded as a decision under R-27's mechanism; until then it is recorded as pending (`[confirm]` with SPEC-002 C-18; Appendix C, X-09).
+2. **Matrix.** The configurations form a **covering design**, not a full product: every platform × flavour pair (Release and Test) runs; each worker count of 1, 2, 4, 8 and 64 appears at least once per platform; each of at least three locales (with different decimal separators) and two time zones appears at least once per platform; the pairing rotates night by night. Every D1 output of every configuration is compared with every other.
 
-**SPEC-901-R-32 Single-threaded mode.** The complete engine suite MUST also run in the single-threaded build (ARCH-R-64; SPEC-002 R-T12 `[confirm]`) on both CI platforms, nightly, and its D1 artefacts join the comparison of R-31.
+**SPEC-901-R-32 Single-threaded mode.** The complete engine suite MUST also run in the single-threaded build (ARCH-R-64; SPEC-002 R-T12) on both CI platforms, nightly, and its D1 artefacts join the comparison of R-31.
 
 ### 5.8 Round-trip and compatibility tests
 *Covers FIL-052, FIL-048, FIL-018; SPEC-010 T-01 to T-08, T-37, T-53; SPEC-020-R-110; ROADMAP M03, M04 exit criteria; FB §AI ("PDF, MusicXML and MIDI export, then re-import").*
 
-**SPEC-901-R-33 Native.** SPEC-010 T-01 to T-08 run as written: canonical equality after save → load for every C2, C3, C4 item and RD-1 to RD-4; byte-identical re-save; identical bytes on Windows and macOS (SPEC-010 T-03 is part of R-31's comparison); every C5 file of every released format version opens and equals its stored expected model (G1); synthetic "newer" files preserve unknown data.
+**SPEC-901-R-33 Native.** SPEC-010 T-01 to T-08 run as written: canonical equality after save → load for every C2, C3, C4 item and RD-1 to RD-4; byte-identical re-save of the same snapshot with a fixed clock on one platform, identical content digest with different clocks, and identical content parts on Windows and macOS (SPEC-010 T-03, in its comparison form, R-158; part of R-31's comparison); every C5 file of every released format version opens and equals its stored expected model (G1); synthetic "newer" files preserve unknown data.
 
 **SPEC-901-R-34 MusicXML.** Round trips MUST be checked in both directions on C3, C4 and random documents restricted to the MusicXML-expressible subset (BENCH-T §3.2):
 1. *Jubelle → MusicXML → Jubelle*: canonical equality in ID-agnostic mode (§5.10.1), after removing data that SPEC-012 declares not representable in MusicXML (the list is SPEC-012's, `[confirm]`);
@@ -427,11 +431,11 @@ A golden's kind can only be raised by the recorded act it names; any change to i
 **SPEC-901-R-49 No bless on red.** Goldens MUST NOT be blessed from a build in which any L1–L5 test fails, so that a broken build cannot become the new expectation.
 
 ### 5.10 Golden formats
-*Covers SPEC-001-R-208 (canonical dump); BENCH-T §3.3, §3.4; ARCH-R-28; SPEC-002-R-115 `[confirm]`; SPEC-010-R-24; SPEC-021-R-221; PLY-110; FIL-044 to FIL-047; ENG-102.*
+*Covers SPEC-001-R-208 (canonical dump); BENCH-T §3.3, §3.4; ARCH-R-28; SPEC-002-R-115; SPEC-010-R-24; SPEC-021-R-221; PLY-110; FIL-044 to FIL-047; ENG-102.*
 
 General rules for every text golden:
 
-**SPEC-901-R-50** Text goldens MUST be UTF-8 without a byte-order mark, with LF line ends and a final LF; the first line names the format and its version (e.g. `jubelle-model-dump 1`); numbers are written locale-independently in shortest round-trip form (SPEC-002-R-120 `[confirm]`); exact rationals as `n/d` in lowest terms with a positive denominator (integers as `n`); strings as JSON string literals (quotes, backslashes and control characters escaped; every other character written as UTF-8 exactly as stored, with no Unicode normalisation, so that a normalisation bug in the product is visible); ordering rules are defined per format and never depend on hash-table order, memory addresses or completion order (SPEC-002-R-116 `[confirm]`). Each format has a **printer and a parser** in the test tree; `parse(print(x)) = x` is tested (§9).
+**SPEC-901-R-50** Text goldens MUST be UTF-8 without a byte-order mark, with LF line ends and a final LF; the first line names the format and its version (e.g. `jubelle-model-dump 1`); numbers are written locale-independently in shortest round-trip form (SPEC-002-R-120); exact rationals as `n/d` in lowest terms with a positive denominator (integers as `n`); strings as JSON string literals (quotes, backslashes and control characters escaped; every other character written as UTF-8 exactly as stored, with no Unicode normalisation, so that a normalisation bug in the product is visible); ordering rules are defined per format and never depend on hash-table order, memory addresses or completion order (SPEC-002-R-116). Each format has a **printer and a parser** in the test tree; `parse(print(x)) = x` is tested (§9).
 
 #### 5.10.1 G1: canonical model dump
 **SPEC-901-R-51** G1 is the "canonical, deterministic text dump of a document, independent of the file format" that SPEC-001-R-208 requires. Format:
@@ -449,7 +453,7 @@ Two **comparison modes**:
 **SPEC-901-R-52 G1m: musical listing (owner-facing view).** A second printer MUST render a document as a **musical listing** in plain musical terms, per flow, staff and bar: "Bar 12 · Trumpet in B♭ 1 · voice 1: E5 quarter (accent), rest eighth, F♯5 eighth (staccato) tied to bar 13". It is lossy, never used as a golden for comparison, and serves the ROADMAP M02 owner check ("a readable text listing of the music before and after each edit, in musical terms") and failure messages.
 
 #### 5.10.2 G2: command case
-**SPEC-901-R-53** A command case is a scenario script (§5.4.2) whose `expect` lines name G1 dumps (mode a or b), the selection after (by musical location), the undo label, the messages (by message key and parameters), and the state after `undo` and `redo`. SPEC-021-R-221's "at least one hand-built document per command ID" are G2 cases of kind `verified`.
+**SPEC-901-R-53** A command case is a scenario script (§5.4.2) whose `expect` lines name G1 dumps (mode a or b), the selection after (by musical location), the undo label, the messages (by message key and parameters), and the state after `undo` and `redo`. SPEC-021-R-221's "at least one hand-built document per command ID" are G2 cases of kind `verified`, with one case per failure reason code the command can produce and a case whose `layout: transposed` line runs it in a transposed layout (*0.2, review R7 m3*).
 
 #### 5.10.3 G3: display-list dump, and G3a: layout-decision dump
 **SPEC-901-R-54 G3** is the primary rendering golden (BENCH-T §3.3), one file per page of a layout:
@@ -475,7 +479,7 @@ Two **comparison modes**:
 2. measure its ink bounding box with coverage-weighted edges (sub-pixel);
 3. compare with the font's SMuFL bounding box × staff space: each edge within **1/100 staff space** (ROADMAP M05);
 4. compare the ink box's width-to-height ratio with the metric ratio: within **2 %** (this alone catches "squished" symbols regardless of size).
-The PDF path is checked by rasterising the exported PDF with the test PDF rasteriser (§5.24) at the same scale. These goldens are `verified` (the expected values come from the font's own metadata, not from our output).
+The PDF path is checked by rasterising the exported PDF with the test PDF rasteriser (§5.24) at the same scale. These goldens are `verified` (the expected values come from the font's own metadata, not from our output). The fonts are dependencies registered in `DEPENDENCIES.md` (D-09), taken from each font's own published release, never from a notation program's distribution (R-116); they are not corpus items (*0.2, review R7 m13*).
 
 #### 5.10.5 G5: performance-event dump
 **SPEC-901-R-59** The performance events that `perform` produces (ARCH-R-29) MUST be dumped as canonical text: a tempo-map section (segments with start in score time and in seconds, tempo, curve kind), then events sorted by (onset in seconds, instrument order, channel, pitch, kind, element ID): `N` notes with onset (seconds, shortest round-trip binary64), score position (bar:offset as rational), duration, pitch (MIDI number plus cents), velocity or dynamic level, articulation and technique tags, source element ID; `C` controller points; `B` pitch-bend curves as their breakpoints; `K` key switches; repeat-pass number. D1: identical on all platforms and thread counts.
@@ -483,7 +487,7 @@ The PDF path is checked by rasterising the exported PDF with the test PDF raster
 **SPEC-901-R-60 Derived playback measurements.** A measurement tool MUST compute from G5, for assertions: swing ratio per beat pair and its percentage form; onset offsets of each instrument against the ensemble grid (for role-aware feels); articulation length as a percentage of the written value; glissando start and arrival time against the next note's onset (PLY-093); fall and doit shapes. The tolerances come from the playback specifications (SPEC-061 for swing, `[confirm]`); until they exist, these measurements are recorded but not asserted, and swing is reported as "measured, not yet judged" (FB §Y: the owner's listening decides).
 
 #### 5.10.6 G6: MIDI and MusicXML outputs
-**SPEC-901-R-61** MIDI export bytes and MusicXML export bytes are D1 goldens (SPEC-002-R-115 `[confirm]`). Each has a readable companion dump for diffs: MIDI as a track and event list with delta times and absolute ticks; MusicXML as the normalised form of §5.10.7.
+**SPEC-901-R-61** MIDI export bytes and MusicXML export bytes are D1 goldens (SPEC-002-R-115). Each has a readable companion dump for diffs: MIDI as a track and event list with delta times and absolute ticks; MusicXML as the normalised form of §5.10.7.
 
 #### 5.10.7 Normalised MusicXML
 **SPEC-901-R-62** For round-trip comparison, MusicXML MUST be normalised by: parsing to an element tree; removing the encoding date and software lines and other volatile identification fields; sorting attributes; removing insignificant whitespace; converting every duration to an exact rational of a whole note so that different `divisions` values compare equal; expanding defaults that the MusicXML 4.0 specification defines; and restricting to the element subset SPEC-012 declares supported (`[confirm]` SPEC-012). Elements outside the subset are compared only as "present in the import report". The normaliser is ours, written from the public MusicXML 4.0 specification.
@@ -499,9 +503,9 @@ The PDF path is checked by rasterising the exported PDF with the test PDF raster
 5. repeat exports are identical (same PCM hash) on one platform (D2; FIL-047);
 6. limiter latency compensated: onsets of a click-track test score in the export are at their scheduled sample ± 1 sample (BUG-028).
 
-**SPEC-901-R-65 Stems.** For stem and drum-component exports (REQ §6): the sum of all stems equals the full mix within −90 dBFS peak difference when the mix bus has no non-linear processing (limiter off) `[confirm]` SPEC-073; each component appears in exactly one stem of a grouping (SPEC-001-INV-049); file names and folders as specified.
+**SPEC-901-R-65 Stems.** For stem and drum-component exports (REQ §6): the sum of all stems equals the full mix within −90 dBFS peak difference when the mix bus has no non-linear processing (limiter off) `[confirm]` SPEC-073; each component appears in at most one group (SPEC-001-INV-049) and every component in a group is exported in that group's stem (*0.2, review R7 m2*); file names and folders as specified.
 
-**SPEC-901-R-66 Dither check.** A 16-bit export of a test signal at −60 dBFS MUST show (a) identical bytes on repeat (seeded dither, SPEC-002-R-121 `[confirm]`), and (b) a quantisation-error spectrum without harmonics of the test tone above the measured noise floor + 6 dB (i.e. the error is decorrelated from the signal, which is what dither is for).
+**SPEC-901-R-66 Dither check.** A 16-bit export of a test signal at −60 dBFS MUST show (a) identical bytes on repeat (seeded dither, SPEC-002-R-121), and (b) a quantisation-error spectrum without harmonics of the test tone above the measured noise floor + 6 dB (i.e. the error is decorrelated from the signal, which is what dither is for).
 
 #### 5.10.9 G8: video check record
 **SPEC-901-R-67** For each video export test (PLY-110; FB §R, §AE; BUG-018 guard), a check record MUST contain and assert:
@@ -522,7 +526,7 @@ The PDF path is checked by rasterising the exported PDF with the test PDF raster
 **SPEC-901-R-70** Import reports (SPEC-010 §5.16, SPEC-012, SPEC-013) MUST have a canonical dump (entries sorted by musical location then kind). The **message catalogue snapshot** (G12) lists every message key with its rendered text in the reference language for a fixed set of sample parameters; it is the input of the message test (SPEC-901-R-24) and of translators' review (SPEC-903).
 
 ### 5.11 Comparison methods and tolerances
-*Covers BENCH-T §3.3, §3.4; SPEC-002-R-115 `[confirm]`.*
+*Covers BENCH-T §3.3, §3.4; SPEC-002-R-115.*
 
 **SPEC-901-R-71 Exact first.** D1 goldens are compared **exactly** (text identity, or G1 mode b where stated). D2 goldens are compared exactly **on the platform that produced them** (hash identity). Tolerances apply only across platforms for D2 outputs, to lossy codecs, and to D3 measurements.
 
@@ -544,11 +548,11 @@ The calibrated values replace the provisional ones by a change to this specifica
 
 ---
 ### 5.12 Fault injection and power loss
-*Covers FIL-024, FIL-015, FIL-016 (test side); REQ "saving never corrupts the last valid version"; BENCH-T §3.6; ARCH-R-21; SPEC-010 T-12 to T-16, T-47, T-48, T-51, T-52; SPEC-020-R-104 to R-107, R-135; SPEC-002 R-T15, R-T20, R-T21 `[confirm]`; ROADMAP M03 exit criteria.*
+*Covers FIL-024, FIL-015, FIL-016 (test side); REQ "saving never corrupts the last valid version"; BENCH-T §3.6; ARCH-R-21; SPEC-010 T-12 to T-16, T-47, T-48, T-51, T-52; SPEC-020-R-104 to R-107, R-135; SPEC-002 R-T15, R-T20, R-T21; ROADMAP M03 exit criteria.*
 
 **SPEC-901-R-76 One harness.** The fault-injection tests of SPEC-010, SPEC-020 and SPEC-002 MUST share the kill harness, the fault-injecting shim and the power-loss recording shim of §5.4.4, so that a save, a journal append and a project rename are attacked in the same way, and so that the combined trial counts are visible in one report.
 
-**SPEC-901-R-77 Kill points.** Every step boundary named in SPEC-010-R-41 (the save pipeline), SPEC-010's project-creation, rename, move and main-folder-move sequences, and SPEC-020's commit, journal append, flush, checkpoint, rotation, recovery and adoption sequences MUST have a named test hook. The MILESTONE and RELEASE gates kill at **every named boundary** and at **≥ 10,000 random points per release** across those operations (BENCH-T §3.6; SPEC-010 T-12; SPEC-020-R-106), each trial recording its seed and kill point.
+**SPEC-901-R-77 Kill points.** Every step boundary named in SPEC-010-R-41 (the save pipeline), SPEC-010's backup rotation and restore, project-creation, rename, move, duplicate, category (create, rename, delete, reorder) and main-folder-move sequences (SPEC-010 T-12), every export job (BENCH-T §3.6; SPEC-010 T-43: no partial file under the final name) (*0.2, review R7 F-06*), and SPEC-020's commit, journal append, flush, checkpoint, rotation, recovery and adoption sequences MUST have a named test hook. The MILESTONE and RELEASE gates kill at **every named boundary** and at **≥ 10,000 random points per release** across those operations (BENCH-T §3.6; SPEC-010 T-12; SPEC-020-R-106), each trial recording its seed and kill point.
 
 **SPEC-901-R-78 Pass criteria** (the union of the owning specifications'): after restart, (1) the score file is the old or the new complete version, never damaged (SPEC-010-INV-02); (2) every save reported as successful is present; (3) recovery restores every transaction flushed before the kill, and SPEC-020-R-98's loss bounds hold (0 commits older than 50 ms after a process kill; 0 older than 1 s after an OS crash or power loss); (4) intent logs complete or reverse; no staging folders or temporary files remain after start-up cleanup; (5) backups are never deleted by recovery (ARCH-R-20); (6) every failure the user sees has a plain-language message (R-24); (7) a crash during recovery never causes a loop (SPEC-020-R-69).
 
@@ -561,7 +565,7 @@ The calibrated values replace the provisional ones by a change to this specifica
 **SPEC-901-R-82 Validation of the attackers.** The fault tools themselves MUST be shown to work: a deliberately unsafe save variant (writing in place without the temporary file, or replacing before flushing) built only for this test MUST be caught by the kill and power-loss suites (§9, T-901-03). A fault suite that cannot catch a known-bad implementation proves nothing.
 
 ### 5.13 Fuzzing of file readers and parsers
-*Covers BENCH-T §3.5; SPEC-010 T-17, T-10; SPEC-020-R-111; SPEC-002 R-T19 `[confirm]`; ROADMAP M02 ("fuzzed command sequences") and M04 ("fuzzing of both parsers, 24 h with no crash") exit criteria; ARCH §8.11.*
+*Covers BENCH-T §3.5; SPEC-010 T-17, T-10; SPEC-020-R-111; SPEC-002 R-T19; ROADMAP M02 ("fuzzed command sequences") and M04 ("fuzzing of both parsers, 24 h with no crash") exit criteria; ARCH §8.11.*
 
 **SPEC-901-R-83 Targets.** Each of the following MUST have a fuzz target (a function that takes a byte string and exercises the reader with it), owned by the module's specification:
 
@@ -588,7 +592,7 @@ The calibrated values replace the provisional ones by a change to this specifica
 
 **SPEC-901-R-86 Durations.** PR: replay of the target's whole saved corpus (seeds plus C6), no new fuzzing. NIGHTLY: rotating, at least 1 hour per target per week and 1 hour per night for targets whose code changed. MILESTONE: 24 hours per target in the milestone's scope with no finding (ROADMAP M04). RELEASE: 24 hours per target, all targets (BENCH-T §3.5; SPEC-010 T-17; SPEC-020-R-111). Continuous low-priority fuzzing where machine time allows `[confirm]` (BENCH-T §3.5).
 
-**SPEC-901-R-87 Handling findings.** Every finding MUST be minimised, added to corpus tier C6 with a manifest entry, given a regression unit test, and fixed before the gate it blocks. Findings are grouped by crash signature; the result record reports the number of new and known signatures and the target's coverage, so that a target whose coverage has stopped growing is visible.
+**SPEC-901-R-87 Handling findings.** Every finding MUST be minimised, added to corpus tier C6 with a manifest entry (a finding from a C1-seeded run is C1-derived and follows R-154 instead; *0.2*), given a regression unit test, and fixed before the gate it blocks. Findings are grouped by crash signature; the result record reports the number of new and known signatures and the target's coverage, so that a target whose coverage has stopped growing is visible.
 
 ### 5.14 Performance and resource tests (reporting side)
 *Covers APP-033, APP-148, APP-110 (test side); ARCH-R-44; BENCH-T §1, §3.7; SPEC-001-R-198, R-206; SPEC-002-R-175; SPEC-010 T-29, T-58; SPEC-020-R-99; SPEC-021-R-219, R-230.*
@@ -597,7 +601,7 @@ The calibrated values replace the provisional ones by a change to this specifica
 
 **SPEC-901-R-89 Memory and leaks.** Leak checking (the address sanitizer's leak checker) runs on every L1–L6 test nightly; B-MEM-2 and SPEC-002 R-T09 (50 open/close cycles return to baseline) nightly; SPEC-002 R-T10 (8-hour session) at RELEASE.
 
-**SPEC-901-R-90 Real-time safety.** The RT-trap build plays the soak set for 1 hour with 0 violations (BENCH-T §3.7; SPEC-002 R-T07 `[confirm]`) nightly when audio code changed and at every milestone from M10; the trap's own self-test (deliberate allocation, lock and file I/O on the audio thread must be caught) runs in every NIGHTLY.
+**SPEC-901-R-90 Real-time safety.** The RT-trap build plays the soak set for 1 hour **under load** (SPEC-002 §8), including every third-party DSP component listed as RT-safe, with 0 violations and 0 load-caused drop-outs (BENCH-T §3.7; SPEC-002 R-T07; *0.2, review R7 F-03*) nightly when audio code changed and at every milestone from M10; the trap's own self-test (deliberate allocation, lock and file I/O on the audio thread must be caught) runs in every NIGHTLY.
 
 ### 5.15 UI automation
 *Covers APP-138, APP-040, FIL-040, BUG-020, BUG-004 (test side), APP-064; FB §H, §J, §P, §T, §AI; ROADMAP M12, M13, M19 exit criteria; ARCH-R-57, ARCH-R-62.*
@@ -667,7 +671,7 @@ The UI toolkit is not yet chosen (DN-01). The UI test design is therefore toolki
 
 **SPEC-901-R-109 Only machine-verified items go to the owner.** An item MUST NOT appear on the owner's checklist until the automatic tests for the same requirements have passed on that build and platform (SPEC-901-R-02), so that the owner's time is not spent finding what a machine could find. If the owner is asked to look at something whose automatic tests did not run or did not pass, the item says so plainly ("this has not passed our automatic tests yet; we would like your first impression").
 
-**SPEC-901-R-110 Recording results.** The owner's filled-in checklist (in whatever form it comes back: the document, a message, a screenshot) is stored verbatim in `reviews/` of the specification repository, with the build, date and platform, and each item's result is entered in the register's owner-result field against its inventory IDs (SPEC-901-R-16). A Fail opens an issue that cites the item. The owner's words are quoted, never paraphrased into a different meaning (SPEC-901-R-07).
+**SPEC-901-R-110 Recording results.** The owner's filled-in checklist (in whatever form it comes back: the document, a message, a screenshot) is stored verbatim in `reviews/` of the specification repository, with the build, date and platform — **except** material that shows the owner's own music (screenshots, pictures, recordings or excerpts of C1 scores): that is kept on the owner's machine or in an owner-approved private place, and only the text results (item numbers, Pass/Fail, the owner's words) are committed, unless the owner allows otherwise for that item (*0.2, review R7 F-01*). Each item's result is entered in the register's owner-result field against its inventory IDs (SPEC-901-R-16). A Fail opens an issue that cites the item. The owner's words are quoted, never paraphrased into a different meaning (SPEC-901-R-07).
 
 **SPEC-901-R-111 Example** (illustrative; numbers follow ARCH §9.2):
 
@@ -707,13 +711,16 @@ The UI toolkit is not yet chosen (DN-01). The UI test design is therefore toolki
 1. scores written for the tests by the implementers or specification agents (C4, C7), recorded with the authoring session;
 2. outputs of our own generator (C2);
 3. public-domain works **typeset by us** from public-domain reading sources (C3, §5.19.3);
-4. third-party *encodings* of public-domain works only when the file itself carries a CC0 dedication or a licence on the permissive list (CC0, CC-BY 4.0 with attribution recorded) and does not come from a forbidden source (R-116); admitted only to the import-robustness subset of C3, never as a golden that defines engraving `[owner]` Q-901-08;
+4. third-party *encodings* of public-domain works, **only if the owner approves this source class** (`[owner]` Q-901-08; until then, none): the work itself satisfies R-118; the file carries a CC0 dedication (or, only if the owner also approves it, CC-BY 4.0 with the attribution recorded); and it does not come from a forbidden source (R-116). Admitted only to the import-robustness subset of C3, never as a golden that defines engraving (*0.2, review R7 F-11*);
 5. example files contained in the public MusicXML 4.0 specification, as parser inputs only, subject to LR-06 `[confirm]`;
 6. the owner's own scores (C1), under §5.19.4.
 
 **SPEC-901-R-116 Forbidden sources** (never admitted, at any tier, even temporarily or locally):
 - any file from the distribution, installer, repository, demo folder, template set, style set, test suite or sample collection of **MuseScore or any other notation program** (Dorico, Sibelius, Finale, LilyPond, Verovio, Noteflight, …), including test suites published by such projects;
 - any file downloaded from a notation vendor's score-sharing site;
+- any corpus, collection or data set curated, sponsored or published by a notation program's vendor or project, wherever it is hosted (for example a mirror on a general code-hosting site) (*0.2, review R7 F-11*);
+- any file in a notation program's native format, from any source (the owner's own native files are C1, not corpus material for other tiers);
+- any PDF or image engraved by a notation program and presented as an "edition" (it is a modern edition; R-118);
 - any SoundFont or sample set supplied with MuseScore or the current Jubelle (DEPENDENCIES R-07);
 - any file whose licence or origin cannot be documented;
 - any file generated *from* a forbidden source (e.g. a MusicXML export of a MuseScore demo score);
@@ -733,9 +740,9 @@ The owner's own scores exported from the current Jubelle are **not** forbidden (
 - the corpus version in which it was added.
 A PR check MUST reject a corpus item without a complete entry, or with evidence missing for its origin class.
 
-**SPEC-901-R-118 Public-domain basis** (conservative; `[confirm]` LR review, Q-901-07). A work is admitted to C3 only if **both**: (a) it was first published in the United States, or anywhere, before 1 January 1931 (so that it is in the public domain in the United States in 2026, the owner's jurisdiction), **and** (b) its composer (and any arranger or lyricist whose contribution is encoded) died before 1 January 1956 (life plus 70 years, so that it is also in the public domain in most other countries where Jubelle may be sold or tested). The **reading source** must itself be a public-domain edition (published before 1931); modern editions are not used even as reading sources, because editorial additions may carry their own rights (BT-R-05). Each item records the dates that satisfy (a) and (b).
+**SPEC-901-R-118 Public-domain basis** (conservative; `[confirm]` LR review, Q-901-07). A work is admitted to C3 only if **both**: (a) it was first published in the United States, or anywhere, before 1 January 1931 (so that it is in the public domain in the United States in 2026, the owner's jurisdiction), **and** (b) its composer (and any arranger, lyricist, lyric translator or editor whose contribution is encoded, *0.2, review R7 F-11*) died before 1 January 1956 (life plus 70 years, so that it is also in the public domain in most other countries where Jubelle may be sold or tested). The **reading source** must itself be a public-domain edition (published before 1931); modern editions are not used even as reading sources, because editorial additions may carry their own rights (BT-R-05); this includes recently typeset PDFs offered as public-domain editions. Scans of pre-1931 printed editions are acceptable reading sources. Each item records the dates that satisfy (a) and (b).
 
-**SPEC-901-R-119 Reference documents.** RD-1 to RD-4 (SPEC-001) and ORCH-40×300, BB-18×200 and the other BENCH-T documents are **distinct C2 items**. Statements in other specifications that treat RD-1 as "corresponding to" ORCH-40×300 (SPEC-020 §10, SPEC-021 §22) are corrected by SPEC-010 0.3's finding (RD-1 ≈ 60,000 events; ORCH-40×300 ≈ 150,000 events); the corpus keeps both, and every result record names the exact item (Appendix C, X-01).
+**SPEC-901-R-119 Reference documents: one name, one document** (*0.2, review R7 F-08: v0.1 declared RD-1 and ORCH-40×300 distinct, while SPEC-900 v0.1 makes them one document*). The corpus does not decide sizes. Every generated reference document MUST have **one canonical ID** fixed by SPEC-900 (generator version, parameters, seed; `[confirm]` SPEC-900-R-18 in review R8); every other name used for it in any document (e.g. RD-1, ORCH-40×300) is recorded as an **alias** in its manifest entry; and every result record names the canonical ID and the generator version, never an alias alone. If SPEC-900 keeps two documents (e.g. ORCH-40×300 and ORCH-40×300-H), they are two C2 items with two canonical IDs (Appendix C, X-01).
 
 #### 5.19.3 Typesetting public-domain music ourselves
 **SPEC-901-R-120** C3 items MUST be entered by us through our own tools (a scenario script or G1 dump written by hand, or note input in Jubelle Next once it exists), reading from the public-domain source, and checked against it bar by bar by a second reader (an agent session or the owner, if willing). The initial selection SHOULD cover (proposals, each `[confirm]` per work by the curation task, BENCH-T §6 Q3): Bach chorales (four-part vocal writing, figured bass); a Haydn or Mozart string quartet movement (chamber layout); Chopin and Schumann piano pieces (dense piano, pedal, cross-staff); a movement of a Beethoven or Brahms symphony (full orchestra, transposing instruments); Schubert songs (voice and piano, lyrics in German); Joplin rags (syncopation, early popular style); early jazz and band compositions published before 1931 (swing material in our own big-band arrangement written for the tests, which is then C4 authored-by-us, not public domain); a hymn with several verses (lyrics); a march (repeats, D.C., trio). Arrangements made by us for the tests (e.g. a big-band setting of a public-domain melody) are C4 authored-by-us.
@@ -745,14 +752,14 @@ A PR check MUST reject a corpus item without a complete entry, or with evidence 
 1. are kept only on the owner's machine or a private location the owner controls;
 2. are **never** committed to any repository, attached to an issue, uploaded to CI, sent to any online service (including file-sharing, issue trackers and AI services), or placed in a test artefact, screenshot gallery, log, crash report or diagnostics bundle;
 3. are used only for the uses the owner has permitted **in writing**, per score or per set and per use (for example: "local benchmarks", "local automatic regression runs", "hands-on checks", "the compatibility campaign"), recorded in `DECISIONS.md` with the date; the default, until the owner says otherwise, is **hands-on checks and the compatibility campaign only** (BENCH-T §6 Q4, `[owner]` Q-901-02);
-4. are opened only by Jubelle Next builds and our test tools **running on the owner's machine**; results leave the machine only as numbers, counts and opaque IDs (timings, page counts, import-report counts by kind, pass/fail), never as music, titles, names, images or excerpts;
+4. are opened only by Jubelle Next builds and our test tools **running on the owner's machine**, in one of the ways R-156 permits; results leave the machine only as numbers, counts and opaque IDs (timings, page counts, import-report counts by kind, pass/fail), never as music, titles, names, images or excerpts;
 5. may be shown to an AI session (for example to diagnose an import problem) only if the owner explicitly allows it for that file and that session `[owner]` Q-901-03.
 The owner's "*I Just Might*" chart, which the owner asked to have copied rather than changed (OM 17:31), is C1: tools only ever read a copy, and its derived template is a product asset (SPEC-099) holding no music.
 
-**SPEC-901-R-122 Enforcement.** A PR check MUST fail when any file whose SHA-256 is on the C1 hash list (kept on the owner's machine and, as hashes only, in the repository) or whose name matches a C1 manifest's private-name patterns appears in a commit; the log-privacy canary test of SPEC-002 R-T13 `[confirm]` runs with canary scores standing in for C1, so that no music text can leak through logs.
+**SPEC-901-R-122 Enforcement.** A PR check MUST fail when a file whose SHA-256 is on the C1 hash list (kept on the owner's machine and, as hashes only, in the repository) or a file carrying the C1-derived marker of R-154 appears in a commit; private **name** patterns (which would reveal titles) are kept **only on the owner's machine** and enforced there by a local pre-commit check of every repository clone on that machine (*0.2, review R7 F-01*); the log-privacy canary test of SPEC-002 R-T13 runs with canary scores standing in for C1, so that no music text can leak through logs.
 
 #### 5.19.5 Corpus size targets
-**SPEC-901-R-123** By the end of the milestone that implements each area: C4 holds at least one score per NOT-xxx inventory item in scope, per FB §S engraving rule, per proofread check (APP-155: one score with known problems per check, and one clean score with zero findings), per condensing texture and boundary case (CND-061), per repeat structure, and per command family of SPEC-021-R-221; C3 holds at least 20 works by M06 and 50 by M22 `[confirm]`; C5 grows by one file and one journal per released version.
+**SPEC-901-R-123** By the end of the milestone that implements each area: C4 holds at least one score per NOT-xxx inventory item in scope, per FB §S engraving rule, per proofread check (APP-155: one score with known problems per check, and one clean score with zero findings), per condensing texture and boundary case (CND-061), per repeat structure, and per command family of SPEC-021-R-221; C3 holds at least 20 works by M06 and 50 by M22 `[confirm]`, plus, by M02, the **spelling sub-corpus** `C3-spelling` of SPEC-021-R-220 (c) and R-227 (≥ 20,000 notes of public-domain common-practice and jazz melodies, entered by us from pre-1931 editions under R-118 and R-120; *0.2, review R7 m5*); C5 grows by one file and one journal per released version.
 
 ### 5.20 Coverage expectations
 *Covers FIL-018; SPEC-020-R-102; SPEC-021-R-220 (d), R-222.*
@@ -786,7 +793,7 @@ The owner's "*I Just Might*" chart, which the owner asked to have copied rather 
 | Tier | When and where | Contents | Pass rule |
 |---|---|---|---|
 | **LOCAL** | a developer's or agent's machine, any time | any subset | informational; results labelled LOCAL with the machine (Linux results are Linux results) |
-| **PR** | every change, before merge; Windows and macOS (CI); Linux optional | build of the Test flavour on both platforms (other flavours compile-checked); L1, L2; L3 and L4 at PR counts; L5; L6 and L7–L8 **text** goldens; fuzz corpus replay (L10); U1 (L13); L18 build, provenance and register checks; relative performance gate (instruction counts, SPEC-900) | every test `passed` on both platforms; no unexplained golden change; completeness check (R-15) green |
+| **PR** | every change, before merge; Windows and macOS (CI); Linux optional | build of the Test flavour on both platforms (other flavours compile-checked; each flavour's own suite runs nightly, R-157); L1, L2; L3 and L4 at PR counts; L5; L6 and L7–L8 **text** goldens; fuzz corpus replay (L10); U1 (L13); L18 build, provenance and register checks; relative performance gate (instruction counts, SPEC-900) | every test `passed` on both platforms; no unexplained golden change; completeness check (R-15) green |
 | **NIGHTLY** | every night with changes, on the self-hosted or owner-approved machine(s) `[owner]` Q-901-01 | everything in PR; sanitizer builds (ASan+UBSan, TSan); L3/L4 at nightly counts; D1 cross-platform comparison (R-31); single-threaded suite; image, PDF, audio and video goldens; fault-injection subset and power-loss replay; fuzzing rotation; U2, U3, U4; leak checks; RT-trap self-test (and soak when audio changed); wall-clock benchmarks against budgets (SPEC-900); coverage report; parity report | failures open issues the next morning; a budget miss opens a blocking issue (BENCH-T §3.7) |
 | **MILESTONE** | at each milestone's "built and tested" point (BENCH-T §4) | everything in NIGHTLY with no result reuse (R-05); full fault-injection campaign for the milestone's operations (≥ 10,000 kills); 24 h fuzzing per in-scope target; the milestone's exit criteria (ROADMAP §2) as named tests; installer tests from M12; similarity scan (ARCH-R-60) and provenance completeness (ARCH-R-59); the owner checklist prepared (R-104) | all of BENCH-T §4 items 1–4; then the owner's checklist; "done" only after the owner confirms |
 | **RELEASE** | before every Testing or Stable release | everything in MILESTONE for all areas; 24 h fuzzing of all targets; real power-cut test (R-79); ≥ 100,000 journal damage trials; long-session test (SPEC-002 R-T10); full installer and updater matrix; platform parity checklist (SPEC-905); compatibility campaign before M22 | all pass; **no release is published until the Windows build has passed verification and the owner has approved it** (COM-039; FB §U) |
@@ -803,17 +810,18 @@ The owner's "*I Just Might*" chart, which the owner asked to have copied rather 
 
 **SPEC-901-R-137** The L18 checks MUST run at PR and fail the build when:
 1. **layering** (ARCH-R-01): an engine module (L0–L5, `arrange`, `analysis`) or `scripting` includes or links the UI toolkit, or anything includes `app` from below — checked from the build graph and from include directives;
-2. **banned functions in D1 code** (ARCH-R-26; SPEC-002-R-118, R-121, R-122 `[confirm]`): platform mathematics-library transcendental functions, the C library's `rand` and OS random sources, wall-clock reads, thread creation or priority changes outside the runtime — checked by symbol references in the engine's object files against an allowlist per module, plus a source-level check;
+2. **banned functions in D1 code** (ARCH-R-26; SPEC-002-R-118, R-121, R-122): platform mathematics-library transcendental functions, the C library's `rand` and OS random sources, wall-clock reads, thread creation or priority changes outside the runtime — checked by symbol references in the engine's object files against an allowlist per module, plus a source-level check;
 3. **iteration over unordered containers** in D1 modules: a static-analysis rule flags range iteration over hash containers; each use must be on an allowlist with a reason (e.g. the results are sorted before use) (SPEC-002-R-116);
 4. **compiler flags** (ARCH-R-26; SPEC-002-R-118): no fast-math, no reassociation, floating-point contraction off on every engine target and toolchain (`[confirm]` the exact MSVC and Clang flags in SPEC-002);
-5. **result values and exceptions** (SPEC-002-R-76, R-78 `[confirm]`): result types are marked so that ignoring them is a compiler error with warnings treated as errors; public engine headers' functions are `noexcept` or documented as reporting allocation failure — checked by a script over the public headers using the compiler's own front-end tooling;
+5. **result values and exceptions** (SPEC-002-R-76, R-78): result types are marked so that ignoring them is a compiler error with warnings treated as errors; public engine headers' functions are `noexcept` or documented as reporting allocation failure — checked by a script over the public headers using the compiler's own front-end tooling;
 6. **error codes and messages**: duplicated or missing codes or message keys; message keys missing from the G12 snapshot;
 7. **test doubles in shipped binaries** (R-21);
 8. **provenance and register** (ARCH-R-59; SPEC-906 `[confirm]`): a module without a provenance record, citing a specification not in `Reviewed (agent)` or `Approved (owner)` status, or linking a dependency not in `DEPENDENCIES.md`; the register completeness check (R-15);
 9. **C1 privacy** (R-122);
-10. **dependencies**: every linked third-party component is pinned with its SHA-256 and registered (ARCH §12.2; SPEC-010 T-56 for image codecs).
+10. **dependencies**: every linked third-party component is pinned with its SHA-256 and registered (ARCH §12.2; SPEC-010 T-56 for image codecs);
+11. **log parameters** (SPEC-002 R-T16): a log call whose parameter type is not on the allowed list (*0.2, review R7 F-03*).
 
-**SPEC-901-R-138 Similarity scan.** The similarity scan (ARCH-R-60) is owned by SPEC-906; this specification only places it in the MILESTONE and RELEASE gates. Its result is reported as "no match", "matches under review" or "not run"; a milestone cannot pass with "not run".
+**SPEC-901-R-138 Similarity scan.** The similarity scan (ARCH-R-60) is owned by SPEC-906; this specification only places it in the MILESTONE and RELEASE gates. Its result is reported as "no match", "matches under review" or "not run"; a milestone cannot pass with "not run", nor with "matches under review" (ARCH-R-60; BENCH-T §4 item 3; *0.2, review R7 m8*).
 
 ### 5.24 Test-tool dependencies
 *Covers DEPENDENCIES.md policy items 1, 4 and 5.*
@@ -832,10 +840,34 @@ The owner's "*I Just Might*" chart, which the owner asked to have copied rather 
 | qpdf | structural PDF checks (G9) | Apache-2.0 `[confirm]` | |
 | veraPDF | PDF/A validation, only if PDF/A is wanted (ROADMAP M05 `[confirm]`) | GPL-3.0+ or MPL-2.0 (dual) | MPL-2.0 needs owner approval (policy item 2); avoid unless PDF/A is required |
 | Python | test scripts, report generation | PSF License | build-time |
-| Virtualisation: Hyper-V (Windows), Apple's Virtualization framework (macOS) | installer and power-cut tests | OS features | Apple's licence terms limit macOS virtual machines to Apple hardware `[confirm]` |
+| Virtualisation: Hyper-V (Windows), Apple's Virtualization framework (macOS) | installer and power-cut tests | OS features | **may cost money** (R-160): Hyper-V is not available on every Windows edition `[confirm]`; each Windows guest needs a licence or a time-limited evaluation image `[confirm]`; Apple's licence terms limit macOS virtual machines to Apple hardware `[confirm]` |
 | OS accessibility interfaces (UI Automation; macOS Accessibility API) | U2 | OS | if Qt is chosen (DN-01), its test library falls under the Qt licence decision |
 
 **SPEC-901-R-140 Own implementations from the literature.** The image comparator (§5.11, SSIM after Wang et al.; erosion), the loudness and true-peak meter (ITU-R BS.1770), the onset detector (Bello et al.), the MusicXML normaliser (§5.10.7), the G1–G12 printers and parsers, and the fault shims MUST be written by us from the cited public descriptions, not taken from other notation or audio programs.
+
+### 5.25 Owner privacy in practice, costs and claims (added in 0.2, review R7)
+*Covers BT-R-04 (refined), FB §U, §V; BR §10, §12; OM 17:31, 18:18; COM-043, COM-045; SPEC-002 R-T07, R-T13, R-91, R-185; SPEC-900-R-17. Added by review R7 (findings F-01 to F-05, F-09 to F-12).*
+
+**SPEC-901-R-154 C1-derived material is C1 ("taint").** Anything produced from a C1 file — a minimised or shrunk case, a fuzz finding, a bug reproduction, a dump, a golden, an image, a diff report, a log or failure message giving musical locations, a recording, an excerpt — MUST be treated as C1 under R-121: it stays on the owner's machine (or an owner-approved private place), carries a **C1-derived marker** in its file metadata or manifest entry, and leaves only (a) as numbers, counts and opaque IDs, or (b) with the owner's written permission for that item and that use, recorded in `DECISIONS.md`. A regression case for the repository MUST be **re-authored**: a person or agent who has seen only a plain description of the fault (e.g. "a tuplet of 5 inside a tuplet of 3 across a meter change loses a tie"), not the owner's music, writes a new C4 or C7 item from scratch, and its manifest records "re-authored from a description of a C1 finding". Tools MUST NOT copy a C1 file or C1-derived material into a committed tier automatically.
+
+**SPEC-901-R-155 C1 runs write privately and summarise separately.** A test run that opens C1 files MUST write its full outputs (records with musical locations, logs, dumps, diff reports, images) only to a private folder on the owner's machine, and MUST produce, as a separate file, a **redacted summary** containing only test IDs, opaque item IDs, statuses, counts by kind and timings. Only the redacted summary may enter a result record outside the owner's machine, a report to agents or a repository. The redaction is done by the tool, not by the reader of the output.
+
+**SPEC-901-R-156 Who runs C1 work.** Because the owner does not run commands (FB §U; R-107), C1 work MUST run in one of two ways, the way and its scope recorded per use in `DECISIONS.md` with the date:
+- **(A) owner-started:** a plain-language action in a Jubelle Next test build (e.g. "Check my scores…") that the owner starts, choosing the files; it produces the R-155 summary for the owner to pass on;
+- **(B) agent-operated:** an agent session runs the tools on the owner's machine (or in a place the owner approves) only with the owner's written permission naming the files or set, the use, and whether the session may see anything beyond the redacted summary (R-121 item 5).
+ROADMAP owner checks that use the owner's charts (M04 import reports; M06 and M07 PDFs of the owner's charts; M08 the Big Band score from one of the owner's charts; M09 renders of the owner's swing charts; M15 and M21 the owner's largest scores) need this permission before they are prepared `[owner]` Q-901-11. Until it is given, those items are prepared with C2–C4 material and marked "not yet run on your scores".
+
+**SPEC-901-R-157 Every build flavour is tested** (SPEC-002-R-91, R-T29). Each flavour of SPEC-002-R-91 MUST run its assigned suite on Windows and macOS at least NIGHTLY: Test (the full suite, also at PR); the Sanitizer variants (R-30); Single-threaded (R-32); RT-trap (R-90); Debug (the L1, L2 and L6 suites); Release and Release-checked (the D1 comparison of R-31, the canary scenarios of SPEC-002 R-T13 with detailed logging on, and the L13 U2 flows). At PR, flavours other than Test are at least compiled. A flavour that did not run is `not run` for its tests.
+
+**SPEC-901-R-158 Canonical comparison forms** (SPEC-002-R-185). Every D1 or D2 comparison (R-31, R-42, R-71, SPEC-002 R-T04 and R-T11, SPEC-010 T-03) MUST compare the outputs' **canonical comparison forms** as their owning specifications define them, using one shared implementation in the test tree. Only the fields on SPEC-002-R-185's closed list (wall-clock times, journal session IDs and other OS-random identifiers, save stamps, the native thumbnail part, PDF metadata that must vary) may be removed or replaced; a comparison that excludes anything else is a weakening (R-09). Golden text dumps (G1–G12) contain none of those fields and are compared as text.
+
+**SPEC-901-R-159 Feature-coverage documents and RD-4 are defined here** (SPEC-900-R-17; *review R7 F-09*). The generated feature documents BB-DENSE, PIANO-DENSE, VOCAL-LYRICS, COND-STRESS and SWING-SET, and RD-4, MUST each be defined by a committed generator parameter file with at least the content of BENCH-T §2.3 and SPEC-001-R-189: BB-DENSE (sax soli in sixteenths, brass shouts with accents, falls and doits, drum fills, comping slashes); PIANO-DENSE (200 bars of dense chords, cross-staff beams, pedal); VOCAL-LYRICS (SATB, three verses); COND-STRESS (woodwind and brass pairs and quartets with every condensing texture and boundary case of CR); SWING-SET (swing charts at 80, 120, 160, 200 and 240 bpm); RD-4 (4-level nested tuplets with ratios up to 13:8, every note value, grace groups). A manifest test checks each document's feature tags against its definition. Exact parameters are written with the generator in M01 `[confirm]`. The performance-sized documents (sizes, seeds, ensembles) remain SPEC-900's.
+
+**SPEC-901-R-160 Cost register; no spending without the owner** (BR §10, §12; FB §V; OM 18:18; *review R7 F-10*). Every test resource that may cost money or needs a sign-up MUST be listed in a **cost register** (in `DECISIONS.md` via DN-16, DN-28 and Q-901-12) and used only after the owner's recorded approval. It includes at least: hosted CI minutes beyond a free allowance (macOS minutes are charged at a multiple of Linux and Windows minutes `[confirm]`; whether self-hosted runners on private repositories incur any platform charge `[confirm]`); paid storage such as Git Large File Storage (Q-901-06); Windows licences or evaluation images for test virtual machines (R-95, R-79); a Windows edition that provides Hyper-V; a Mac to host macOS virtual machines; an Intel Mac (R-102); a physical power-cut machine (DN-28); an online cloud-sync account (R-103, SPEC-010 T-23, ROADMAP M03); code-signing certificates and Apple Developer membership (DN-09). Rules: the hosting account's spending limit stays at **zero**; when a free allowance is used up, the affected runs are reported `not run` (never paid overage, never Linux substitutes, R-134); a test that needs an unapproved resource is `skipped` with the reason "needs owner approval: <item>"; a cloud-sync test uses only C2–C4 data and an owner-approved account, otherwise a local simulation of sync-client locks, and its record says which.
+
+**SPEC-901-R-161 No recreation of other programs' test material** (CLEANROOM §2; SPEC-000 §4; LR-03; *review R7 F-11*). C4 and C7 items, generator parameters and scenario scripts MUST be authored from the owning specifications, the inventory and public music literature. Authors MUST NOT reproduce from memory, paraphrase or mirror the files, file lists, case names or numbering of any notation program's demo scores, templates or test suites (including test suites published for MusicXML by notation projects). Corpus item IDs follow R-117's own scheme. Reviewers of corpus additions check this (R-117; T-901-10).
+
+**SPEC-901-R-162 Claims cite runs** (R-02; COM-043; *review R7 F-12*). Any claim of the kinds R-02 lists ("passed", "verified", "tested", "working", "compatible", "fixed", "done", "complete", or equivalents) in `PROGRESS.md`, a milestone report, release notes, a checklist header or a message to the owner MUST cite the run ID(s) or the status-audit snapshot (R-16) that supports it, or else use the wording of R-02 ("not run", "built but not tested", "awaiting your hands-on test"). A PR-tier check in the implementation repository, and a coordinator check before `PROGRESS.md` is committed in the specification repository, MUST flag claim words without a run ID; the reviewer of a milestone report checks a random sample of at least five citations against the records.
 
 ---
 ## 6. Invariants of the test system
@@ -848,7 +880,9 @@ These hold for the test system at every merged commit; each is checked automatic
 - **SPEC-901-INV-05 Owner privacy.** No C1 file, title or musical content exists in any repository, CI artefact, log or report (R-121, R-122).
 - **SPEC-901-INV-06 Shipped binaries are clean.** No test double, test hook or test-only code path is present in Release or Release-checked binaries (R-21).
 - **SPEC-901-INV-07 Quarantine bounded.** At most 1 % of tests (≤ 20) are quarantined; each has an issue, an owner and a deadline (R-130, R-131).
-- **SPEC-901-INV-08 Owner results untouched.** Every owner Pass/Fail in the register was entered from an owner document stored in `reviews/` (R-07, R-110).
+- **SPEC-901-INV-08 Owner results untouched.** Every owner Pass/Fail in the register was entered from an owner document stored in `reviews/` (or, for material showing the owner's music, from the owner's private copy referenced there) (R-07, R-110).
+- **SPEC-901-INV-09 No C1-derived material in shared places** (*0.2*). No committed file, CI artefact or report outside the owner's machine carries the C1-derived marker or C1 musical content without a recorded owner permission (R-154, R-155).
+- **SPEC-901-INV-10 Claims are backed** (*0.2*). Every R-02 claim word in `PROGRESS.md` and in generated or committed reports cites a run ID or a status-audit snapshot (R-162).
 
 ## 7. Operations and behaviours (workflows, including errors)
 
@@ -891,7 +925,7 @@ The gate runner executes the tier's contents (R-133) with no reuse (MILESTONE an
 | ID | Target | Value |
 |---|---|---|
 | SPEC-901-R-141 | PR tier wall time per platform | ≤ 30 min `[confirm]` after M02 |
-| SPEC-901-R-142 | NIGHTLY wall time | ≤ 10 h, with the morning report ready by 07:00 in the owner's time zone (America/Chicago) `[confirm]` |
+| SPEC-901-R-142 | NIGHTLY wall time | ≤ 10 h, with the morning report ready by a time the owner chooses in the owner's time zone (America/Chicago), proposed 07:00 `[owner]` (*0.2, review R7 m15*) |
 | SPEC-901-R-143 | Flake rate of non-environment-sensitive tests | 0 (any flake is a defect, R-128) |
 | SPEC-901-R-144 | Quarantine | ≤ 1 % of tests and ≤ 20 tests; each ≤ 10 working days (R-130, R-131) |
 | SPEC-901-R-145 | Requirement coverage (implemented areas) | 100 % mapped (PR); 100 % executed in the gate (MILESTONE) |
@@ -912,26 +946,30 @@ The test system is software too; these tests keep it honest. Each is an L1 or L1
 - **T-901-03 Fault-tool sensitivity** [R-76 to R-82, R-148]: the deliberately unsafe save variant and a journal writer that skips its flush are caught by the kill harness and the power-loss replay; a correct implementation passes (NIGHTLY).
 - **T-901-04 Fuzz harness smoke** [R-83 to R-87]: each fuzz target, built against a planted defect, finds it within 10 minutes (NIGHTLY, rotating).
 - **T-901-05 Register checks** [R-13 to R-16, INV-01]: synthetic registers with a missing mapping, an unknown requirement ID, a test absent from the code and a retired last test each fail the completeness check.
-- **T-901-06 Truthful summaries** [R-01 to R-06, INV-02]: summaries generated from synthetic record sets containing skipped, not-run, quarantined and other-commit results never say "passed" for the affected claims; the four-step wording is produced.
-- **T-901-07 Privacy** [R-121, R-122, INV-05]: a commit containing a file on the C1 hash list or matching a private-name pattern is rejected; the SPEC-002 R-T13 canary run passes `[confirm]`.
+- **T-901-06 Truthful summaries** [R-01 to R-06, R-162, INV-02]: summaries generated from synthetic record sets containing skipped, not-run, quarantined and other-commit results never say "passed" for the affected claims; the four-step wording is produced.
+- **T-901-07 Privacy** [R-121, R-122, R-154, R-155, INV-05, INV-09]: a commit containing a file on the C1 hash list or carrying the C1-derived marker is rejected in CI; on the owner's machine, the local pre-commit check rejects a file matching a private-name pattern; a property run seeded from a canary "C1" score writes its shrunk case only to the private folder and nothing to C7; the redacted summary of a canary C1 run contains no canary string (search as SPEC-002 R-T13); the SPEC-002 R-T13 canary run passes.
 - **T-901-08 Shipped-binary scan** [R-21, INV-06]: Release and Release-checked binaries contain no test-hook symbol; a planted hook is found.
 - **T-901-09 Bless discipline** [R-43 to R-49, INV-03]: a test run never writes into golden locations (checked by a file-access monitor); a golden change without a note is rejected; bless on a failing build is refused.
-- **T-901-10 Corpus manifest** [R-115 to R-120, INV-04]: entries with missing evidence, an unknown origin class or a forbidden-source marker are rejected; public-domain entries whose dates fail R-118 are rejected.
+- **T-901-10 Corpus manifest** [R-115 to R-120, R-159, R-161, INV-04]: entries with missing evidence, an unknown origin class or a forbidden-source marker are rejected; public-domain entries whose dates fail R-118 (including an editor's or translator's dates) are rejected; a third-party encoding is rejected while Q-901-08 is unanswered; feature documents of R-159 carry the tags their definitions require.
 - **T-901-11 Deterministic executor** [R-19, R-132]: a functional test that sleeps or reads the wall clock is flagged by the static check; seeds reproduce interleavings.
 - **T-901-12 Owner-result integrity** [R-07, R-110, INV-08]: register owner-result fields can be written only by the import tool from a document in `reviews/`; any other write fails the check.
 - **T-901-13 Message deny-list** [R-24]: the message test fails on a planted message containing a deny-listed term, an internal ID or a file path.
 - **T-901-14 Quarantine bounds** [R-130, R-131, INV-07]: the gate refuses when a quarantined test covers an exit criterion, or the bound is exceeded.
+- **T-901-16 Build flavours** [R-157]: the nightly report lists, per flavour and platform, the suites that ran; a flavour missing from the report makes its tests `not run`.
+- **T-901-17 Comparison forms** [R-158]: two saves of one snapshot at different clocks and with and without a thumbnail compare equal; a planted difference in a content part, or in any field outside SPEC-002-R-185's list, is detected.
+- **T-901-18 Cost register** [R-160]: a test marked as needing an unapproved resource is reported `skipped` with its reason; a synthetic "allowance exhausted" run is reported `not run`, never `passed` from another platform.
+- **T-901-19 Claims** [R-162, INV-10]: a synthetic `PROGRESS.md` line saying "tested on macOS" without a run ID is flagged; with a valid run ID whose record is `passed` on macOS it is accepted; with a run ID whose record is `skipped` it is flagged.
 - **T-901-15 Traceability of this specification**: every SPEC-901-R-xx and SPEC-901-INV-xx is linked to a test or a review procedure in the register (as SPEC-001-R-207).
 
 ## 10. Interfaces with other specifications
 | Specification | What this spec assumes or asks | Status |
 |---|---|---|
 | SPEC-001 | the canonical equality and dump of R-208 (G1 implements the dump); RD-1 to RD-4; the generators' valid-document space | Reviewed (agent) |
-| SPEC-002 | build flavours (R-91), D1–D3 classes (R-115), deterministic executor and virtual clock (R-48, R-67), RT trap (R-95), log-privacy canary (R-T13), the checks of R-T16 for which §5.23 supplies the tooling (C-10), run counts (C-18) | **Draft** `[confirm]` throughout |
+| SPEC-002 | build flavours (R-91), D1–D3 classes (R-115) and canonical comparison forms (R-185), deterministic executor (R-48, R-186) and virtual clock (R-67), RT trap (R-95), log-privacy canary (R-T13), the checks of R-T16 for which §5.23 supplies the tooling (C-10), run counts (C-18) | Reviewed (agent), v0.2; C-18 `[confirm]` |
 | SPEC-010 | T-01 to T-58 adopted as register entries; the JSON Schema (R-23) feeds fuzz dictionaries; the file dump tool (R-24) is distinct from G1 | Reviewed (agent) |
 | SPEC-020 | R-100 to R-135 adopted; the history oracle; recording fakes shared with SPEC-010 | Reviewed (agent) |
 | SPEC-021 | R-220 to R-230 adopted; G2 command cases; the deny-list merged with SPEC-020's (R-24) | Reviewed (agent) |
-| SPEC-900 | budgets, protocol, reference machines, reference-score parameters, regression thresholds; this spec only reports (§5.14) | being written `[confirm]` |
+| SPEC-900 | budgets, protocol, reference machines and machine register (R-05), canonical IDs and parameters of the performance documents (R-18; R-119 here), regression thresholds (R-77, R-81); this spec only reports (§5.14) and defines the feature-coverage documents and RD-4 (R-159) | v0.1 Draft, review R8 `[confirm]` |
 | SPEC-906 | provenance records and the similarity scan; placed in gates (§5.22, R-138) | not written `[confirm]` |
 | SPEC-905 | platform parity checklist built on R-100 to R-103 | not written `[confirm]` |
 | SPEC-012, SPEC-013 | the MusicXML supported subset and normalisation details (R-62); MIDI round-trip rules | not written `[confirm]` |
@@ -950,13 +988,15 @@ The test system is software too; these tests keep it honest. Each is an L1 or L1
 - **Q-901-05 Listening tests.** For swing and sound comparisons, would you like **blind** A/B tests (you hear "Version X" and "Version Y" without knowing which is which, and we reveal it after you answer), or labelled comparisons?
 - **Q-901-06 Storage of picture and sound references.** Picture and sound reference files take space. Options: keep them on a test computer with backups (free), or in GitHub's large-file storage (may cost money beyond a free quota). Proposed: the test computer.
 - **Q-901-07 Public-domain rule.** We propose to use only music that is public domain both in the United States (published before 1931) and under the "composer died more than 70 years ago" rule, typed in by us from old public-domain editions. Is that acceptable (it is the most cautious option; flagged for legal review in `LEGAL_RISKS.md`)?
-- **Q-901-08 Other people's free encodings.** Some public-domain music is available as files that other people encoded and dedicated to the public domain (CC0), often made with other notation programs. Proposed: use them only to test that Jubelle Next *imports* real-world files robustly, never as the reference for how engraving should look. Agree?
+- **Q-901-08 Other people's free encodings.** Some public-domain music is available as files that other people encoded and dedicated to the public domain (CC0) or shared under an attribution licence (CC-BY), often made with other notation programs. Proposed: CC0 files only, used only to test that Jubelle Next *imports* real-world files robustly, never as the reference for how engraving should look, and never files published or sponsored by a notation-program company. Do you agree, and do you also want CC-BY files (they require naming the encoder)? Until you answer, none are used. *(Reworded in 0.2, review R7 F-11.)*
 - **Q-901-09 An Intel Mac.** Jubelle Next will run on Intel Macs too. Do you have access to one for testing before releases? If not, we test the Intel version on an Apple-silicon Mac using Apple's translation layer, and say so in the reports.
+- **Q-901-11 Running tests on your scores** *(added in 0.2, review R7 F-02)*. Several milestone checks use your own charts (import reports at M04, PDFs at M06–M08, swing renders at M09, your largest scores at M15 and M21). Somebody has to run Jubelle Next on them. Options: (A) you start a simple "Check my scores" action in a test build and send us the short summary it produces (counts only, no music); (B) an agent runs the checks on your computer, only for the files you name and with what you allow it to see. Which do you prefer, and may the agent see the PDFs or sound files it makes from your charts, or only counts?
+- **Q-901-12 Things that may cost money** *(added in 0.2, review R7 F-10)*. Some tests need: Windows licences for test virtual machines; a Windows edition that includes Hyper-V; a Mac to host Mac virtual machines; an Intel Mac; an online cloud-folder account for the OneDrive test; paid build minutes. Proposed: none for now; the tests that need them are reported "not run" until you approve each item.
 - **Q-901-10** (also SPEC-002 Q-03) Should your hands-on builds be "Release-checked" builds (a few per cent slower, with extra internal checks that catch problems earlier)? Proposed: yes.
 
 ### 11.2 Items to confirm `[confirm]`
-- **C-901-01** SPEC-002 is Draft: build flavours, D1–D3, deterministic executor, RT trap, R-T numbers and C-10 may change in review R6.
-- **C-901-02** SPEC-900: the regression thresholds (Appendix C, X-02), reference machines, reference-score parameters and whether SPEC-900's reference scores replace or join the BENCH-T C2 set.
+- **C-901-01** ~~SPEC-002 is Draft~~ *Closed in 0.2: SPEC-002 v0.2 is Reviewed (agent); Appendix A.3 follows it.*
+- **C-901-02** SPEC-900 (Draft, review R8): the regression thresholds (Appendix C, X-02, now agreed in substance), reference machines and machine register (SPEC-900-R-05; the result record should cite its ID), the canonical IDs and aliases of the reference documents (R-119; X-01).
 - **C-901-03** Image tolerances (R-72) and audio cross-platform tolerance (R-73): to be calibrated (R-74); the audio value with SPEC-073.
 - **C-901-04** Video audio offset ≤ 0.1 ms and the join-click threshold (R-67): SPEC-053.
 - **C-901-05** Display-list coordinate unit and the layout quantum (R-54): SPEC-032 and SPEC-050 (ARCH Q16).
@@ -972,16 +1012,22 @@ The test system is software too; these tests keep it honest. Each is an L1 or L1
 - **C-901-15** Whether testing the macOS x86-64 slice under translation is representative for D1 and D2 outputs (R-102).
 - **C-901-16** C3 size targets (R-123) and the initial work list (R-120), by the C3 curation task.
 - **C-901-17** Code-coverage and mutation targets (R-126, R-127), after M02 measurements.
-- **C-901-18** SPEC-020 §10 and SPEC-021 §22 wording that equates RD-1 with ORCH-40×300 (R-119; Appendix C, X-01).
+- **C-901-18** Reference-document names: SPEC-900-R-18's alias rule (RD-1 ≡ ORCH-40×300) against SPEC-010 §8 ("different documents"); SPEC-020 §10 and SPEC-021 §22 (R-119; Appendix C, X-01).
+- **C-901-19** *(0.2)* The nightly D1 corpus reduction of R-31 item 1, as a decision under R-27 (Appendix C, X-09).
+- **C-901-20** *(0.2)* Hosted-CI terms for private repositories (free allowance, macOS multiplier, any charge for self-hosted runners) and the virtual-machine licence terms of R-160; review R7 could not fetch the public pages (owner approval needed for web access).
+
+### 11.3 Open Minor findings of review R7 *(added in 0.2)*
+Not yet applied (see `reviews/SPEC-901-review-R7.md`): m7 (file-access monitor in R-20's doubles), m9 (SPEC-010 T-05 also L16), m10 (test signing keys only; the release key never in tests, records or artefacts, FB §U), m11 (any YouTube connection verified only by the owner's private test upload, FB §U), m12 (classify Python's PSF License; PDFium's bundled licences), m14 (result records cite SPEC-900's machine-register ID), m16 (a mutation-testing tool in R-139), m18 (R-150 as a SHOULD, within one working day), m19 (BENCH-T §2.2 should refer to R-115 to R-118 for C3).
 
 ## 12. Change log
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 4 Dec 2026 | specification agent, session `2026-12-01-A-SPEC-901-test-strategy` (ENV-A) | First draft: R-01 to R-153, INV-01 to INV-08, T-901-01 to T-901-15; owner questions Q-901-01 to Q-901-10; confirm items C-901-01 to C-901-18; Appendices A (collected obligations), B (reconciliation with BENCH-T), C (conflicts). |
+| 0.2 | 5 Dec 2026 | review session R7 (fresh agent; `reviews/SPEC-901-review-R7.md`) | Status set to **Reviewed (agent)** (Blocker F-01 applied; none remains). **Blocker F-01:** C1-derived material is C1 (new R-154, R-155; R-26, R-87, R-110, R-122 amended; INV-09; T-901-07 extended). **Major:** F-02 who runs C1 work (R-156, Q-901-11); F-03 SPEC-002 v0.2 (header, §2, §10, A.3 with R-T25 to R-T29, R-90, R-137 item 11, R-157); F-04 canonical comparison forms (R-158; R-31, R-33); F-05 full D1 corpus at gates, covering-design matrix (R-31; X-09); F-06 kill points for backups, categories, exports (R-77); F-07 deny-list with scopes and allowlist (R-24; X-05 resolved); F-08 one canonical ID per reference document, aliases (R-119; X-01); F-09 feature-coverage documents and RD-4 defined here (R-159); F-10 cost register (R-160, Q-901-12, R-139 row); F-11 corpus sources (R-115 item 4, R-116, R-118, R-161, Q-901-08); F-12 claims cite runs (R-162, INV-10, T-901-19). **Minor applied:** m1 (R-23), m2 (R-65), m3 (R-53), m4 and m5 (A.6, R-123), m6 (A.7), m8 (R-138), m13 (R-58), m15 (R-142), m17 (X-02). New tests T-901-16 to T-901-19. Open Minor findings in §11.3. Numbering kept; new IDs R-154 to R-162, INV-09, INV-10, Q-901-11, Q-901-12, C-901-19, C-901-20. |
 
 ---
 ## Appendix A: The collected test obligations (one plan)
-This appendix collects the test obligations already written in the adopted documents and places each in a layer, with its harness, corpus, golden format and tier. It **adds no new obligation and changes none**; where a source is Draft, its row carries `[confirm]`. Layers and tiers are as in §5.2 and §5.22.
+This appendix collects the test obligations already written in the adopted documents and places each in a layer, with its harness, corpus, golden format and tier. It **adds no new obligation and changes none**; where a source is Draft, its row carries `[confirm]`. *0.2 (review R7): checked against SPEC-001 v0.2, SPEC-002 v0.2, SPEC-010 v0.3, SPEC-020 v0.3 and SPEC-021 v0.3 (51 spot checks in the review).* Layers and tiers are as in §5.2 and §5.22.
 
 ### A.1 Architecture and BENCH-T
 | Obligation | Layer | Harness and fixtures | Corpus / golden | Tier |
@@ -1021,20 +1067,25 @@ This appendix collects the test obligations already written in the adopted docum
 | R-206 benchmarks for §10.2 on RD-1 to RD-4 | L11 | SPEC-900 | C2 RD-1..RD-4 | PR (relative), NIGHTLY |
 | R-207 traceability | L18 | register check | — | PR |
 
-### A.3 SPEC-002 (engine runtime; Draft, all rows `[confirm]`)
+### A.3 SPEC-002 (engine runtime; v0.2, Reviewed (agent); *updated in 0.2, review R7 F-03*)
 | Obligation | Layer | Tier |
 |---|---|---|
 | R-T01 to R-T06 snapshots, reclamation, TSan suite, schedule exploration (≥ 1,000 seeds per CI, ≥ 100,000 nightly), progress, scheduling and cancellation | L4 | PR (small), NIGHTLY |
-| R-T07 RT soak; R-T08 block hand-over | L12, L8 | NIGHTLY, MILESTONE from M10 |
+| R-T07 RT soak, 1 hour **under load**, every RT-safe third-party DSP component included, trap self-test; R-T08 block hand-over | L12, L8 | NIGHTLY, MILESTONE from M10 |
 | R-T09 leaks; R-T10 8-hour session | L11 | NIGHTLY; RELEASE |
 | R-T11 determinism across platforms, flavours, thread counts, locales | L4, L15 | NIGHTLY (R-31) |
 | R-T12 single-threaded mode | L4 | NIGHTLY |
-| R-T13 log privacy canary | L2 | NIGHTLY, MILESTONE |
+| R-T13 log privacy canary, on Test **and on Release and Release-checked binaries** (R-157), NFC/NFD, escaped and truncated forms | L2 | NIGHTLY, MILESTONE |
 | R-T14 log mechanics; R-T21 lifecycle; R-T22 stall detector | L1, L2 | PR, NIGHTLY |
 | R-T15 containment and fatal paths; R-T20 IO lanes | L9 | NIGHTLY |
 | R-T16 build checks | L18 (§5.23) | PR |
 | R-T17 context and lock discipline; R-T18 starvation; R-T19 resource bounds | L2, L4 | NIGHTLY |
 | R-T23 benchmarks; R-T24 traceability | L11; L18 | PR, NIGHTLY |
+| R-T25 contexts, dispatcher and threads (FIFO per poster, `isE`, idle callbacks, thread-local scrubbing, priorities read back, interface-call contexts) | L1, L2, L4 | PR, NIGHTLY |
+| R-T26 snapshots, notifications and caches (handle age, once-cells, reuse only when the change summary proves it, coalescing, pool allocator changes no output, history accounting) | L2, L3, L4 | PR, NIGHTLY |
+| R-T27 large edits, scripts and long transactions (sliced 100,000-primitive transaction, Cancel, O(1) adoption, script limits, joins under load) | L2, L4, L11 | NIGHTLY |
+| R-T28 audio boundary, plug-in hosts, I/O and processes (late plug-in host, hybrid cache, portable error codes, clock offsets change no D1 output, retries without sleeping threads, free-space checks, block lifetimes, floating-point environment) | L2, L8, L9, L12 | NIGHTLY |
+| R-T29 errors, flavours, checks and logging registry (every failure kind injected, every flavour built and tested, R-94 cross-checks and their deliberate breakage, counters, Diagnostics view, WebAssembly job only if SPEC-002 Q-06 is yes) | L2, L9, L13, L18 | PR, NIGHTLY (R-157) |
 
 ### A.4 SPEC-010 (native format and file handling)
 | Obligations | Layer | Corpus / golden | Tier |
@@ -1071,10 +1122,10 @@ This appendix collects the test obligations already written in the adopted docum
 | R-224 parser tables (≥ 300 chord symbols, ≥ 100 dynamics and tempo strings) | L1; L10 fuzz targets | PR |
 | R-225 linked-passage tests, including the owner's trumpet example | L3, L6 | PR |
 | R-226 rhythm golden set (≥ 500 cases), reviewed by the owner on a printed sheet | L6 (`verified`), L17 | PR; OWNER |
-| R-227 spelling tests (corpus ≥ 20,000 notes `[confirm]`, ≥ 98 %) | L1, L6 | PR |
+| R-227 spelling tests (corpus ≥ 20,000 notes `[confirm]`, ≥ 98 %), on the sub-corpus C3-spelling (R-123, R-118) | L1, L6 | PR |
 | R-228 profile tests | L3, L13 | PR |
 | R-229 message tests | L2 (R-24) | PR |
-| R-230 benchmarks and traceability | L11, L18 | PR, NIGHTLY |
+| R-230 benchmarks, the large-edit-path equality test of R-203, and traceability | L11, L3, L18 | PR, NIGHTLY |
 
 ### A.7 Screened inputs
 | Obligation | Layer | Corpus / golden | Tier |
@@ -1086,7 +1137,7 @@ This appendix collects the test obligations already written in the adopted docum
 | CR 6 round trip of settings and changes (CND-064) | L5 | C4 | PR |
 | CR 7 visual review set: big band, wind ensemble, classical orchestra, film score (CND-065) | L17 | C2, C3, C4 | OWNER (M16) |
 | BBH test material across every method (ARR-073); melody and protected staves unchanged; determinism | L3, L6, L17 | C4 authored-by-us; G1, G10 | PR; OWNER (M18) |
-| Proofread: one score per check with known problems; a clean score with zero findings (APP-155; FB §W) | L6 | C4; G10 | PR (M13, M17) |
+| Proofread: one score per check with known problems; a clean score with zero findings (APP-155; FB §W); jump to the problem, dismiss, mark as intentional (FB §AL) | L6, L13 U1 | C4; G10 | PR (M13, M17) |
 | Magnetic layout: on/off; manual positions kept; laying out twice changes nothing (FB §W, §AL) | L3, L7 | C4; G3 | PR (M07) |
 | Live tempo: steady, rit., accel., rubato; re-record a section; the five storage conditions; follow-me on real hardware later (FB §AL, §V) | L5, L6, L8, L16 | C4; G1, G5 | PR; OWNER (M14) |
 | Chord Identifier on a selection and the whole score; Roman numerals; one undo (FB §AL; ≥ 500 labelled voicings, ROADMAP M17) | L6 | C4 (`verified`, constructed from public chord-theory definitions); G10 | PR (M17) |
@@ -1136,11 +1187,12 @@ Every exit criterion of M01 to M22 is registered as a named test (or an owner ch
 | §6 Q5 swing tolerances | R-60, C-901-07 | carried |
 
 ## Appendix C: Conflicts and tensions found (for the coordinator and the owner)
-- **X-01 RD-1 is not ORCH-40×300.** SPEC-020 §10 says RD-1 and RD-2 "correspond to ORCH-40×300 and BB-18×200", and SPEC-021 §22 writes "RD-1 (orchestral, ≈ ORCH-40×300)". SPEC-010 0.3 (R3 finding 12) established that they differ (RD-1 ≈ 60,000 events per SPEC-001-R-189; ORCH-40×300 ≈ 150,000 events per BENCH-T §2.3). This spec keeps both as distinct C2 items (R-119). SPEC-020 and SPEC-021 should change their wording in their next revisions, and their targets should state which document they are measured on `[confirm]` (C-901-18).
-- **X-02 Regression threshold.** BENCH-T §3.7: "> 5 % regression … fails the build" (per change, instruction counts). SPEC-001-R-198: "a regression of more than 10 % on any target MUST fail the benchmark job (thresholds reviewable in SPEC-900)". They may refer to different measurements (instruction counts per change vs wall-clock targets); SPEC-900 should state both explicitly `[confirm]`.
-- **X-03 Picture goldens across platforms.** BENCH-T §3.3 compares PNGs "with a perceptual tolerance"; SPEC-002 (Draft) makes PNG raster a D2 output (identical on one platform). This spec does both: exact on one platform, R-72 across platforms. Not a contradiction, but BENCH-T's wording should be read this way `[confirm]` with SPEC-002 review R6.
+- **X-01 RD-1 and ORCH-40×300.** SPEC-020 §10 says RD-1 and RD-2 "correspond to ORCH-40×300 and BB-18×200", and SPEC-021 §22 writes "RD-1 (orchestral, ≈ ORCH-40×300)"; SPEC-010 0.3 (R3 finding 12) says they differ (RD-1 ≈ 60,000 events; ORCH-40×300 ≈ 150,000 events per BENCH-T §2.3). *0.2 (review R7 F-08):* SPEC-900 v0.1 (Draft) resolves this with one generator and an alias rule (SPEC-900-R-18: RD-1 ≡ ORCH-40×300; a new ORCH-40×300-H at ≈ 150,000 events). This spec no longer decides sizes: one canonical ID per generated document, aliases in the manifest, results name the canonical ID (R-119). **To change:** SPEC-900 decides in review R8; then SPEC-010 §8, SPEC-020 §10, SPEC-021 §22 and BENCH-T §2.3 adopt its names `[confirm]` (C-901-18).
+- **X-02 Regression threshold.** BENCH-T §3.7: "> 5 % regression … fails the build" (per change, instruction counts). SPEC-001-R-198: "a regression of more than 10 % on any target MUST fail the benchmark job (thresholds reviewable in SPEC-900)". They may refer to different measurements (instruction counts per change vs wall-clock targets); SPEC-900 should state both explicitly `[confirm]`. *0.2 (review R7 m17): SPEC-900 v0.1 X-04 does exactly this — 5 % on deterministic instruction, allocation and memory counts per change (SPEC-900-R-77) and 10 % on nightly wall-clock medians against a rolling baseline with a confirmation run (SPEC-900-R-81). Agreed. **To change:** BENCH-T §3.7 and SPEC-001-R-198 should cite these two thresholds once SPEC-900 is Reviewed.*
+- **X-03 Picture goldens across platforms.** BENCH-T §3.3 compares PNGs "with a perceptual tolerance"; SPEC-002 v0.2 (R-115) makes PNG raster a D2 output (identical on one platform). This spec does both: exact on one platform, R-72 across platforms. Not a contradiction, but BENCH-T's wording should be read this way `[confirm]` with SPEC-002 review R6.
 - **X-04 "Owner check: none needed" (ROADMAP M03)** versus "every milestone ends with an owner hands-on check" (ROADMAP §1 item 2) and R-104. Proposed reading: M03's written explanation *is* its checklist, with one question for the owner ("does this match what you expect from saving and recovery?"), and the real recovery check comes in M12.
-- **X-05 Two deny-lists** (SPEC-020-R-112 and SPEC-021-R-229) list different forbidden terms. Merged into one list (R-24); both specifications should cite it in their next revisions.
+- **X-05 Two deny-lists** (SPEC-020-R-112 and SPEC-021-R-229) list different forbidden terms for different messages. *0.2 (review R7 F-07):* v0.1 merged them into one list applied to every message, which changed both scopes and would fail words the product needs ("Record"). Resolution: one shared list **file**, each term with the scope its owning specification gives it, whole-word matching and a reviewed allowlist (R-24). **To change:** SPEC-020 and SPEC-021 should cite the shared file in their next revisions; their term lists stay.
 - **X-06 Order of work.** FB §AL records the owner's earlier process (feature-complete first, then macOS); REQ §10 and the roadmap test both platforms at every milestone (already ROADMAP §8 item 13). This spec follows REQ §10 (R-100) `[owner]` via DN-17.
 - **X-07 Counts against cost.** The CI counts of SPEC-001-R-201, SPEC-010 T-02, SPEC-020-R-101, SPEC-021-R-222 and SPEC-002 R-T04 together may not fit a lean PR tier (FB §V). R-27 keeps them and defines the only allowed way to move them (a recorded decision), so that the owner's budget and the "never weaken tests" rule are both respected `[confirm]` after measurement.
-- **X-08 Power-cut hardware.** SPEC-010 T-47 may need a physical machine (DN-28, money). Until the owner decides, T-47 runs in virtual machines and its records say so; if virtual machines prove unreliable, the test is reported `not run` rather than replaced.
+- **X-09 D1 corpus against cost** *(0.2, review R7 F-05)*. SPEC-002 R-T11 names the C2, C3 and C4 corpora for the cross-platform D1 comparison; v0.1 of this spec used a sample nightly without a recorded decision. Now: the full set at MILESTONE, RELEASE and weekly; a nightly sample only as a recorded R-27 decision `[confirm]` (C-901-19; SPEC-002 C-18).
+- **X-08 Power-cut hardware.** SPEC-010 T-47 may need a physical machine (DN-28, money). Until the owner decides, T-47 runs in virtual machines and its records say so; if virtual machines prove unreliable, the test is reported `not run` rather than replaced. *0.2: the machine and the VM licences are in the cost register (R-160).*
