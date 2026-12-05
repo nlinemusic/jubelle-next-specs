@@ -27,3 +27,5 @@ Base it on:
 Use numbered requirements `SPEC-900-R-xx` (MUST / SHOULD / MAY), measurable targets, test obligations, and open questions (`[owner]`, `[confirm]`). Cite the inventory IDs each section covers. Design from first principles and public standards only. Build a long spec in stages (outline first, then sections) so you don't lose work.
 
 Reply briefly (under 300 words) with the main design choices and the open questions.
+
+**Coordinator note (4 Dec 2026, session 2, at launch):** this prompt was written on 1 Dec and is first used on 4 Dec. Since then: `architecture/*` and `ROADMAP.md` are v0.3, Reviewed (agent); SPEC-001 v0.2, SPEC-010 v0.3 and SPEC-020 v0.3 are Reviewed (agent); SPEC-002 v0.1 (Draft, under review R6 while you work) and SPEC-021 v0.2 (Draft, under review R5) exist. Their performance targets (for example SPEC-010's P-22 and P-23 on the ORCH-40×300 reference score) must be reconciled with your budgets: cite them and flag conflicts as `[confirm]`.
