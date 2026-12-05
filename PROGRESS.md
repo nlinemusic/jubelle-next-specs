@@ -62,3 +62,4 @@
 - [ ] Queued after these: one fresh agent to apply the small cross-spec follow-ups the reviews named (reference-score names in SPEC-001, SPEC-010, SPEC-020, SPEC-021, SPEC-901, BENCH-T; R-008's "SPEC-09x"; the other items listed above), then reviews of SPEC-141 and SPEC-906, then ROADMAP §3 from SPEC-012.
 - [x] SPEC-141 v0.1 (Draft): linked passages (A-SPEC-141). Review R10 running.
 - [x] R10: SPEC-141 v0.2 **Reviewed (agent)** (5 Majors fixed: warnings and confirmations before any link command replaces notes or deletes bars; unlinking never deletes music). Copied to `specs/approved/`. Follow-ups for SPEC-021, SPEC-900, SPEC-901, SPEC-023 listed in the review.
+- [ ] A-XREF-1 (cross-spec follow-ups): running. SPEC-001 will become v0.3 with a change log listing every change since v0.2, for the owner's review.
