@@ -27,3 +27,5 @@ Base it on:
 Use numbered requirements `SPEC-023-R-xx` (MUST / SHOULD / MAY), measurable targets, test obligations, and open questions (`[owner]`, `[confirm]`). Cite the inventory IDs each section covers. Design from first principles and public standards only. Build a long spec in stages (outline first, then sections) so you don't lose work.
 
 Reply briefly (under 300 words) with the main design choices and the open questions.
+
+**Coordinator note (4 Dec 2026, session 2, at launch):** this prompt was written on 1 Dec and is first used on 4 Dec. SPEC-021 now exists as v0.3, Reviewed (agent): its §10 defines copy, cut and paste semantics, and SPEC-010 v0.3 (Reviewed) defines the clipboard fragment package (SPEC-010-R-31; SPEC-021-R-107 adds an `editing` member). Define the boundary with both rather than redefining them; where you need a change on their side, record it as `[confirm]`. SPEC-002 v0.2 (engine runtime) and SPEC-020 v0.3 (undo, which restores selections) are Reviewed (agent) too.
