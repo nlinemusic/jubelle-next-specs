@@ -4,13 +4,13 @@
 |---|---|
 | ID | SPEC-900 |
 | Title | Performance budgets and benchmark protocol: reference machines, reference documents and their generator parameters, measurement methods, statistics, budgets for every user-visible operation, regression detection in CI, and the recording of results |
-| Status | **Draft** |
-| Version | 0.1 |
-| Date | 4 Dec 2026 |
+| Status | **Reviewed (agent)** (not yet approved by the owner) |
+| Version | 0.2 |
+| Date | 4 Dec 2026 (0.1); 5 Dec 2026 (0.2) |
 | Authoring session | `sessions/2026-12-01-A-SPEC-900-performance-budgets.prompt.md` (prompt of 1 Dec, first used 4 Dec, with the coordinator's launch note of 4 Dec), fresh specification agent, environment ENV-A |
-| Reviewers | none yet |
+| Reviewers | R8 (`sessions/2026-12-04-R8-review-SPEC-900.prompt.md`), fresh agent; review in `reviews/SPEC-900-review-R8.md`. Its Blocker and 11 Major findings are applied in 0.2; Minor findings partly open (§12) |
 | Inventory items covered | **Primary (this spec defines the measurable targets and how they are measured):** APP-031 (responsiveness; faster loading, saving, editing, engraving, scrolling, playback), APP-032 (large orchestral and big-band scores, many systems and pages), APP-033 (repeatable, equivalent benchmarks), APP-051 (start-up targets, cold and warm), APP-110 (the owner's baseline timings, as comparison inputs), APP-146 (fast after start-up), APP-147 (what is profiled), APP-148 (performance test scores), APP-151 (editing ahead of background work; no accuracy traded for speed), APP-152 (only affected systems recomputed: measured as locality), APP-153 (open, save, part switching, undo/redo, frame times, memory and leaks, playback start, re-preparation, CPU, plug-in loading, drop-outs), BUG-032 (edit cost on a 39-staff score), FIL-018 (the performance side of the corpus), CND-009 (condensing cost), ENG-109 (joint-layout cost). **Budgets only (the behaviour is specified elsewhere):** APP-149 (start-up preparation), APP-150 (adaptive profiles: which profile budgets apply to), APP-008 (scroll and zoom), APP-013 (several documents), APP-114 (diagnostic counters as a measurement source), NOT-002 and NOT-003 (note entry and note editing latency), NOT-057 (undo and redo), FIL-005 and FIL-006 (MusicXML import and export), FIL-008 (MIDI export), FIL-009 and ENG-015 (PDF export), ENG-038 (printing), FIL-001, FIL-010 and FIL-036 (audio export), FIL-015 (autosave), FIL-016 (recovery), FIL-024 (the cost of crash-safe saving), PLY-008 and PLY-145 (plug-in playback), PLY-009 (MIDI input latency), PLY-019 and PLY-112 (video export time), PLY-061 and PLY-077 (stem export time), PLY-137 (hybrid audio), ENG-013 (part switching). |
-| Companion documents | `architecture/ARCHITECTURE.md` (ARCH-001 v0.3, §8.7, §9.2), `architecture/BENCHMARKS-AND-TESTING.md` (BENCH-T v0.3), `ROADMAP.md` (v0.3; SPEC-900 is needed by M01 and finalised at M21), SPEC-901 (test strategy, corpus and golden formats; not yet written) |
+| Companion documents | `architecture/ARCHITECTURE.md` (ARCH-001 v0.3, §8.7, §9.2), `architecture/BENCHMARKS-AND-TESTING.md` (BENCH-T v0.3), `ROADMAP.md` (v0.3; SPEC-900 is needed by M01 and finalised at M21), SPEC-901 (test strategy, corpus and golden formats; v0.1 Draft under review R7: tier names and time budgets `[confirm]`, R-75a, R-106a) |
 
 This specification **refines** ARCH-001 §8.7 and §9.2 and BENCH-T §1–§3.7. Where it is stricter or more exact, it says so; where it found a conflict between documents, it proposes a resolution and marks it `[confirm]` (§10). It does not weaken any budget in ARCH-001 (ARCH-R-44; BT-R-07).
 
@@ -21,7 +21,7 @@ This specification **refines** ARCH-001 §8.7 and §9.2 and BENCH-T §1–§3.7.
 You asked for Jubelle Next to be faster than the current Jubelle, and for every speed claim to be fair (the same music, the same job, the same computer). This document turns that into numbers and rules:
 
 1. **Which computers count.** Your own Windows PC is the main yardstick. A recent Apple-silicon Mac is the second. We need you to tell us what your PC is (question Q-01). Until then we use a stated stand-in.
-2. **Which music we time.** A program we write generates test scores from a fixed recipe, so the same score can be rebuilt identically at any time: a 40-staff orchestral score of 300 bars, your 39-staff 285-bar size, an 18-piece big band chart of 200 and 300 bars, a very long 1,000-page score, a 100-staff stress score, and a few small ones. Your own scores are added on your machine only and never leave it.
+2. **Which music we time.** A program we write generates test scores from a fixed recipe, so the same score can be rebuilt identically at any time: a very busy 40-staff orchestral score of 300 bars (the one the architecture's speed limits were set on), a more typical 40-staff, 300-bar orchestral score, your 39-staff 285-bar size, an 18-piece big band chart of 200 and 300 bars, a very long 1,000-page score, a 100-staff stress score, and a few small ones. Your own scores are added on your machine only and never leave it.
 3. **How fast each thing must be.** For example: a typed note appears within 16 thousandths of a second on the big band chart (25 on the orchestral score) in 95 out of 100 keystrokes; the orchestral score opens with its first page showing in under 0.8 s; saving never freezes the window; Play starts sound within 0.15 s; and **no clicks or drop-outs** while playing a full orchestra and editing at the same time.
 4. **How we measure.** Each measurement is repeated many times; we report the typical value and the slow cases (the "95th percentile"), never just the best run. Measurements that were disturbed are thrown away and repeated, and the throw-away is recorded.
 5. **How we catch slow-downs.** Every change to the program is checked automatically. A change that makes a measured job more than 5% slower is stopped before it is merged, unless a recorded decision allows it. Every night the full set runs on a real machine against the budgets. Slow-downs that creep in 1% at a time are caught too, by comparing with the last milestone.
@@ -48,7 +48,7 @@ You asked for Jubelle Next to be faster than the current Jubelle, and for every 
 |---|---|
 | Correctness tests, golden formats, property tests, fuzzing, fault injection, the general corpus rules and manifest format | SPEC-901 (test strategy, corpus and golden formats) and BENCH-T §2–§3 |
 | The runtime's own micro-targets (snapshot publication, scheduling, cancellation, logging) | SPEC-002 §8; cited here, not restated |
-| Model-only, file-only, history-only and command-only targets | SPEC-001 §10.2, SPEC-010 §8, SPEC-020 §10, SPEC-021 §22; cited and placed in the decomposition (§5.7) |
+| Model-only, file-only, history-only and command-only targets | SPEC-001 §10.2, SPEC-010 §8, SPEC-020 §10, SPEC-021 §22; cited and placed in the decomposition (§5.7); every target is listed with its treatment in Appendix C (0.2) |
 | How layout, rendering, playback and audio achieve their budgets | SPEC-03x, SPEC-05x, SPEC-06x, SPEC-07x |
 | Musical quality of playback (swing feel, onset accuracy) | SPEC-061 and others; those are accuracy targets, not speed targets |
 | Engraving quality | SPEC-03x; this spec only requires that speed is never bought with quality (BENCH-T E7; APP-151) |
@@ -86,7 +86,7 @@ You asked for Jubelle Next to be faster than the current Jubelle, and for every 
 - `condensing-requirements.md` (CR): goal 6 (≤ 2 ms per edit; ≤ 10% on a 39-staff full layout).
 - `big-band-harmony-requirements.md` (BBH): the big band instrumentation and test material.
 
-**Registers and specifications:** `DECISIONS.md` (D-004, D-005, D-009; DN-05, DN-13, DN-16, DN-20); `FEATURE_INVENTORY.md` (Draft 1); `ROADMAP.md` v0.3 (M01, M21; §8 items 9 and 13); `architecture/ARCHITECTURE.md` v0.3 (§5.3, §5.6, §5.9, §6, §8.7, §9.2; ARCH-R-17, -24, -25, -30, -34, -35, -44, -58, -64); `architecture/BENCHMARKS-AND-TESTING.md` v0.3 (BT-R-01 to BT-R-07; §1.3, §2.3, §3.7); SPEC-001 v0.2 (Reviewed (agent)), SPEC-010 v0.3 (Reviewed (agent)), SPEC-020 v0.3 (Reviewed (agent)); SPEC-002 v0.1 (**Draft**, under review R6 while this was written) and SPEC-021 v0.2 (**Draft**, under review R5): dependencies on these two are marked `[confirm]`; `reviews/SPEC-001-review-R1.md` (finding m11), `reviews/SPEC-021-review-R5.md` (finding m20).
+**Registers and specifications:** `DECISIONS.md` (D-004, D-005, D-009; DN-05, DN-13, DN-16, DN-20); `FEATURE_INVENTORY.md` (Draft 1); `ROADMAP.md` v0.3 (M01, M21; §8 items 9 and 13); `architecture/ARCHITECTURE.md` v0.3 (§5.3, §5.6, §5.9, §6, §8.7, §9.2; ARCH-R-17, -24, -25, -30, -34, -35, -44, -58, -64); `architecture/BENCHMARKS-AND-TESTING.md` v0.3 (BT-R-01 to BT-R-07; §1.3, §2.3, §3.7); SPEC-001 v0.2 (Reviewed (agent)), SPEC-010 v0.3 (Reviewed (agent)), SPEC-020 v0.3 (Reviewed (agent)); SPEC-002 v0.1 (**Draft**, under review R6 while this was written) and SPEC-021 v0.2 (**Draft**, under review R5): dependencies on these two are marked `[confirm]` *(0.2, R8 m3: both are now Reviewed (agent), SPEC-002 v0.2 and SPEC-021 v0.3; `[confirm]` marks on them remain only where the item is still open there)*; SPEC-901 v0.1 (Draft, review R7); `reviews/SPEC-010-review-R3.md` (finding 12); `reviews/SPEC-001-review-R1.md` (finding m11), `reviews/SPEC-021-review-R5.md` (finding m20).
 
 **Public literature (cited by title; facts restated in our own words):**
 - R. B. Miller, "Response time in man-computer conversational transactions" (AFIPS Fall Joint Computer Conference, 1968), and S. K. Card, T. P. Moran, A. Newell, *The Psychology of Human-Computer Interaction* (1983): the classic thresholds of about 0.1 s for a response to feel immediate and about 1 s for the flow of thought to stay uninterrupted. Used to sanity-check the open and layout budgets, not to derive them.
@@ -144,7 +144,8 @@ You asked for Jubelle Next to be faster than the current Jubelle, and for every 
 | **T_submit** | The moment the application hands the OS compositor (or swap chain) the first frame that shows the result. Identified by the revision tag every frame carries (§5.4.2). |
 | **T_present** | The moment the OS reports that frame as presented (on screen at the next refresh). |
 | **T_photon** | The moment the pixels change on the physical display (external measurement only). |
-| **Processing latency** | T_submit − T_in. What interaction budgets limit (§5.4.2 explains why). |
+| **T_ready** *(0.2, R8 finding 3)* | The later of T_submit and the moment the GPU has completed that frame's work (a GPU timestamp or fence signalled at the end of the frame), on the monotonic clock (R-33a). Equals T_submit for frames drawn entirely on the CPU. |
+| **Processing latency** | T_submit − T_in in 0.1; **T_ready − T_in from 0.2** (R-33a). What interaction budgets limit (§5.4.2 explains why). |
 | **End-to-end latency** | T_photon − T_in. Reported at milestones; not budgeted directly, because it includes the display's refresh wait and panel response, which the program does not control. |
 | **First sound** | The first output sample whose absolute value exceeds −60 dBFS at the audio device output after Play is pressed. |
 | **Drop-out** | Any of: an under-run reported by the OS audio API; an audio callback that returned after its deadline; a buffer in which a plug-in host's block was missing (counted per plug-in, SPEC-002-R-62); or a discontinuity detected by the phase probe (§5.4.5). |
@@ -198,6 +199,10 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 7. the default workflow profile and the default workspace, with no scripts and no third-party plug-ins loaded unless the benchmark names them;
 8. bundled fonts only (SPEC-002-R-128).
 
+**SPEC-900-R-08a** *(0.2, R8 finding 8)* **Audio condition, as the OS actually grants it.** In Windows shared mode the application does not normally choose its own buffer period: the OS audio engine runs at its own period (typically about 10 ms), and smaller periods exist only where the driver supports a low-latency shared mode `[confirm]` SPEC-070. Item 4 of R-08 is therefore replaced by two named configurations, and every result record states which one was used and the period actually granted (read back from the device, never assumed):
+- **AC-S (default experience):** Windows shared mode and the macOS default device at the period the OS grants (on macOS the 256-frame request is normally honoured `[confirm]`), 48 kHz. This is the condition of PB-070 to PB-078, PB-080 and PB-081.
+- **AC-256 / AC-128 (low latency):** 256 (or 128) frames at 48 kHz, in Windows exclusive mode or a low-latency shared mode where the device offers it, and on macOS at that request. This is the condition of PB-079 and of PB-083's SHOULD. Where the device cannot provide it, those rows are "not measured" on that machine, never measured silently at another buffer.
+
 **SPEC-900-R-09** During each run the harness MUST sample, at least every 250 ms, the total processor use of other processes, the processor's reported clock or thermal state where available, and free memory. A run in which other processes used more than **5%** of the machine's processor capacity on average, or the OS reported thermal throttling, or free memory fell below 1 GB, MUST be marked **invalid**, recorded with its reason, and repeated (R-57).
 
 **SPEC-900-R-10** The **document folder** for runs MUST be on the machine's internal SSD, in a folder that is not synchronised by a cloud client. A separate benchmark B-SAVE-CLOUD MAY measure saving into a synchronised folder; it is report-only (cloud clients are outside Jubelle's control; SPEC-010 §5.5.5).
@@ -224,12 +229,14 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 
 | Document ID | Alias in other specs | Content (summary; exact parameters in Appendix A) | Expected size |
 |---|---|---|---|
-| **ORCH-40×300** | **RD-1** (SPEC-001-R-189, SPEC-020, SPEC-021); ORCH-40×300 (ARCH, BENCH-T, SPEC-010) | symphony orchestra with harp, piano, celesta, 4 percussion staves and a 2-staff choir: **40 staves, 37 players** (Appendix A.2); 300 bars; 6 meter changes, 5 key changes; rehearsal marks every 12 bars; one repeat with endings and one D.S. al Coda | ≈ 58 000 events, ≈ 76 000 notes, ≈ 39 000 attachments, ≈ 7 900 spanners; 12 000 staff-bars, ≈ 7 700 active |
-| **ORCH-39×285** | the owner's 39-staff, 285-bar size (FB §M, §AA; CR goal 6) | ORCH-40 without the glockenspiel staff; 285 bars; plans truncated | ≈ 53 500 events |
-| **ORCH-40×300-H** | the "~150 k events" size BENCH-T §2.3 and ARCH §8.7 assumed (X-01) | ORCH-40×300 at **headroom density**: every staff plays every bar, with the strings' rhythm table | ≈ 150 000 events |
+| **ORCH-40×300** *(0.2, R8 finding 1)* | ORCH-40×300 of ARCH §8.7 and §9.2, BENCH-T §2.3 and SPEC-010-P-22/P-23 (the "~150 k events" document). **Not** RD-1 | the ORCH-40 ensemble (**40 staves, 37 players**, Appendix A.2), 300 bars, the plans of A.3, at **dense** texture: every staff plays every bar (activity 1.0), with the strings' rhythm table on every family | ≈ 150 000 events, ≈ 175 000 notes, ≈ 95 000 attachments, ≈ 15 000 spanners; 12 000 staff-bars, all active |
+| **RD-1** *(0.2, R8 finding 1; parameters of 0.1's "ORCH-40×300")* | **RD-1** (SPEC-001-R-189; the layer targets of SPEC-001, SPEC-010-P-02 to P-21, SPEC-020, SPEC-021 stated on RD-1) | the same ensemble and plans at **realistic** texture: per-family activity and rhythm tables of A.4; 6 meter changes, 5 key changes; rehearsal marks every 12 bars; one repeat with endings and one D.S. al Coda | ≈ 58 000 events, ≈ 76 000 notes, ≈ 39 000 attachments, ≈ 7 900 spanners; 12 000 staff-bars, ≈ 7 700 active |
+| **ORCH-39×285** | the owner's 39-staff, 285-bar size (FB §M, §AA; CR goal 6) | RD-1's texture without the glockenspiel staff; 285 bars; plans truncated | ≈ 53 500 events |
+| ~~ORCH-40×300-H~~ | *withdrawn in 0.2 (R8 finding 1): its parameters are now ORCH-40×300's. The name MUST NOT be reused.* | — | — |
 | **BB-18×200** | **RD-2** | big band: Alto 1, Alto 2, Tenor 1, Tenor 2, Baritone; Trumpets 1–4; Trombones 1–3, Bass Trombone; Piano (2 staves), Guitar, Bass, Drums: **18 staves, 17 players** (FB §X; BBH); 200 bars, 4/4 with one 2/4 bar; swing feel Medium; chord symbols every 2 beats; slash regions; jazz articulations; drum kit | ≈ 23 000 events, ≈ 26 000 notes, ≈ 16 000 attachments |
 | **BB-18×300** | the "300-bar big band chart" of the commission | as BB-18×200, 300 bars, one more key change | ≈ 35 000 events |
 | **BB-18×40** | the owner's 40-bar big band size (FB §M) | as BB-18×200, 40 bars | ≈ 4 600 events |
+| **BB-18×2000** *(0.2, R8 finding 2)* | length-locality partner of BB-18×200 (R-68a, R-69a) | as BB-18×300 (same seed, prefix-stable by R-23), continued to 2 000 bars: bars 201–2 000 through-composed, a key change every 100 bars (B♭, F, C, G, D, A, E, B, F♯, D♭, A♭, E♭, B♭ cycling), forced tutti in the last 16 bars of every 100 | ≈ 230 000 events |
 | **SQ-4×64** | "small score" (APP-148) | string quartet, 64 bars, 3/4 | ≈ 1 300 events |
 | **PAGES-1000** | the 1,000-page stress score of the commission | violin and piano (3 staves), **40 flows × 400 bars** (16 000 bars) `[confirm]` page count after M06 (R-20) | ≈ 220 000 events; target 1 000–1 050 pages |
 | **PAGES-500** | BENCH-T PAGES-500 | the first 20 flows of PAGES-1000 | ≈ 110 000 events; 500–525 pages |
@@ -239,7 +246,7 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 
 **SPEC-900-R-17** The feature-coverage documents of BENCH-T §2.3 (BB-DENSE, PIANO-DENSE, VOCAL-LYRICS, COND-STRESS, SWING-SET) are specified in SPEC-901 `[confirm]`. This spec uses BB-DENSE (the "articulation- and dynamics-heavy" score of APP-148) and COND-STRESS in its budgets; until SPEC-901 defines them, BB-DENSE MUST be BB-18×200 generated with the "dense" options of Appendix A.4 and COND-STRESS is not used.
 
-**SPEC-900-R-18** **Alias rule.** The names RD-1, RD-2 and RD-3 in SPEC-001, SPEC-002, SPEC-010, SPEC-020 and SPEC-021 MUST denote exactly ORCH-40×300, BB-18×200 and STRESS-100×1000 as generated here. A budget stated "on ORCH-40×300" and a target stated "on RD-1" are therefore on the same music. This resolves X-01 `[confirm]` with SPEC-001, SPEC-010, SPEC-020 and SPEC-021 (§10).
+**SPEC-900-R-18** **Alias rule** *(rewritten in 0.2, R8 finding 1)*. **RD-1 and ORCH-40×300 are different documents**: RD-1 is the realistic ≈ 58 000-event orchestral score generated here under the name RD-1, and ORCH-40×300 is the dense ≈ 150 000-event score on which ARCH §8.7 and §9.2 state their budgets. A target stated "on RD-1" is never evidence for a budget stated "on ORCH-40×300", and no budget may be moved from one to the other except by a decision record (R-101; ARCH-R-44). The names RD-2 and RD-3 in SPEC-001, SPEC-002, SPEC-010, SPEC-020 and SPEC-021 MUST denote BB-18×200 and STRESS-100×1000 as generated here `[confirm]` SPEC-001 and SPEC-901 (SPEC-901-R-119 currently lists them as distinct items). *Reasoning:* ARCH's 120 MB on ≈ 150 000 events and SPEC-001-R-190's 48 MB on ≈ 60 000 events are both 800 bytes per event, so the two documents were always meant to differ; making them one document would make every ARCH budget on ORCH-40×300 apply to about 39% of its music, which R-101 forbids. The 0.1 text of this requirement (RD-1 ≡ ORCH-40×300) is withdrawn.
 
 **SPEC-900-R-19** **Owner documents (tier C1).** The owner's own scores SHOULD be added as reference documents on the owner's machine only, under BT-R-04 (never committed, never uploaded, results without titles), once they can be imported (M04). At least the owner's 39-staff, 285-bar orchestral score and an 18-staff big band chart SHOULD be included, because they are the documents of the owner's existing measurements (APP-110; FB §M). Whether they may be used in automated nightly runs on the owner's machine is `[owner]` Q-04 (BENCH-T §6 question 4).
 
@@ -272,7 +279,7 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 #### 5.3.4 Reference sound sources
 **SPEC-900-R-29** Playback, audio and memory benchmarks need sound sources that are identical on every machine and legally redistributable within the project. The project MUST generate its own:
 - **JT-SF**, a SoundFont 2 file produced by a deterministic script from synthesised waveforms (no recorded samples): one preset per General MIDI program used by the reference documents, multi-sampled every minor third over each instrument's range, with three velocity layers, 48 kHz 16-bit mono samples, looped sustain, for a total sample size of about **256 MB** `[confirm]` so that memory and streaming are exercised realistically. It has no musical quality goals.
-- **JT-LOAD**, a minimal VST3 instrument built by the project with the MIT-licensed VST3 SDK (ARCH §12.7): a deterministic polyphonic sine synthesiser whose processor time per sample per voice is set by a parameter (a calibrated busy loop), so that plug-in benchmarks can impose an exact, repeatable processing load.
+- **JT-LOAD**, a minimal VST3 instrument built by the project with the VST3 SDK, pinned at version 3.8 or later, which `DEPENDENCIES.md` **D-12** records as MIT-licensed from 3.8.0 (ARCH §12.7; the licence file of the pinned version is verified before use, policy item 1; JT-LOAD is a development artefact, never shipped, and does not use the VST name or logo outside the project, LR-09; on macOS it is at least ad-hoc signed) *(0.2, R8 m10)*: a deterministic polyphonic sine synthesiser whose processor time per sample per voice is set by a parameter (a calibrated busy loop), so that plug-in benchmarks can impose an exact, repeatable processing load.
 
 *Reasoning:* third-party libraries differ in size, licence and behaviour (FB §AC; ARCH §5.9 "default sound set" is open); comparisons need "the same sound sources" in both programs (BENCH-T E8), and a SoundFont generated by our own script can be loaded by current Jubelle and by Jubelle Next alike.
 
@@ -291,11 +298,15 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 
 *Reasoning (refines ARCH §9.2, `[confirm]` X-05):* on a 60 Hz display a finished frame waits for the next refresh before it is shown. If input arrives at a random moment, that wait is spread evenly between 0 and 16.7 ms, so its own 95th percentile is about 15.8 ms. A budget of "keypress → note visible ≤ 16 ms p95", read as light leaving the screen, could therefore not be met even by a program that took no time at all. Read as processing latency, the same 16 ms means "the note is ready for the very next refresh in 19 cases out of 20", which is what the architecture intends ("within one frame") and is fully under the program's control. End-to-end latency is then processing latency plus the refresh wait plus the display's own delay, typically one to two refresh intervals more.
 
+**SPEC-900-R-33a** *(0.2, R8 finding 3)* **End point includes GPU work.** Processing latency MUST be measured as **T_ready − T_in** (§4), where T_ready is the later of T_submit and the frame's GPU-completion time, so that work moved from the CPU to the GPU is still counted. The renderer MUST also record whether each frame was **late**: its T_present was not at the first display refresh after T_ready. Late frames are reported per run; more than 1% late frames in a run makes that run's processing-latency result invalid until explained (R-57). The per-platform mechanism (GPU timestamp queries or fences; presentation reports) is `[confirm]` SPEC-050.
+
 **SPEC-900-R-34** The renderer MUST tag every frame it submits with the document revision and layout revision it shows and the measurement IDs completed in it, and MUST record T_submit for that frame and, where the platform reports it, T_present (Windows: the presentation statistics of the swap chain; macOS: the presented-time callback of the display layer `[confirm]` with the rendering spec SPEC-050 and the UI toolkit, DN-01). These records go to an in-memory ring readable by the harness and by the hidden developer overlay (ARCH §8.5); they MUST cost ≤ 1% of frame time (SPEC-002-R-170).
 
 **SPEC-900-R-35** T_in MUST be the timestamp the OS put on the input event (for injected input, the injection time recorded by the harness immediately before injection is acceptable only if it is within 0.1 ms of the OS event timestamp in the validation test T-04). For MIDI input it MUST be the arrival timestamp of the MIDI message (ARCH §6 "MIDI input is timestamped at arrival").
 
-**SPEC-900-R-36** **External validation.** At each milestone that has a user interface (M12 onwards), the internal measurement MUST be validated against an external one on each reference machine: a camera of at least 240 frames per second, or a light sensor on the screen, records the screen while the harness injects input and lights an on-screen marker (or a key's LED) at T_in; at least 100 note-entry samples are compared. The internal processing latency plus the measured display delay MUST agree with the external end-to-end measurement within one refresh interval at the median. A larger disagreement makes the internal method invalid until explained (test T-04). Screen-capture APIs MAY be used instead of a camera if their capture timestamps are documented to be presentation times `[confirm]`.
+**SPEC-900-R-35a** *(0.2, R8 finding 4; refines R-35 and R-109)* The time attached by Windows to keyboard window messages has, as far as is known, only the resolution of the system tick (typically 10–16 ms) `[confirm]` SPEC-090, which cannot support a 16 ms p95 budget. Therefore, for every budgeted latency run, **T_in MUST be the harness's monotonic-clock reading taken immediately before it injects the event**. The validation of T-04 then checks the **injection-to-arrival delay** (from that reading to the application's first monotonic-clock reading when it receives the event): its p99 MUST be ≤ 1 ms, else the run set is invalid. OS event timestamps MAY be used instead only where the platform documents them as high-resolution monotonic times (recorded per platform and input type in the machine register, R-05). Input from a real user outside the harness is never used for budget verdicts.
+
+**SPEC-900-R-36** **External validation.** At each milestone that has a user interface (M12 onwards), the internal measurement MUST be validated against an external one on each reference machine: a camera of at least 240 frames per second, or a light sensor on the screen, records the screen while the harness injects input and lights an on-screen marker (or a key's LED) at T_in; at least 100 note-entry samples are compared. The internal processing latency plus the measured display delay MUST agree with the external end-to-end measurement within one refresh interval at the median. A larger disagreement makes the internal method invalid until explained (test T-04). Screen-capture APIs MAY be used instead of a camera if their capture timestamps are documented to be presentation times `[confirm]`. *(0.2, R8 finding 7)* A camera or light sensor that the owner does not already have is a purchase and needs the owner's approval (R-113, Q-11); until one is available, this requirement is met by the screen-capture method where it qualifies, and otherwise the milestone report states "end-to-end latency not externally validated" for that machine. That statement never counts as a pass of R-36.
 
 #### 5.4.3 Frame times while scrolling and zooming
 **SPEC-900-R-37** Scroll and zoom benchmarks (B-RENDER-1) MUST record, for each frame: its CPU time on the UI thread (start of frame work to T_submit), the interval since the previous presented frame, and whether it was **dropped**: a refresh interval in which the scripted motion should have advanced the view but no new frame was presented. The scripted motion is a constant-speed scroll through every page (1 page height per second) and a zoom sweep 50% → 400% → 50% in 2 s steps, at 100% and 200% zoom, at the two display configurations of R-02 (and RM-M's built-in display).
@@ -326,7 +337,7 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 
 **SPEC-900-R-45** The harness MUST validate the footprint metric on each machine (test T-06): a test build that allocates and touches a known 100 MB block MUST show a footprint increase of 100 MB ± 2%.
 
-**SPEC-900-R-46** **Memory per bar and staff** MUST be measured by the scaling benchmark B-MEM-SCALE: the ORCH profile is generated at 75, 150, 300 and 600 bars and the BB profile at 50, 100, 200 and 400 bars (same parameters, prefix-stable by R-23); for each, accounted memory of the model, of the history after 1 000 single-note edits, and of the layout caches with all pages laid out is recorded; a least-squares fit `bytes = a + b · events + c · staff-bars` is computed per category. The budgets of §5.6.6 apply to the fitted slopes and to linearity (the largest document's bytes per event at most 1.1× the smallest's).
+**SPEC-900-R-46** **Memory per bar and staff** MUST be measured by the scaling benchmark B-MEM-SCALE: the ORCH profile (RD-1's realistic parameters, *0.2*) is generated at 75, 150, 300 and 600 bars and the BB profile at 50, 100, 200 and 400 bars (same parameters, prefix-stable by R-23); for each, accounted memory of the model, of the history after 1 000 single-note edits, and of the layout caches with all pages laid out is recorded; a least-squares fit `bytes = a + b · events + c · staff-bars` is computed per category. The budgets of §5.6.6 apply to the fitted slopes and to linearity (the largest document's bytes per event at most 1.1× the smallest's).
 
 #### 5.4.7 Exports and saves
 **SPEC-900-R-47** Export and save times MUST be measured from T_in of the command (or the command-layer invocation) to the moment the output file is complete under its final name (ARCH-R-22: written atomically, then renamed), observed by the harness through the export job's completion event and confirmed by the file's existence and size. For saves, the end is the completion event of SPEC-010-R-41's final step (the durable replace, SPEC-010-R-117). The **UI-thread time** of a save or export is the sum of the time slices the UI thread spent on that command (instrumented by command ID), not the wall time.
@@ -362,12 +373,18 @@ Requirement numbers are `SPEC-900-R-xx`. Individual budgets are rows `PB-xxx` in
 
 **SPEC-900-R-54** **Confidence intervals.** Every reported statistic MUST carry a 95% confidence interval computed by the percentile bootstrap (Efron and Tibshirani) with 10 000 resamples, seeded deterministically (SplitMix64, seed = hash of the run set ID) so that re-analysis gives the same interval. For pooled samples the bootstrap MUST resample **runs**, then samples within each resampled run (a two-level bootstrap), because samples within a run are not independent (Kalibera and Jones).
 
-**SPEC-900-R-55** **Budget verdicts.** For each budget on each machine:
+**SPEC-900-R-55** *(0.2: the three definitions are superseded by R-55a; the milestone rule stays)* **Budget verdicts.** For each budget on each machine:
 - **Met** when the point estimate (the statistic named by the budget) is at or below the budget **and** the upper end of its 95% interval is at or below 1.1× the budget;
 - **At risk** when the point estimate is at or below the budget but either the upper end of the interval exceeds 1.1× the budget or the point estimate exceeds 90% of the budget;
 - **Missed** otherwise.
 
 A milestone requires **Met** or **At risk** for every MUST budget in its scope on every reference machine available (BENCH-T §4 item 2); every **At risk** is listed in the milestone report with a plan.
+
+**SPEC-900-R-55a** *(0.2, R8 finding 12; supersedes the three definitions of R-55, keeps its milestone rule)* Verdicts MUST be decided in this order, the first that applies:
+1. **Missed:** the point estimate exceeds the budget.
+2. **Inconclusive:** the point estimate is within the budget but the upper end of its 95% interval exceeds **1.25×** the budget. The run set is repeated once with twice the runs; if still inconclusive, the budget counts as **not met** for the milestone and the report says why (too much variation).
+3. **At risk:** the upper end of the interval is above 1.1× and at most 1.25× the budget, or the point estimate exceeds 0.9× the budget.
+4. **Met:** otherwise.
 
 **SPEC-900-R-56** **No outlier removal.** Samples MUST NOT be discarded for being slow. Only whole runs may be discarded, and only for the validity reasons of R-09 and R-57, each recorded with its reason. The raw samples of every run, valid or not, MUST be kept (BENCH-T E6, "every raw number is kept").
 
@@ -397,7 +414,7 @@ A milestone requires **Met** or **At risk** for every MUST budget in its scope o
 | PB-007 | as PB-006: input → every page laid out again (background) | ORCH-40×300 | HOT | median | ≤ 1.0 s | ≤ 0.5 s | B-EDIT-2 | ARCH |
 | PB-008 | Undo or redo of one step (after B-EDIT-1, B-NOTE): input → shown | ORCH-40×300 | HOT | p95 | ≤ 25 ms | ≤ 16 ms | B-UNDO | ARCH; SPEC-020-R-87 |
 | PB-009 | Undo or redo of a reflowing step (after B-EDIT-2) | ORCH-40×300 | HOT | p95 | as PB-006 and PB-007 | — | B-UNDO | new (follows ARCH) |
-| PB-010 | Jump back across 1 000 single-note steps in the history | ORCH-40×300 | HOT | median | ≤ 300 ms | — | B-UNDO-JUMP | SPEC-020-R-88 |
+| PB-010 | Jump back across 1 000 single-note steps in the history | RD-1 *(0.2: the source's document)*; reported on ORCH-40×300 | HOT | median | ≤ 300 ms | — | B-UNDO-JUMP | SPEC-020-R-88 |
 | PB-011 | Click a note → selection highlight shown | ORCH-40×300 | HOT | p95 | ≤ 16 ms | ≤ 10 ms | B-SELECT | new |
 | PB-012 | Extend a selection to 16 bars × 40 staves (shift-click) → highlight shown | ORCH-40×300 | HOT | p95 | ≤ 33 ms | ≤ 16 ms | B-SELECT | new |
 | PB-013 | Selection change → Properties panel updated | ORCH-40×300 | HOT | p95 | ≤ 50 ms | ≤ 33 ms | B-SELECT | new |
@@ -417,12 +434,13 @@ A milestone requires **Met** or **At risk** for every MUST budget in its scope o
 | PB-020 | Full layout from scratch, full score (style change: staff size +5%): command → **first visible page** shown | ORCH-40×300 | HOT | median | ≤ 300 ms | ≤ 150 ms | B-LAYOUT | new (from ARCH-R-25, visible first) |
 | PB-021 | as PB-020 → **all pages** laid out | ORCH-40×300 | HOT | median / p95 | ≤ 1.5 s / ≤ 2.0 s | ≤ 1.0 s | B-LAYOUT | new; derived from ARCH "open → all pages ≤ 2.0 s" minus the file share (SPEC-010-P-23) |
 | PB-022 | as PB-021 | BB-18×200 | HOT | median | ≤ 0.6 s | ≤ 0.3 s | B-LAYOUT | new |
-| PB-023 | as PB-021 | ORCH-40×300-H | HOT | median | ≤ 3.0 s | ≤ 1.5 s | B-LAYOUT | new (headroom) |
+| PB-023 | *withdrawn in 0.2 (R8 finding 1): its document is now ORCH-40×300, covered by PB-021* | — | — | — | — | — | — | — |
 | PB-024 | as PB-020 / PB-021 | PAGES-1000 | HOT | median | first page ≤ 500 ms; all pages ≤ 20 s | all pages ≤ 10 s | B-LAYOUT | new |
 | PB-025 | as PB-020 / PB-021 | STRESS-100×1000 | HOT | median | first page ≤ 1 s; all pages ≤ 30 s | — | B-LAYOUT | new |
 | PB-026 | Parallel speed-up of PB-021 (default workers vs single-threaded mode, ARCH-R-64) on 8 hardware threads | ORCH-40×300 | HOT | ratio of medians | — | ≥ 2.5× | B-LAYOUT-ST | new |
 | PB-027 | Single-threaded mode, all pages | ORCH-40×300 | HOT | median | — | ≤ 6 s | B-LAYOUT-ST | new (keeps the web build plausible, FB §AK) |
 | PB-028 | Condensing on vs off: added time per edit (B-EDIT-1 and B-NOTE, processing latency) | ORCH-39×285 (COND-STRESS once defined) | HOT | difference of p95 | ≤ 2 ms | ≤ 1 ms | B-COND | CR goal 6; CND-009 |
+| PB-028a *(0.2, R8 finding 11)* | as PB-028 | ORCH-40×300 and BB-18×200 (ARCH §9.2's document; BENCH-T B-COND's documents) | HOT | difference of p95 | ≤ 2 ms | ≤ 1 ms | B-COND | ARCH §9.2 "condensing extra per edit"; CR goal 6 |
 | PB-029 | Condensing on vs off: added time to PB-021 | ORCH-39×285 | HOT | ratio of medians | ≤ 1.10 | ≤ 1.05 | B-COND | CR goal 6; CND-009 |
 | PB-030 | Joint layout (magnetic rows and collision avoidance) on vs off: added time to PB-021 | ORCH-39×285 | HOT | ratio of medians | ≤ 1.10 | ≤ 1.05 | B-JOINT | FB §AA; ENG-109 |
 | PB-031 | Joint layout on vs off: added time per edit | ORCH-39×285 | HOT | difference of p95 | ≤ 2 ms | — | B-JOINT | new (by analogy with CR goal 6) |
@@ -440,27 +458,30 @@ A milestone requires **Met** or **At risk** for every MUST budget in its scope o
 | PB-040 | Open from a running app → first page fully shown | ORCH-40×300 | WARM file, HOT app | median / p95 | ≤ 0.8 s / ≤ 1.0 s | ≤ 0.5 s | B-OPEN-1 | ARCH (median); new (p95) |
 | PB-041 | as PB-040 → all pages laid out | ORCH-40×300 | as PB-040 | median | ≤ 2.0 s | ≤ 1.2 s | B-OPEN-1 | ARCH |
 | PB-042 | as PB-040 / PB-041 | BB-18×200 | as PB-040 | median | first page ≤ 0.4 s; all ≤ 0.8 s | first page ≤ 0.25 s | B-OPEN-1 | new |
-| PB-043 | as PB-040 | ORCH-40×300-H | as PB-040 | median | ≤ 1.2 s | ≤ 0.8 s | B-OPEN-1 | new (headroom) |
+| PB-043 | *withdrawn in 0.2 (R8 finding 1): its document is now ORCH-40×300, covered by PB-040* | — | — | — | — | — | — | — |
 | PB-044 | as PB-040 / PB-041 | PAGES-1000 | as PB-040 | median | first page ≤ 1.5 s; all ≤ 25 s | first page ≤ 1.0 s | B-OPEN-1 | new |
 | PB-045 | as PB-040 | STRESS-100×1000 | as PB-040 | median | ≤ 5 s | ≤ 3 s | B-OPEN-1 | new (SPEC-010-P-10 gives 4 s to the model) |
 | PB-046 | Launch with a file after a reboot → first page shown | ORCH-40×300 | COLD | median | ≤ 4 s | ≤ 3 s | B-OPEN-2 | new (ARCH has no budget) |
 | PB-047 | Save: UI-thread time attributable to the save (R-47) | any reference document | HOT | p95 | ≤ 16 ms in total; engine share ≤ 2 ms | — | B-SAVE-1 | ARCH; SPEC-010-P-01 |
-| PB-048 | Save complete, durable (R-47) | ORCH-40×300 | HOT | median / p95 | ≤ 400 ms / ≤ 800 ms | ≤ 250 ms | B-SAVE-1 | ARCH; SPEC-010-P-02, P-22 |
+| PB-048 | Save complete, durable (R-47), without plug-in state (*0.2*) | ORCH-40×300 (and RD-1, SPEC-010-P-02, same limits) | HOT | median / p95 | ≤ 400 ms / ≤ 800 ms | ≤ 250 ms | B-SAVE-1 | ARCH; SPEC-010-P-22 (ORCH-40×300), P-02 (RD-1) |
 | PB-049 | as PB-048 | BB-18×200 / STRESS-100×1000 / PAGES-1000 | HOT | median | ≤ 150 ms / ≤ 3 s / ≤ 2 s | — | B-SAVE-1 | SPEC-010-P-03, P-04; new (PAGES) |
+| PB-150 *(0.2, R8 finding 10)* | Save complete, durable, including the save-time plug-in state request (SPEC-010-R-52) | PLUG-18 | HOT | median | ≤ 650 ms (PB-049's 150 ms + SPEC-010-P-21's 500 ms); UI thread as PB-047 | — | B-SAVE-1 | SPEC-010-P-03, P-21 |
 | PB-050 | Autosave journal: UI-thread cost per commit | ORCH-40×300 | HOT | p99 | single-note ≤ 50 µs; any commit ≤ 1 ms | — | B-SAVE-2 | SPEC-020-R-85; ARCH |
 | PB-051 | Journal record written / durable after commit | any | HOT | p99 | ≤ 50 ms / ≤ 1 s (≤ 300 ms when idle) | — | B-SAVE-2 | SPEC-020-R-89, R-90; ARCH-R-17 |
 | PB-052 | Sustained journal load (100 single-note commits per second for 60 s) | BB-18×200 | HOT | — | as SPEC-020-R-91 | — | B-JOURNAL-LOAD | SPEC-020-R-91 |
-| PB-053 | Recovery checkpoint (base snapshot) written in the background | ORCH-40×300 | HOT | median | ≤ 400 ms | — | B-SAVE-2 | SPEC-020-R-93 |
+| PB-053 | Recovery checkpoint (base snapshot) written in the background | ORCH-40×300 and RD-1 | HOT | median | ≤ 400 ms | — | B-SAVE-2 | SPEC-020-R-93 (RD-1; "same as a background save", ARCH, hence also ORCH-40×300 `[confirm]` SPEC-020) |
 | PB-054 | Recovery: start after a kill with 5 000 journalled edits → document open, first page shown | ORCH-40×300 | WARM | median | ≤ 3 s | ≤ 2 s | B-RECOVER | ARCH; SPEC-020-R-96 |
 | PB-055 | MusicXML import into a new document → first page shown | ORCH-40×300's MusicXML export | WARM | median | ≤ 3 s; UI thread never blocked > 100 ms | ≤ 2 s | B-IMPORT | new `[confirm]` SPEC-012; ARCH-R-58 |
 | PB-056 | as PB-055 | BB-18×200's MusicXML export | WARM | median | ≤ 1 s | — | B-IMPORT | new |
 | PB-057 | Library scan, 1 000 projects in 10 categories: cold / with a warm index, first library view | generated library | COLD / WARM | median | ≤ 3 s / ≤ 300 ms | — | B-LIB | SPEC-010-P-14 |
 | PB-058 | Create a project (folders and first save) | BB-18×200-sized template | HOT | median | ≤ 1 s | — | B-LIB | SPEC-010-P-16 |
+| PB-151 *(0.2, R8 finding 10)* | Start-up recovery scan with no candidates / with 10 candidates (part of PB-130 and PB-131) | — | WARM | median | ≤ 20 ms / ≤ 100 ms | — | B-START-2 | SPEC-020-R-95 |
+| PB-152 *(0.2, R8 finding 10)* | History rebuild from 10 000 retained steps | RD-1 | HOT | median | ≤ 500 ms | — | B-UNDO-JUMP | SPEC-020-R-97 |
 
 #### 5.6.4 Playback and audio
 *Covers APP-153, PLY-008, PLY-009, PLY-137, PLY-145.*
 
-Default audio configuration for these budgets: 48 kHz, 256-frame buffer (5.33 ms), stereo output, Windows shared mode (WASAPI) and macOS Core Audio default device, built-in sampler with JT-SF (§5.3.4), unless the row says otherwise. ASIO is not assumed (DN-05).
+Default audio configuration for these budgets: 48 kHz, 256-frame buffer (5.33 ms), stereo output, Windows shared mode (WASAPI) and macOS Core Audio default device, built-in sampler with JT-SF (§5.3.4), unless the row says otherwise. ASIO is not assumed (DN-05). *(0.2, R8 finding 8)* The buffer is as **R-08a** defines it: configuration **AC-S** (the period the OS grants in shared mode, recorded) for every row except PB-079 and PB-083's SHOULD, which need **AC-128** (exclusive or low-latency mode); "256 frames" in the rows below means AC-S where shared mode cannot provide 256 frames.
 
 | ID | Operation | Document | State | Statistic | MUST | SHOULD | Benchmark | Source |
 |---|---|---|---|---|---|---|---|---|
@@ -477,7 +498,7 @@ Default audio configuration for these budgets: 48 kHz, 256-frame buffer (5.33 ms
 | PB-080 | Plug-in host misses (out of process), B-PLAY-2 procedure with JT-LOAD set so that plug-in processing uses 50% of one core per host process | PLUG-18 | HOT | count | 0 | — | B-PLAY-PLUG | new; ARCH-R-35 |
 | PB-081 | Audio callback load (R-43) during B-PLAY-2 | ORCH-40×300 | HOT | p99.9 / maximum | ≤ 50% / ≤ 80% of the buffer period | p99.9 ≤ 30% | B-PLAY-2 | SPEC-002-R-167 (p99.9 reading `[confirm]`); new (maximum) |
 | PB-082 | Whole-process processor use while playing (main process plus plug-in hosts), as a share of the machine's total capacity | ORCH-40×300 | HOT | mean | — | ≤ 25% on RM-W0 | B-PLAY-2 | new (FB §R "CPU with large ensembles") |
-| PB-083 | MIDI monitoring: MIDI note-on → its sound at the output (R-41) | any | HOT | p99 | ≤ one buffer period + 2 ms + reported output latency | total ≤ 10 ms at a 128-frame buffer (Wessel and Wright) | B-MIDI-MON | new |
+| PB-083 | MIDI monitoring: MIDI note-on → its sound at the output (R-41) | any | HOT | p99 | ≤ one buffer period + 2 ms + reported output latency | total ≤ 10 ms at a 128-frame buffer (Wessel and Wright), needing AC-128, i.e. exclusive or low-latency mode (R-08a; DN-05) | B-MIDI-MON | new |
 | PB-084 | Load one plug-in instance (JT-LOAD) into a host process until ready to play | — | HOT | median | ≤ 300 ms of Jubelle's own overhead | — | B-PLUG-LOAD | new; third-party plug-ins report-only (their own load time is outside our control) |
 | PB-085 | Scan 100 test plug-ins (copies of JT-LOAD with distinct IDs, two of which crash on load) | — | FIRST | — | the UI thread never blocks > 16.7 ms; crashing ones are listed with a reason | ≤ 30 s total | B-PLUG-SCAN | new; FB §E, §R |
 
@@ -515,20 +536,20 @@ All exports run as background jobs (ARCH-R-22): for every row, the UI thread MUS
 | ID | Quantity | Document | Metric (R-44) | MUST | SHOULD | Benchmark | Source |
 |---|---|---|---|---|---|---|---|
 | PB-110 | Application idle, no document, after start-up preparation | — | footprint | ≤ 250 MB (excluding sample data) | ≤ 180 MB | B-MEM-1 | ARCH |
-| PB-111 | Model of the document | ORCH-40×300 | accounted (model) | ≤ 48 MB | ≤ 32 MB | B-MEM-1 | SPEC-001-R-190 |
-| PB-112 | Undo history, 1 000 typical single-element steps | ORCH-40×300 | accounted (history) | ≤ 8 MB | — | B-MEM-1 | SPEC-020-R-94 |
-| PB-113 | Model + history (1 000 steps) + derived indexes | ORCH-40×300 / ORCH-40×300-H | accounted | ≤ 120 MB / — | — / ≤ 120 MB | B-MEM-1 | ARCH §8.7 (as a ceiling; X-07) |
+| PB-111 | Model of the document | RD-1 *(0.2: the source's document)* | accounted (model) | ≤ 48 MB | ≤ 32 MB | B-MEM-1 | SPEC-001-R-190 |
+| PB-112 | Undo history, 1 000 typical single-element steps | RD-1 *(0.2)* | accounted (history) | ≤ 8 MB | — | B-MEM-1 | SPEC-020-R-94 |
+| PB-113 | Model + history (1 000 steps) + derived indexes | ORCH-40×300 *(0.2: the ≈ 150 000-event document; the "-H" column withdrawn)* | accounted | ≤ 120 MB | ≤ 80 MB | B-MEM-1 | ARCH §8.7 (X-07: 800 bytes per event, as SPEC-001-R-190); SHOULD new |
 | PB-114 | Layout caches, all pages of the full score | ORCH-40×300 | accounted (layout) | ≤ 200 MB | ≤ 120 MB | B-MEM-1 | ARCH |
 | PB-115 | Tile cache | any | accounted (tiles) | ≤ 256 MB (LRU) | — | B-MEM-1 | ARCH |
-| PB-116 | Document open, all pages laid out, sound disabled, steady state | ORCH-40×300 | footprint | ≤ 700 MB | ≤ 500 MB | B-MEM-1 | new `[confirm]` (PB-110 + PB-111 + PB-112 + PB-114 + the runtime's 17 MB, SPEC-002-R-135, ≈ 520 MB, plus the tiles of one screen at 100% zoom, ≤ 128 MB, rounded up; the tile cache's full 256 MB is reached only after scrolling at several zooms) |
+| PB-116 | Document open, all pages laid out, sound disabled, steady state | ORCH-40×300 | footprint | ≤ 750 MB | ≤ 500 MB | B-MEM-1 | new `[confirm]` *(0.2, R8 m12: derivation recomputed for the ≈ 150 000-event document)* PB-110 (250) + PB-113 (120) + PB-114 (200) + the runtime's 17 MB (SPEC-002-R-135) ≈ 587 MB, plus the tiles of one screen at 100% zoom, ≤ 128 MB, ≈ 715 MB, rounded up; the tile cache's full 256 MB is reached only after scrolling at several zooms. (0.1 gave ≤ 700 MB derived from RD-1's model figures.) |
 | PB-117 | as PB-116, playing with JT-SF for 30 s | ORCH-40×300 | footprint minus accounted sample data and streaming buffers | ≤ 900 MB | — | B-MEM-1 | ARCH |
 | PB-118 | Sample data and streaming buffers for JT-SF | ORCH-40×300 | accounted (audio) | ≤ 1.1 × the sample data actually loaded + 64 MB | — | B-MEM-1 | new |
 | PB-119 | **Slopes** (R-46): model bytes per event (all-inclusive: notes, attachments, spanners, indexes); per bar; per empty staff-bar | ORCH and BB profiles | accounted (model), fitted | ≤ 800 B per event; ≤ 512 B per bar; ≤ 8 B per empty staff-bar | ≤ 530 B per event | B-MEM-SCALE | SPEC-001-R-190 restated per event (48 MB / ≈ 60 000 events); SPEC-001-R-045 (empty cells cost nothing) |
 | PB-120 | **Slopes**: layout-cache bytes per laid-out staff-bar (all pages) | ORCH and BB profiles | accounted (layout), fitted | ≤ 16 KB | ≤ 8 KB | B-MEM-SCALE | ARCH (200 MB / 12 000 staff-bars) |
 | PB-121 | **Linearity**: bytes per event of the largest document of each B-MEM-SCALE series ÷ bytes per event of the smallest | ORCH and BB profiles | accounted, each category | ≤ 1.10 | — | B-MEM-SCALE | new |
-| PB-122 | Extra peak during save | ORCH-40×300 | footprint peak − steady | ≤ 64 MB | — | B-SAVE-1 | SPEC-010-P-12 |
+| PB-122 | Extra peak during save | RD-1 *(0.2: the source's document)*; reported on ORCH-40×300 | footprint peak − steady | ≤ 64 MB | — | B-SAVE-1 | SPEC-010-P-12 |
 | PB-123 | Extra peak during PDF export (PB-090) | ORCH-40×300 | footprint peak − steady | ≤ 128 MB | — | B-RENDER-2 | new |
-| PB-124 | Peak during MusicXML import (PB-055) | ORCH-40×300 | footprint peak − idle | ≤ 3× the final model (PB-111) + 100 MB | — | B-IMPORT | new |
+| PB-124 | Peak during MusicXML import (PB-055) | ORCH-40×300 | footprint peak − idle | ≤ 3× the final model's accounted size (*0.2*: measured on the imported document, not PB-111's RD-1 figure) + 100 MB | — | B-IMPORT | new |
 | PB-125 | **Leaks**: 50 open/close cycles with layout, playback and an export each time | ORCH-40×300 | footprint after the last close − after the first close | ≤ 1 MB; OS handle and thread counts back to baseline | — | B-MEM-2 | ARCH; SPEC-002-R-169 |
 | PB-126 | **Long session**: 8 hours of scripted editing at 1 edit per second, with saves, exports and playback (SPEC-002 R-T10) | BB-18×200 | footprint at 8 h − at 1 h | ≤ 5% (bounded caches and history only) | — | B-LONG | SPEC-002-R-137; new (5%) |
 | PB-127 | Open, all pages laid out (the governor evicts what it must) | PAGES-1000 / STRESS-100×1000 | footprint, steady | ≤ 2 GB / ≤ 3 GB | ≤ 1.5 GB / ≤ 2 GB | B-MEM-1 | new `[confirm]` |
@@ -557,23 +578,27 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 
 | ID | Operation | Document | Statistic | MUST | SHOULD | Benchmark | Source |
 |---|---|---|---|---|---|---|---|
-| PB-140 | Transpose the whole score by a major second: complete; longest UI-thread block | ORCH-40×300 | median; maximum | ≤ 500 ms; ≤ 100 ms | — | B-BULK | SPEC-001-R-192; SPEC-021-R-212 |
-| PB-141 | Add staccato to every eighth found by Find and Select (≈ 20 000 hosts): committed; visible area shown after commit; all pages | ORCH-40×300 | median | ≤ 300 ms; + ≤ 33 ms; + ≤ 1 s | — | B-EDIT-3 | SPEC-021-R-211; ARCH |
-| PB-142 | Time-signature change with re-barring of 300 bars × 40 staves | ORCH-40×300 | median | ≤ 1 s to commit | — | B-REBAR | SPEC-021-R-213 |
-| PB-143 | Apply, undo or redo one step of 100 000 primitives: UI-thread block | ORCH-40×300 | maximum | ≤ 100 ms | — | B-UNDO-LARGE | ARCH-R-58; SPEC-020-R-126 `[confirm]` |
+| PB-140 | Transpose the whole score by a major second: complete; longest UI-thread block | RD-1 *(0.2, R8 finding 1: PB-140 to PB-143 and PB-148 adopt targets stated on RD-1, so they name RD-1; each is also run and reported on ORCH-40×300, report-only)* | median; maximum | ≤ 500 ms; ≤ 100 ms | — | B-BULK | SPEC-001-R-192; SPEC-021-R-212 |
+| PB-141 | Add staccato to every eighth found by Find and Select (≈ 20 000 hosts): committed; visible area shown after commit; all pages | RD-1 | median | ≤ 300 ms; + ≤ 33 ms; + ≤ 1 s | — | B-EDIT-3 | SPEC-021-R-211; ARCH |
+| PB-142 | Time-signature change with re-barring of 300 bars × 40 staves | RD-1 | median | ≤ 1 s to commit | — | B-REBAR | SPEC-021-R-213 |
+| PB-143 | Apply, undo or redo one step of 100 000 primitives: UI-thread block | RD-1 and ORCH-40×300 (a UI-block limit does not depend on size) | maximum | ≤ 100 ms | — | B-UNDO-LARGE | ARCH-R-58; SPEC-020-R-126 `[confirm]` |
 | PB-144 | Paste 8 bars × 18 staves (dense) → shown | BB-18×200 | p95 | ≤ 50 ms | ≤ 33 ms | B-PASTE | new; SPEC-021-R-210 is its command share |
 | PB-145 | Note entry in a linked passage with 3 followers → all shown | BB-18×200 | p95 | PB-001 + 2 ms | — | B-LINK | new; SPEC-021-R-206 is its command share |
 | PB-146 | Big Band Harmony: 32 bars of melody with chord symbols → preview ready; apply | BB-18×200 | median; maximum UI block | ≤ 2 s; ≤ 100 ms | ≤ 1 s | B-BBH | new `[confirm]` SPEC-142 |
 | PB-147 | Apply Part Layout to all 17 parts | BB-18×200 | median | ≤ 1 s, then PB-033 for each part in the background | — | B-PARTLAYOUT | new |
-| PB-148 | Find and Select over the whole score, three criteria, count only | ORCH-40×300 | median | ≤ 100 ms | — | B-FIND | SPEC-021-R-215 |
+| PB-148 | Find and Select over the whole score, three criteria, count only | RD-1 | median | ≤ 100 ms | — | B-FIND | SPEC-021-R-215 |
 | PB-149 | Chord identification over the whole score | BB-18×200 | median | ≤ 1 s; UI block ≤ 100 ms | — | B-CHORDID | new `[confirm]` SPEC-140 |
 
 #### 5.6.9 Scaling (locality) and performance profiles
 *Covers APP-152, APP-032, APP-150, BUG-032.*
 
-**SPEC-900-R-68** **Locality.** For each of PB-001, PB-005, PB-008, PB-011, PB-047 (engine share), PB-050 and PB-073, the **locality ratio** (§4) of the same edit at the same musical position type (a middle bar of a middle staff) MUST be ≤ **1.2** between BB-18×200 and each of STRESS-100×1000 and PAGES-1000, comparing p95 values. This extends SPEC-021-R-219 (command time) to the end-to-end budgets. *Reasoning:* it is the measurable form of "recomputed only on the systems an edit touches" (APP-152) and the guard against BUG-032 recurring on the owner's next, larger score.
+**SPEC-900-R-68** *(0.2: comparison documents superseded by R-68a; R-69's by R-69a)* **Locality.** For each of PB-001, PB-005, PB-008, PB-011, PB-047 (engine share), PB-050 and PB-073, the **locality ratio** (§4) of the same edit at the same musical position type (a middle bar of a middle staff) MUST be ≤ **1.2** between BB-18×200 and each of STRESS-100×1000 and PAGES-1000, comparing p95 values. This extends SPEC-021-R-219 (command time) to the end-to-end budgets. *Reasoning:* it is the measurable form of "recomputed only on the systems an edit touches" (APP-152) and the guard against BUG-032 recurring on the owner's next, larger score.
 
 **SPEC-900-R-69** **Near-linear global operations.** For open (model share), save, full layout, PDF export, MIDI export and the full validator, time per event on STRESS-100×1000 MUST be ≤ **1.3×** the time per event on ORCH-40×300 (medians). A larger ratio indicates a super-linear algorithm and is a defect even if the absolute budgets are met.
+
+**SPEC-900-R-68a** *(0.2, R8 finding 2; supersedes R-68's comparison documents, keeps its list of budgets)* After an edit, layout works at least on the whole affected **system**, which spans every staff, so end-to-end cost legitimately grows with the number of staves; R-68's comparison of an 18-staff score with a 100-staff and a 3-staff score therefore tests width, not the length-independence that APP-152 and BUG-032 ask for. Locality MUST be judged between documents that differ **only in length** (same ensemble and parameters, prefix-stable by R-23): for each budget R-68 lists, the p95 on **BB-18×2000** MUST be ≤ **1.2×** the p95 on BB-18×200, and on **PAGES-1000** ≤ 1.2× that on PAGES-500, for the same edit at the same musical position type. **Width:** the ratio of STRESS-100×1000 to BB-18×200 MUST be ≤ 1.2 × (100 / 18) ≈ 6.7 (cost no worse than linear in the staves of a system) and is reported. SPEC-021-R-219 (command layer, which does not touch systems) is unaffected.
+
+**SPEC-900-R-69a** *(0.2, R8 finding 2; supersedes R-69's document pair)* Near-linearity of global operations MUST be judged per event between BB-18×200 and BB-18×2000 and between PAGES-500 and PAGES-1000 (ratio ≤ **1.3×**, medians). The STRESS-100×1000 to ORCH-40×300 ratio of R-69 is report-only, because the two documents differ in texture (STRESS uses the brass rhythm table on every staff), not only in size.
 
 **SPEC-900-R-70** **Profiles (APP-150).** Budgets apply to the **Automatic** profile. With **High Performance** they MUST also be met. With **Balanced**, time budgets SHOULD be met within 1.5×; with **Low Resource**, within 2×, and accounted cache memory (layout and tiles) MUST be at most 50% of the Automatic values. In every profile PB-077 (no drop-outs) and PB-018 (no long stalls) remain MUST, because no profile may reduce Interactive or real-time work (SPEC-002-R-139). On battery power with Automatic, the interaction and audio budgets remain MUST (report-only run B-BATTERY on a laptop reference machine).
 
@@ -598,11 +623,11 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 
 **Chain 3: reflowing edit, PB-006 (≤ 33 ms visible) and PB-007 (≤ 1 s all pages):** command ≤ 5 ms (SPEC-021-R-209); history and publication ≤ 0.5 ms; layout of the **visible** systems and pages first (ARCH-R-25) ≤ 15 ms; rasterisation ≤ 8 ms; composition ≤ 3 ms; reserve ≈ 1.5 ms. The remaining pages are laid out at Background priority within PB-007, cancellable by newer edits (ARCH-R-33).
 
-**Chain 4: open, PB-040 (ORCH-40×300, ≤ 0.8 s to first page):** file read, decompress, decode, model build ready for first-page layout ≤ 300 ms (SPEC-010-P-23, P-08; of which model build ≤ 150 ms, SPEC-001-R-197); first-page layout ≤ 300 ms (S0–S2 for all bars, because line breaking needs the widths up to the first page's systems at least, then S3–S7 for the first page; SPEC-032 MUST show that its line breaking can finish the first page without waiting for the whole score `[confirm]`, or re-divide); rasterisation and first frame ≤ 100 ms; reserve 100 ms. Validation of the rest may continue in the background (SPEC-010-P-08).
+**Chain 4: open, PB-040 (ORCH-40×300, ≤ 0.8 s to first page):** file read, decompress, decode, model build ready for first-page layout ≤ 300 ms (SPEC-010-P-23 on ORCH-40×300; P-08 is the same limit on RD-1). *(0.2, R8 finding 1)* SPEC-001-R-197's "model build ≤ 150 ms" is stated on RD-1 (≈ 58 000 events, ≈ 2.6 µs per event); scaled to ORCH-40×300's ≈ 150 000 events it would exceed P-23 on its own, so the whole of reading, decoding and building ORCH-40×300 must average about 2 µs per event. This is SPEC-001's and SPEC-010's to resolve at the M03 encoding gate `[confirm]` SPEC-001, SPEC-010; first-page layout ≤ 300 ms (S0–S2 for all bars, because line breaking needs the widths up to the first page's systems at least, then S3–S7 for the first page; SPEC-032 MUST show that its line breaking can finish the first page without waiting for the whole score `[confirm]`, or re-divide); rasterisation and first frame ≤ 100 ms; reserve 100 ms. Validation of the rest may continue in the background (SPEC-010-P-08).
 
 **Chain 5: playback start, PB-070 (≤ 150 ms median):** command dispatch ≤ 2 ms; performance preparation of the first 2 s from the playback position (repeat unrolling, tempo map, swing, articulations, dynamics, device mapping; SPEC-060) ≤ 60 ms, the rest prepared ahead of the playhead in the background; event blocks handed to the real-time thread at the next buffer boundary ≤ 1 buffer period (5.3 ms); voice start in the sampler (samples already resident, or their attack portions pre-loaded) ≤ 1 buffer period; device output latency as reported (typically 10–30 ms in shared mode `[confirm]` per back-end); reserve the remainder.
 
-**Chain 6: save, PB-048 (≤ 400 ms median):** UI-thread snapshot and enqueue ≤ 2 ms (SPEC-010-P-01); validation (≤ 200 ms full validator, SPEC-001-R-196, run on the snapshot in parallel with serialisation where SPEC-010 allows `[confirm]`); serialisation ≤ 100 ms (SPEC-001-R-197); compression and write; flush; read-back level-1 verification; durable replace (SPEC-010-R-117). SPEC-010 owns the internal division; this spec only budgets the total.
+**Chain 6: save, PB-048 (≤ 400 ms median):** UI-thread snapshot and enqueue ≤ 2 ms (SPEC-010-P-01); validation (≤ 200 ms full validator on RD-1, SPEC-001-R-196; on ORCH-40×300 SPEC-001 gives no figure `[confirm]` SPEC-001, run on the snapshot in parallel with serialisation where SPEC-010 allows `[confirm]`); serialisation ≤ 100 ms (SPEC-001-R-197); compression and write; flush; read-back level-1 verification; durable replace (SPEC-010-R-117). SPEC-010 owns the internal division; this spec only budgets the total.
 
 **SPEC-900-R-72** Every layer's share MUST be measured separately by the internal timestamps of R-32 and R-34 in every interactive benchmark, so that when an end-to-end budget is missed the report says which layer used the time. The milestone report MUST show the decomposition for PB-001, PB-002, PB-006, PB-040 and PB-070.
 
@@ -618,13 +643,13 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | B-MODEL | SPEC-001 §10.2 micro-benchmarks | RD-1 to RD-4 | SPEC-001-R-190 to R-197 | M01 | yes |
 | B-RT-PUBLISH, -ACQUIRE, -RECLAIM, -CANCEL, -SCHED, -LOG, -LOAD | SPEC-002 runtime benchmarks | RD-1 to RD-3 | SPEC-002-R-159 to R-174 | M01 | yes |
 | B-RT-SOAK | 1-hour real-time soak under load, RT-trap build | ORCH-40×300 | PB-078 | M10 | yes (audio to a null or loopback device) |
-| B-NOTE | type a fixed 64-note sequence (Appendix A.7) at bar 100 of Trumpet 1 (BB) or of Violin I (ORCH), 16 times, undoing between repetitions | BB-18×200, ORCH-40×300, ORCH-39×285, STRESS, PAGES-1000 | PB-001 to PB-003, R-68 | M02 headless (command share); M13 end-to-end | partly |
+| B-NOTE | type a fixed 64-note sequence (Appendix A.7) at bar 100 of Trumpet 1 (BB) or of Violin I (ORCH); *(0.2, R8 finding 11)* on ORCH-40×300 also at Trumpet 1 (BENCH-T's procedure), the budget applying to both; 16 times, undoing between repetitions | BB-18×200, BB-18×2000, ORCH-40×300, ORCH-39×285, STRESS, PAGES-500, PAGES-1000 | PB-001 to PB-003, R-68a | M02 headless (command share); M13 end-to-end | partly |
 | B-NOTE-MIDI | as B-NOTE with MIDI note-on messages through a virtual or hardware port | BB-18×200 | PB-004 | M13 | no |
 | B-EDIT-1 | change one note's pitch in bar 150 (and add an articulation; change a property) | ORCH-40×300 | PB-005 | M02 / M13 | partly |
 | B-EDIT-2 | insert one bar at bar 10 in all staves | ORCH-40×300 | PB-006, PB-007 | M02 / M13 | partly |
 | B-EDIT-3 | Find and Select every eighth; add staccato | ORCH-40×300 | PB-141 | M02 / M13 | partly |
 | B-UNDO | undo, then redo, each step of B-NOTE, B-EDIT-1, B-EDIT-2 | ORCH-40×300 | PB-008, PB-009 | M02 / M13 | partly |
-| B-UNDO-JUMP | jump across 1 000 steps | ORCH-40×300 | PB-010 | M02 | partly |
+| B-UNDO-JUMP | jump across 1 000 steps; rebuild history from 10 000 steps | RD-1, ORCH-40×300 | PB-010, PB-152 | M02 | partly |
 | B-UNDO-LARGE | apply, undo, redo a 100 000-primitive step | ORCH-40×300 | PB-143 | M02 | yes |
 | B-SELECT | click a note; shift-click to extend; watch Properties | ORCH-40×300 | PB-011 to PB-013 | M13 | no |
 | B-DRAG | drag a dynamic 2 spaces right and back, 50 times | ORCH-40×300 | PB-014 | M13 | no |
@@ -634,7 +659,7 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | B-UNDERLOAD | the interactive benchmarks with a save, a checkpoint, background part layout and playback running (R-62) | ORCH-40×300 | R-62 | M14 | no |
 | B-LAYOUT | full layout from scratch by a style change | all reference documents | PB-020 to PB-025 | M06 | yes (all pages); M12 (first visible page) |
 | B-LAYOUT-ST | as B-LAYOUT in single-threaded mode | ORCH-40×300 | PB-026, PB-027 | M06 | yes |
-| B-COND | condensing on vs off: B-LAYOUT, B-EDIT-1, B-NOTE | ORCH-39×285 | PB-028, PB-029 | M16 | partly |
+| B-COND | condensing on vs off: B-LAYOUT, B-EDIT-1, B-NOTE | ORCH-39×285; *(0.2, R8 finding 11)* ORCH-40×300 and BB-18×200 (BENCH-T's documents) | PB-028, PB-028a, PB-029 | M16 | partly |
 | B-JOINT | joint layout on vs off: B-LAYOUT, B-EDIT-1 | ORCH-39×285 | PB-030, PB-031 | M07 | partly |
 | B-PARTS | open each part view in turn; switch back | BB-18×200 | PB-032 to PB-034 | M08 / M12 | partly |
 | B-OPEN-1 | open from a running app | all | PB-040 to PB-045 | M03 (model ready); M06 (all pages); M12 (first page shown) | partly |
@@ -645,7 +670,7 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | B-JOURNAL-LOAD | SPEC-020-R-91 | BB-18×200 | PB-052 | M03 | yes |
 | B-RECOVER | kill after 5 000 journalled edits; restart | ORCH-40×300 | PB-054 | M03 (model); M12 (first page shown) | partly |
 | B-LIB | library scan; project creation | generated library of 1 000 projects | PB-057, PB-058 | M03 | yes |
-| B-PLAY-1 | Play at bar 1 and at bar 200 | ORCH-40×300, PLUG-18 | PB-070, PB-071 | M10 (built-in); M11 (plug-ins) | yes (with a loopback or null device and the internal first-sample event) |
+| B-PLAY-1 | Play at bar 1 and at bar 200 | ORCH-40×300, BB-18×200 (*0.2*, BENCH-T's document; PB-070's limits apply), PLUG-18 | PB-070, PB-071 | M10 (built-in); M11 (plug-ins) | yes (with a loopback or null device and the internal first-sample event) |
 | B-PLAY-FIRST | first Play right after open | ORCH-40×300 | PB-072 | M14 | no |
 | B-PLAY-2 | 5 min of playback while editing (1 edit per second) with background layout | ORCH-40×300 | PB-077, PB-081, PB-082 | M10 / M14 | partly |
 | B-PLAY-2-128 | as B-PLAY-2 at 128 frames | BB-18×200 | PB-079 | M10 | partly |
@@ -656,7 +681,7 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | B-PLUG-LOAD, B-PLUG-SCAN | load one JT-LOAD instance; scan 100 test plug-ins | — | PB-084, PB-085 | M11 | yes |
 | B-RENDER-2 | PDF export (score; score and parts) | ORCH-40×300, BB-18×200, PAGES-1000 | PB-090, PB-092, PB-093, PB-123 | M05 (rendering); M06 (layout) | yes |
 | B-RENDER-2-OPEN | open then export PDF immediately | ORCH-40×300 | PB-091 | M06 | yes |
-| B-MIDI | MIDI export | ORCH-40×300 | PB-094 | M04 (from the model); M09 (from performance events) | yes |
+| B-MIDI | MIDI export | all reference documents (*0.2*, BENCH-T "all sets"); budget on ORCH-40×300 | PB-094, R-69a | M04 (from the model); M09 (from performance events) | yes |
 | B-MXL-EXPORT | MusicXML export | ORCH-40×300 | PB-095 | M04 | yes |
 | B-AUDIO | audio export WAV and compressed formats | BB-18×200, ORCH-40×300 | PB-096, PB-097 | M10 | yes |
 | B-STEMS | drum stems; per-instrument files | BB-18×200 | PB-098, PB-099 | M10 | yes |
@@ -671,7 +696,7 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | B-MULTI | 20 documents open; switch | 20 × BB-18×200 | PB-128, PB-137 | M12 | no |
 | B-START-1, -2, -3 | launch cold, warm, first | — | PB-130 to PB-134 | M12 | no |
 | B-QUIT | quit with nothing to save | ORCH-40×300 open | PB-135 | M12 | no |
-| B-BULK | MusicXML import, whole-score transpose, BBH apply (BENCH-T B-BULK) | ORCH-40×300, BB-18×200 | PB-140, PB-146 | M02 / M18 | partly |
+| B-BULK | MusicXML import, whole-score transpose, BBH apply (BENCH-T B-BULK) | ORCH-40×300 (BENCH-T), RD-1 (PB-140's budget, *0.2*), BB-18×200 | PB-140, PB-146 | M02 / M18 | partly |
 | B-REBAR, B-PASTE, B-LINK, B-FIND | SPEC-021's command benchmarks, end to end | RD-1, RD-2 | PB-142, PB-144, PB-145, PB-148 | M02 / M13 | partly |
 | B-BBH, B-CHORDID, B-PARTLAYOUT | arranging tools | BB-18×200 | PB-146, PB-149, PB-147 | M17, M18 | partly |
 | B-BATTERY | B-NOTE and B-PLAY-2 on battery power, Automatic profile | BB-18×200 | R-70 (report only) | M21 | no |
@@ -679,7 +704,7 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | B-SAVE-CLOUD | save into a cloud-synchronised folder | BB-18×200 | report only (R-10) | M12 | no |
 | B-COMPARE | the comparison set of §5.11 with current Jubelle | ORCH-39×285, BB-18×40, BB-18×200, owner set | R-96 to R-100 | M21 (and milestones from M12, report only) | no |
 
-**SPEC-900-R-74** BENCH-T's IDs are kept unchanged; the IDs added by SPEC-002 (B-RT-*), SPEC-010 (the library scan, here B-LIB), SPEC-020 (B-JOURNAL-LOAD, B-UNDO-LARGE) and SPEC-021 (B-PASTE, B-REBAR, B-LINK) are adopted. **B-SCROLL** (SPEC-002-R-171) MUST be read as B-RENDER-1, and SPEC-002's "B-EDIT" as B-EDIT-1 to B-EDIT-3 `[confirm]` with SPEC-002 (under review R6).
+**SPEC-900-R-74** BENCH-T's IDs are kept unchanged; the IDs added by SPEC-002 (B-RT-*), SPEC-010 (the library scan, here B-LIB), SPEC-020 (B-JOURNAL-LOAD, B-UNDO-LARGE) and SPEC-021 (B-PASTE, B-REBAR, B-LINK) are adopted. **B-SCROLL** (SPEC-002-R-171) MUST be read as B-RENDER-1, and SPEC-002's "B-EDIT" as B-EDIT-1 to B-EDIT-3 `[confirm]` with SPEC-002 (under review R6). *(0.2, R8 m2: resolved; SPEC-002 v0.2 already uses B-EDIT-1 and B-RENDER-1 in R-170 and R-171.)* *(0.2)* Benchmarks that run on "all reference documents" include RD-1 as well as ORCH-40×300.
 
 ### 5.9 Regression detection in CI
 *Covers APP-033, BUG-032 (never again), COM-045. Refines BENCH-T §3.7; reconciles SPEC-001-R-198 (10%) with BENCH-T §3.7 (5%) (§10, X-04).*
@@ -694,8 +719,12 @@ A **large edit** may show a progress state ("working…", SPEC-020-R-117 `[confi
 | **T2 milestone** | at each milestone's "built and tested" gate (BENCH-T §4) | RM-W and RM-M | the full protocol: WARM and COLD states, external latency validation (R-36), decomposition (R-72), comparisons (§5.11) | §5.4, §5.5 | budget verdicts (R-55) |
 | **T3 release** | before each release and beta | RM-W and RM-M (and RM-F, R-03) | 1-hour RT soak (PB-078), 8-hour session (PB-126), 50-cycle leak test (PB-125), B-PROFILE, B-BATTERY | as above | budget verdicts |
 
+**SPEC-900-R-75a** *(0.2, R8 finding 9)* **Tier names shared with SPEC-901.** T0 is SPEC-901's **PR** tier, T1 its **NIGHTLY**, T2 its **MILESTONE** and T3 its **RELEASE** tier (SPEC-901-R-133). Results from SPEC-901's LOCAL and OWNER runs are never gate results; owner-machine runs count as T2 or T3 only when the run set meets this specification's conditions (§5.2). `[confirm]` SPEC-901 (review R7).
+
 #### 5.9.2 Tier T0: per-change gates
-**SPEC-900-R-76** The T0 gate set MUST contain at least: B-MODEL (all SPEC-001 targets), the SPEC-002 micro-benchmarks, B-NOTE, B-EDIT-1, B-EDIT-2 and B-UNDO (engine share: command, commit and, once it exists, incremental layout of the affected region), B-SAVE-1 and B-OPEN-1 (engine share), B-LAYOUT (all pages, from M06), B-RENDER-2 (from M05), B-MIDI, B-IMPORT, B-MEM-SCALE (model and layout slopes), each on RD-1 and RD-2, and B-NOTE on RD-3 (locality). The whole set MUST complete within **15 minutes** per OS on a CI runner `[confirm]` (CI budget, FB §V); benchmarks that do not fit move to T1, which the catalogue records.
+**SPEC-900-R-76** The T0 gate set MUST contain at least: B-MODEL (all SPEC-001 targets), the SPEC-002 micro-benchmarks, B-NOTE, B-EDIT-1, B-EDIT-2 and B-UNDO (engine share: command, commit and, once it exists, incremental layout of the affected region), B-SAVE-1 and B-OPEN-1 (engine share), B-LAYOUT (all pages, from M06), B-RENDER-2 (from M05), B-MIDI, B-IMPORT, B-MEM-SCALE (model and layout slopes), each on RD-1 and RD-2, and B-NOTE on RD-3 (locality). The whole set MUST complete within **15 minutes** per OS on a CI runner `[confirm]` (CI budget, FB §V); benchmarks that do not fit move to T1, which the catalogue records. *(0.2, R8 finding 7)* CI minutes are spent only within the hosting service's free allowance or on machines the owner provides or approves (SPEC-901-R-134; R-113).
+
+**SPEC-900-R-76a** *(0.2, R8 finding 6)* **Where counts can be taken.** Hosted Windows and macOS CI runners are virtual machines that, as far as is known, usually do not give user code access to the processor's performance counters, and the usual instrumenting counters do not run on Windows or on Apple-silicon macOS `[confirm]`. The T0 count gate (R-77, R-78) MUST therefore run on **one** platform where counting works: a Linux CI runner with an instrumenting counter, using the engine's Linux build (ARCH-R-02 "SHOULD also build on Linux for CI") in single-threaded mode (ARCH-R-64), or a self-hosted machine with counter access if the owner provides one (Q-02). On Windows and macOS, T0 runs the gate set once as a **smoke run**: every benchmark must complete and verify its output digest (R-84), and its CPU time is recorded report-only. The counting tool is recorded in `DEPENDENCIES.md` as "not shipped" before first use (policy items 3 and 4; R-49). Until the Linux build or a counting machine exists, T0's count gate is reported "not run", never "passed" (SPEC-901-R-88).
 
 **SPEC-900-R-77** **Thresholds.** For each T0 benchmark and metric, compared with the result of the main branch at the change's base:
 - an increase of more than **5%** in instruction count, allocation count, bytes allocated or peak accounted memory **fails** the change (BENCH-T §3.7);
@@ -709,7 +738,9 @@ A change that fails MAY be merged only with an approved **budget note** (§5.12)
 #### 5.9.3 Tier T1: nightly
 **SPEC-900-R-79** **Absolute check.** Every nightly result MUST be judged against its budgets (R-55). A **Missed** MUST budget opens a blocking issue (BENCH-T §3.7) that names the benchmark, the budget, the measured value with its interval, the decomposition (R-72) and the first nightly result that missed.
 
-**SPEC-900-R-80** **Noise floor (A/A).** Each night, before the candidate runs, the harness MUST run an A/A comparison of the previous night's build against itself (10 interleaved runs each) on B-OPEN-1, B-LAYOUT, B-NOTE and B-PLAY-1. If any of these shows a ratio of medians outside **[0.97, 1.03]** or a significant difference (R-58), the night is **noisy**: its relative comparisons (R-81) are recorded as **inconclusive** and repeated the next night; its absolute budget misses are still reported, labelled "noisy machine". Three noisy nights in a row open an issue about the machine.
+**SPEC-900-R-80** *(0.2: the "noisy" criterion is superseded by R-80a)* **Noise floor (A/A).** Each night, before the candidate runs, the harness MUST run an A/A comparison of the previous night's build against itself (10 interleaved runs each) on B-OPEN-1, B-LAYOUT, B-NOTE and B-PLAY-1. If any of these shows a ratio of medians outside **[0.97, 1.03]** or a significant difference (R-58), the night is **noisy**: its relative comparisons (R-81) are recorded as **inconclusive** and repeated the next night; its absolute budget misses are still reported, labelled "noisy machine". Three noisy nights in a row open an issue about the machine.
+
+**SPEC-900-R-80a** *(0.2, R8 finding 5; supersedes R-80's "or a significant difference")* With four A/A comparisons each tested at the 95% level, about one quiet night in five would be declared noisy by chance alone (1 − 0.95⁴ ≈ 19%). A night MUST therefore be declared **noisy** only when an A/A ratio of medians lies outside **[0.97, 1.03]**. The A/A significance results are recorded; where they are used in an analysis, they are judged with Holm's correction across the A/A set (S. Holm, "A simple sequentially rejective multiple test procedure", *Scandinavian Journal of Statistics*, 1979). The share of noisy nights is reported per machine; more than 10% over 30 nights opens an issue about the machine.
 
 **SPEC-900-R-81** **Relative check.** For each benchmark and metric, the night's median MUST be compared with the **rolling baseline**, the median of the medians of the last 7 valid nights. A **regression** is flagged when the night's median is more than **10%** worse than the rolling baseline (SPEC-001-R-198's threshold) **and** an immediate confirmation run, interleaving the night's build with the baseline's build (R-58, 10 runs each), shows a significant difference in the same direction. A confirmed regression opens an issue; an unconfirmed one is recorded as "not reproduced".
 
@@ -793,7 +824,7 @@ This specification defines data only for its records (result records, the budget
 | **SPEC-900-INV-01** | Every result record refers to an existing machine version (R-05), corpus version and generator version (R-14), benchmark script version, and budget-register version. |
 | **SPEC-900-INV-02** | Every summary and verdict in a result record is reproducible from the record's raw samples by the analysis tool (R-90). |
 | **SPEC-900-INV-03** | For each (budget ID, document, machine class) the register holds exactly one active MUST value and at most one active SHOULD value; superseded values are kept with the decision that superseded them (R-94, R-101). |
-| **SPEC-900-INV-04** | Document IDs are unique within a corpus version, and the alias table (R-18: RD-1 ↔ ORCH-40×300, RD-2 ↔ BB-18×200, RD-3 ↔ STRESS-100×1000) is one-to-one. |
+| **SPEC-900-INV-04** | Document IDs are unique within a corpus version, and the alias table (R-18 as of 0.2: RD-2 ↔ BB-18×200, RD-3 ↔ STRESS-100×1000; RD-1 and ORCH-40×300 are **distinct** documents) is one-to-one. A withdrawn name (ORCH-40×300-H) is never reused. |
 | **SPEC-900-INV-05** | No result record, report or side file contains a title, a musical text, a file or folder name, a user or device name or a full path (R-88). |
 | **SPEC-900-INV-06** | A baseline changes only through the events of R-86. |
 | **SPEC-900-INV-07** | A run marked valid satisfies every condition of R-08 and R-09 that the harness could check, and its output verification passed (R-48). |
@@ -826,13 +857,15 @@ This specification defines data only for its records (result records, the budget
 |---|---|
 | **SPEC-900-R-104** | Instrumentation overhead in release builds ≤ 1% (R-50; SPEC-002-R-170). |
 | **SPEC-900-R-105** | T0 gate set ≤ 15 min per OS on a CI runner `[confirm]` (R-76). |
-| **SPEC-900-R-106** | T1 nightly set ≤ 8 h on one machine `[confirm]`; benchmarks that do not fit rotate over nights, each at least twice a week, and the report says which ran. |
+| **SPEC-900-R-106** | *(superseded by R-106a in 0.2)* T1 nightly set ≤ 8 h on one machine `[confirm]`; benchmarks that do not fit rotate over nights, each at least twice a week, and the report says which ran. |
+| **SPEC-900-R-106a** | *(0.2, R8 finding 9; supersedes R-106)* Wall-clock benchmarks need the machine to themselves (R-08, R-09), and SPEC-901's NIGHTLY tier has about 10 hours for everything (SPEC-901-R-135). T1 benchmarks MUST therefore run in an **exclusive window of at most 4 hours** within NIGHTLY, with no other job on the machine; benchmarks that do not fit rotate over nights, each at least twice a week, and the report says which ran. A longer window needs SPEC-901's agreement or a second machine (`[owner]` Q-02). `[confirm]` SPEC-901. |
 | **SPEC-900-R-107** | Analysis of a nightly result set (summaries, bootstrap intervals, verdicts, reports) ≤ 5 min. |
 | **SPEC-900-R-108** | Generation of ORCH-40×300 ≤ 5 s (R-28); of STRESS-100×1000 ≤ 60 s. |
 | **SPEC-900-R-109** | Input timestamp accuracy ≤ 0.1 ms (R-35); internal against external latency within one refresh interval at the median (R-36). |
 | **SPEC-900-R-110** | Drop-out detection: 100% of injected single-buffer gaps, repeats and skips detected; 0 false detections in a 1-hour clean capture (T-05). |
 | **SPEC-900-R-111** | Footprint measurement within ± 2% of a known allocation (R-45). |
 | **SPEC-900-R-112** | A/A false-alarm rate of the T1 relative check (R-81, including its confirmation run) ≤ 1 per 100 benchmark-nights, measured over the first 30 nights on each machine (T-07). |
+| **SPEC-900-R-113** | *(0.2, R8 finding 7)* **No spending without the owner.** No equipment (camera or light sensor, audio interface or cable, MIDI hardware, a Mac, a floor machine, a laptop, a high-refresh display, a test machine), paid CI minutes, paid storage or paid service MAY be bought or used for this specification without the owner's recorded approval (OM; FB §V; DN-16). Each such item has a zero-cost fallback (Q-11), and results obtained with a fallback are labelled as such and never presented as reference results. |
 
 ---
 
@@ -853,7 +886,9 @@ Each requirement maps to at least one test or benchmark in the implementation re
 - **T-11 Privacy of results** [R-88, INV-05]: SPEC-002's canary corpus (R-T13) is run through T0, T1 and a comparison run; no canary appears in any result record, side file or report.
 - **T-12 Output equivalence** [R-48, R-66, R-84]: a test change that skips the last page of a PDF export, or halves an audio export's sample rate, is detected as an output change, not reported as a speed-up.
 - **T-13 Start states** [R-11]: COLD runs show a first-read time at least 3× a cached read; HOT runs show the discarded warm-up; a run whose state cannot be verified is invalid.
-- **T-14 Locality** [R-68, R-69]: B-NOTE, B-EDIT-1 and B-UNDO on BB-18×200, STRESS-100×1000 and PAGES-1000; per-event costs of global operations on ORCH-40×300 and STRESS-100×1000.
+- **T-14 Locality** [R-68, R-69, R-68a, R-69a]: *(0.2)* B-NOTE, B-EDIT-1 and B-UNDO on BB-18×200 against BB-18×2000 and on PAGES-500 against PAGES-1000 (length locality), and on STRESS-100×1000 (width bound); per-event costs of global operations on the same length pairs, and report-only on ORCH-40×300 against STRESS-100×1000.
+- **T-18 Latency end points** *(0.2, R8 findings 3 and 4)* [R-33a, R-35a]: a test build that moves a fixed amount of work from the CPU to the GPU after submission shows unchanged processing latency; injection-to-arrival delay p99 ≤ 1 ms on each reference machine; late frames are counted.
+- **T-19 Audio configuration** *(0.2, R8 finding 8)* [R-08a]: the granted device period is read back and recorded in every playback result record; a run whose granted period differs from its configuration's is invalid.
 - **T-15 Under load** [R-62, R-67]: B-UNDERLOAD and B-MEMPRESS.
 - **T-16 Reference sound sources** [R-29]: JT-SF is regenerated bit-identically from its script; JT-LOAD's processing load per voice matches its parameter within 5% on each reference machine; both load in current Jubelle for comparison runs (E8) `[confirm]` that current Jubelle accepts the generated SoundFont.
 - **T-17 Benchmarks** [R-61 to R-70, §5.6]: every PB row is measured by its benchmark at the milestones of §5.8 and certified at M21 (ROADMAP M21 exit criteria).
@@ -862,26 +897,26 @@ Each requirement maps to at least one test or benchmark in the implementation re
 
 ## 10. Reconciliation with other documents
 
-The coordinator asked for the targets of the architecture and of the existing specifications to be reconciled with these budgets. Each item says what was found, what this specification does, and what must be confirmed. Specifications in **Draft** (SPEC-002 v0.1, under review R6; SPEC-021 v0.2, under review R5) may still change; every item touching them is `[confirm]`.
+The coordinator asked for the targets of the architecture and of the existing specifications to be reconciled with these budgets. Each item says what was found, what this specification does, and what must be confirmed. Specifications in **Draft** (SPEC-002 v0.1, under review R6; SPEC-021 v0.2, under review R5) may still change; every item touching them is `[confirm]`. *(0.2, R8)* Both are now Reviewed (agent) (SPEC-002 v0.2, SPEC-021 v0.3). X-01, X-07, X-09 and X-10 are revised below; the reviewer's verdict on every item and the exact list of other documents to change are in `reviews/SPEC-900-review-R8.md` §3.3–3.4.
 
 | # | Documents | Finding | Resolution in this spec | Status |
 |---|---|---|---|---|
-| **X-01** | SPEC-001-R-189 (RD-1 ≈ 60 000 events); BENCH-T §2.3 and ARCH §8.7 (ORCH-40×300 ≈ 150 000 events); SPEC-010 v0.3 §8 ("RD-1 and ORCH-40×300 are different documents", P-22, P-23); SPEC-020 §10 and SPEC-021 §22 ("RD-1 corresponds to / ≈ ORCH-40×300") | Four documents disagree on whether the orchestral reference is one document or two, and on its size. | **One document** (R-18): ORCH-40×300 ≡ RD-1, generated by JG1 at ≈ 58 000 events (close to SPEC-001's ≈ 60 000, and what a realistic orchestral texture gives: about 64% of staff-bars active, strings at about 3.4 events per beat, winds at about 2). BENCH-T's "~150 k events" is kept as a separate **headroom** document, ORCH-40×300-H, with its own budgets (PB-023, PB-043, PB-113). Consequence: SPEC-010-P-22 and P-23 become the same as P-02 and P-08. | `[confirm]` SPEC-001, SPEC-010 (P-22/P-23 may be merged), SPEC-020, SPEC-021, BENCH-T §2.3 (correct the event count) |
+| **X-01** | SPEC-001-R-189 (RD-1 ≈ 60 000 events); BENCH-T §2.3 and ARCH §8.7 (ORCH-40×300 ≈ 150 000 events); SPEC-010 v0.3 §8 ("RD-1 and ORCH-40×300 are different documents", P-22, P-23); SPEC-020 §10 and SPEC-021 §22 ("RD-1 corresponds to / ≈ ORCH-40×300") | Four documents disagree on whether the orchestral reference is one document or two, and on its size. | *0.1 made them one document (withdrawn).* **0.2 (R8 finding 1): two documents** (R-18). ORCH-40×300 is the ≈ 150 000-event document on which ARCH §8.7 and §9.2 set their budgets (dense texture; 0.1's "-H" parameters); RD-1 is the ≈ 58 000-event realistic score of SPEC-001. Evidence: ARCH's 120 MB / 150 000 events and SPEC-001's 48 MB / 60 000 events are both 800 bytes per event; merging them would apply ARCH's budgets to 39% of their music, a weakening R-101 forbids. The name ORCH-40×300-H is withdrawn; PB-023 and PB-043 withdrawn; SPEC-010-P-22/P-23 stay distinct from P-02/P-08. Whether the architecture's budgets should instead be re-based on a lighter score is the owner's decision (Q-12). | `[confirm]` SPEC-020 §10 and SPEC-021 §22 preambles (drop "corresponds to / ≈ ORCH-40×300"); SPEC-001 (RD-2/RD-3 aliases, X-02); SPEC-901-R-119 (RD-2/RD-3 aliases); BENCH-T §2.3 **unchanged** for ORCH-40×300 |
 | **X-02** | SPEC-001-R-189 RD-1: "40 staves (34 players incl. piano and harp with 2 staves each)"; review R1 m11 | 34 players with two 2-staff instruments make 36 staves, not 40. | Exact ensemble in Appendix A.2: 40 staves, 37 players (piano, harp and celesta with 2 staves each; a 2-staff choir). | `[confirm]` SPEC-001 (correct R-189's text) |
 | **X-03** | SPEC-001-R-189 RD-2 (≈ 45 000 notes, ≈ 20 000 attachments); RD-3 (≈ 400 000 events) | With one staff per horn player (FB §X template; BBH), a realistic big band chart has about 1.1–1.2 notes per event, so ≈ 23 000 events give ≈ 26 000 notes, not 45 000. JG1's STRESS gives ≈ 350 000 events. | JG1's expected sizes (Appendix A.5); frozen counts recorded on first generation (R-21). Budgets that scale with size refer to the generated documents, not to the approximate counts. | `[confirm]` SPEC-001 (update RD-2's and RD-3's approximate counts, or ask for denser parameters) |
 | **X-04** | SPEC-001-R-198 (fail at > 10% regression); BENCH-T §3.7 (fail at > 5%) | Two thresholds for "the benchmark job". | Both, for different measures: **5%** on deterministic instruction, allocation and memory counts per change (T0, R-77); **10%** on nightly wall-clock medians, with a confirmation run (T1, R-81); plus a 10% cumulative limit against the milestone baseline (R-82). | `[confirm]` SPEC-001 (R-198 refers to SPEC-900 §5.9) |
 | **X-05** | ARCH §9.2 "Note entry: keypress → note visible ≤ 16 ms p95"; BENCH-T B-NOTE metric "keypress → note visible" | Read as light leaving the screen, a 16 ms p95 is impossible on a 60 Hz display (the refresh wait alone has a p95 of about 15.8 ms). | Budgets are on **processing latency** (input event → frame submitted, R-33); end-to-end latency is measured externally and reported (R-36). The numbers of ARCH are kept. | `[confirm]` ARCH §9.2 and BENCH-T §1.3 wording |
 | **X-06** | ARCH §9.2 "Save (UI-thread blocking time) ≤ 16 ms"; SPEC-010-P-01 "≤ 2 ms (ARCH budget 16 ms)" | Not a conflict; two levels of the same budget. | PB-047 states both: ≤ 16 ms UI-thread time in total, of which the engine's share ≤ 2 ms. | resolved |
-| **X-07** | ARCH §8.7 "model … ≤ 120 MB including undo for 1 000 steps"; SPEC-001-R-190 (model ≤ 48 MB, SHOULD 32 MB); SPEC-020-R-94 (history ≤ 8 MB) | ARCH's figure was set for a ≈ 150 000-event score; the specifications are tighter for the ≈ 58 000-event RD-1. | The tighter values are the MUST budgets on ORCH-40×300 (PB-111, PB-112); ARCH's 120 MB is kept as a ceiling for model + history + indexes, MUST on ORCH-40×300 and SHOULD on ORCH-40×300-H (PB-113). | `[confirm]` ARCH §8.7 |
+| **X-07** | ARCH §8.7 "model … ≤ 120 MB including undo for 1 000 steps"; SPEC-001-R-190 (model ≤ 48 MB, SHOULD 32 MB); SPEC-020-R-94 (history ≤ 8 MB) | *(0.2)* Not a conflict once X-01 is corrected: both are 800 bytes per event, on different documents. | PB-111 and PB-112 (SPEC-001, SPEC-020) are MUST on RD-1; PB-113 (ARCH's 120 MB) is MUST on ORCH-40×300. | resolved; ARCH §8.7 unchanged |
 | **X-08** | ARCH §9.2 "median of 10 runs; p95 also reported"; SPEC-010-P-02 "≤ 800 ms p95" | A p95 over 10 runs is in effect the slowest run. | 20 runs where a whole-run p95 is budgeted; pooled ≥ 1 024 samples for per-operation p95/p99 (R-51). | `[confirm]` ARCH §9.2 |
-| **X-09** | SPEC-002-R-171 names **B-SCROLL** and "B-EDIT"; BENCH-T has B-RENDER-1 and B-EDIT-1..3 | Benchmark names differ. | B-SCROLL ≡ B-RENDER-1; "B-EDIT" ≡ B-EDIT-1..3 (R-74). | `[confirm]` SPEC-002 (Draft, R6) |
-| **X-10** | ARCH §9.2 rows "condensing extra on full layout" and "magnetic + collision" on "39-staff"; other rows on ORCH-40×300 | Two orchestral sizes. | ORCH-39×285 is generated for exactly these rows and for comparisons with the owner's measurements (PB-028 to PB-031; R-97). | resolved |
+| **X-09** | SPEC-002-R-171 names **B-SCROLL** and "B-EDIT"; BENCH-T has B-RENDER-1 and B-EDIT-1..3 | Benchmark names differ. | B-SCROLL ≡ B-RENDER-1; "B-EDIT" ≡ B-EDIT-1..3 (R-74). | resolved (*0.2*: SPEC-002 v0.2 already uses BENCH-T's names) |
+| **X-10** | ARCH §9.2 rows "condensing extra on full layout" and "magnetic + collision" on "39-staff"; other rows on ORCH-40×300 | Two orchestral sizes. | ORCH-39×285 is generated for exactly these rows and for comparisons with the owner's measurements (PB-028 to PB-031; R-97). *(0.2, R8 finding 11)* Correction: ARCH's "condensing extra per edit" row is on ORCH-40×300, not on the 39-staff score; PB-028a adds it on ORCH-40×300 and BB-18×200 (BENCH-T B-COND's documents). | resolved |
 | **X-11** | SPEC-001 §10.2 provisional machine ("4-core laptop 2021+, 16 GB"); ARCH §9.2 (RM-W = owner's PC, RM-M = M1 Mac 16 GB) | Two machine descriptions. | RM-W and RM-M as ARCH says; RM-W0 (= SPEC-001's provisional machine) until the owner's PC is recorded (R-01, R-02). Answers SPEC-001 Q-18 and SPEC-002 C-16. | `[owner]` Q-01 |
 | **X-12** | SPEC-002-R-167: "RT callback CPU ≤ 50% of the buffer period"; no statistic given | Without a statistic the limit is either trivially or impossibly strict. | Read as p99.9 ≤ 50% with a maximum ≤ 80% (PB-081). | `[confirm]` SPEC-002 (Draft, R6) |
 | **X-13** | SPEC-002 R-T18 (starvation: bulk and background work finish within 3× their unloaded time under continuous typing); SPEC-002 C-16 asks SPEC-900 to accept it | — | Accepted as stated; measured within B-UNDERLOAD (R-62). | resolved, pending SPEC-002's review |
 | **X-14** | SPEC-021-R-219 (command time on RD-3 within 20% of RD-2) | Locality was stated for the command layer only. | Extended to end-to-end interaction budgets and to PAGES-1000 (R-68), plus near-linearity of global operations (R-69). | `[confirm]` SPEC-021 (Draft, R5) |
 | **X-15** | SPEC-021 §22 and review R5 m20: SPEC-021 cites "reference machines of ARCHITECTURE §9.2 (`[owner]`)" | The reference machine belongs to SPEC-900 (SPEC-001 Q-18). | SPEC-021 (and SPEC-001, SPEC-002, SPEC-010, SPEC-020) should cite SPEC-900 §5.1. | `[confirm]` with each |
-| **X-16** | ARCH §5.9 "default buffer is 256 frames `[confirm]`"; SPEC-002-R-167 (256 frames, 48 kHz) | The drop-out budget depends on the default buffer. | PB-077 and PB-078 at 256 frames, 48 kHz; PB-079 at 128 frames as SHOULD; RM-F at 512 frames (R-03). | `[owner]` Q-07 |
+| **X-16** | ARCH §5.9 "default buffer is 256 frames `[confirm]`"; SPEC-002-R-167 (256 frames, 48 kHz) | The drop-out budget depends on the default buffer. | PB-077 and PB-078 at 256 frames, 48 kHz; PB-079 at 128 frames as SHOULD; RM-F at 512 frames (R-03). *(0.2, R8 finding 8)* Windows shared mode may not offer 256 frames: R-08a defines AC-S (the granted shared-mode period, recorded) for PB-077/PB-078 and AC-256/AC-128 where the device allows them. | `[owner]` Q-07; `[confirm]` SPEC-070 |
 | **X-17** | ROADMAP §8 item 9 (start-up: owner accepts a longer launch, APP-146; baseline APP-051 asks for targets) | Tension, not a conflict. | ARCH's ≤ 3 s cold kept (PB-130); ≤ 1.5 s warm added (PB-131); start-up preparation budget PB-133. | `[owner]` Q-06 |
 | **X-18** | BENCH-T B-AUDIO (WAV 44.1 kHz/24-bit) and the open audio-export defaults (OD-02; ROADMAP §8 item 1) | The benchmark's format must not depend on the open default. | B-AUDIO keeps BENCH-T's fixed format regardless of the default (PB-096). | resolved |
 | **X-19** | BENCH-T E8 ("the same SoundFont file loaded in both") with no SoundFont chosen; ARCH Q3 (default sound set open) | Comparisons need a sound source both programs can load and that the project may redistribute. | JT-SF, generated by the project's own script (R-29). | `[confirm]` T-16 (current Jubelle loads it) |
@@ -903,9 +938,13 @@ The coordinator asked for the targets of the architecture and of the existing sp
 - **Q-08** High-refresh displays (120 Hz): should smooth scrolling at 120 frames per second be a requirement (proposed: a goal, not a requirement)?
 - **Q-09** Video export: is "the video is ready in half the time the music lasts" (a 5-minute chart in 2.5 minutes, at 1080p) acceptable?
 - **Q-10** When the line-breaking choice (DN-20) is presented to you, do you want the speed difference shown beside the visual difference (proposed: yes, R-63)?
+- **Q-11** *(0.2, R8 finding 7)* Test equipment. Some measurements are better with equipment: a camera that films at 240 frames per second or more (many phones have a slow-motion mode) or a light sensor, to check typing-to-screen delay; an audio interface and a cable, to record the program's own sound; a MIDI loop; a Mac; an older, slower PC; a laptop (battery tests); a 120 Hz display. **We will use only what you already have unless you approve a purchase** (R-113). Without them we use free methods (screen capture, the operating system's own sound loopback, a virtual MIDI port) and label those results. Which of these do you already have?
+- **Q-12** *(0.2, R8 finding 1)* The architecture set its speed limits on a very busy 40-staff, 300-bar orchestral score (about 150,000 notes and rests). A more typical score of the same size has about 58,000. We propose to **keep the limits on the busy score** (stricter, and what the architecture wrote) and to measure the typical one as well. Moving the limits to the typical score would make them easier to meet and needs your approval.
 
 ### 11.2 Items to confirm with other specifications and registers `[confirm]`
-- **C-01** X-01 to X-03, X-07: SPEC-001, SPEC-010, SPEC-020, SPEC-021 and BENCH-T adopt the alias rule and JG1's counts.
+- **C-01** X-01 to X-03, X-07: SPEC-001, SPEC-010, SPEC-020, SPEC-021 and BENCH-T adopt the alias rule and JG1's counts. *(0.2)* As revised: RD-1 ≠ ORCH-40×300; RD-2 ≡ BB-18×200 and RD-3 ≡ STRESS-100×1000 `[confirm]` SPEC-001 and SPEC-901; BENCH-T keeps ≈ 150 000 events for ORCH-40×300.
+- **C-15** *(0.2, R8)* SPEC-901 (review R7): tier mapping (R-75a), the 4-hour exclusive benchmark window inside NIGHTLY (R-106a), the Linux count gate (R-76a), and the new corpus names BB-18×2000 and the withdrawal of ORCH-40×300-H.
+- **C-16** *(0.2, R8)* SPEC-050 and SPEC-090: GPU-completion timestamps (R-33a) and input timestamp sources per platform (R-35a). SPEC-070: granted device periods in shared mode (R-08a).
 - **C-02** X-05, X-08: ARCH §9.2 and BENCH-T §1.3 adopt "processing latency" and the run counts.
 - **C-03** X-09, X-12, X-13: SPEC-002 (in review R6).
 - **C-04** X-14, X-15: SPEC-021 (in review R5).
@@ -927,7 +966,10 @@ The coordinator asked for the targets of the architecture and of the existing sp
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 4 Dec 2026 | Session A-SPEC-900 (fresh specification agent, ENV-A) | First draft. Reference machines (RM-W, RM-M, stand-in RM-W0, floor RM-F, gate machines); measurement conditions; reference documents with generator JG1 (Appendix A), including ORCH-40×300 ≡ RD-1, ORCH-39×285, ORCH-40×300-H, BB-18×200 ≡ RD-2, BB-18×300, BB-18×40, SQ-4×64, PAGES-1000, PAGES-500, STRESS-100×1000 ≡ RD-3, PLUG-18, and the project's own sound sources JT-SF and JT-LOAD; measurement methods (processing latency, frame times, loopback sound start, phase-probe drop-out detection, footprint and accounted memory, instruction counts); statistics; 119 budget rows PB-001 to PB-149; layer decomposition; benchmark catalogue; four-tier regression detection; result records, reports and the budget register; comparison refinements; budget-change rules; reconciliation items X-01 to X-21; owner questions Q-01 to Q-10. |
+| 0.2 | 5 Dec 2026 | Review R8 (fresh agent, not the author; `reviews/SPEC-900-review-R8.md`) | Review findings: 1 Blocker, 11 Major, 18 Minor. **Blocker applied (finding 1):** ORCH-40×300 is again the ≈ 150 000-event document of ARCH and BENCH-T (0.1's "-H" parameters); RD-1 is a distinct ≈ 58 000-event document (0.1's ORCH-40×300 parameters); ORCH-40×300-H withdrawn; R-18, INV-04, X-01, X-07, Appendix A.1/A.3/A.5/A.6 rewritten; PB-023 and PB-043 withdrawn; PB-010, PB-111, PB-112, PB-122, PB-140 to PB-143, PB-148, PB-152 on RD-1; PB-048, PB-053, PB-113, PB-116 and chain 4 adjusted; Q-12 added. **Major applied:** length-only locality and linearity with new document BB-18×2000 (2: R-68a, R-69a); T_ready including GPU completion (3: R-33a); harness injection time as T_in (4: R-35a); A/A noise rule without multiple-comparison false alarms (5: R-80a); count gate on one platform where counters work (6: R-76a); no spending without the owner, equipment fallbacks (7: R-113, R-36 amended, Q-11); audio configurations AC-S and AC-256/128 (8: R-08a); tier mapping and a 4-hour exclusive nightly window (9: R-75a, R-106a); target concordance (10: Appendix C; PB-150 to PB-152); BENCH-T benchmarks restored (11: PB-028a, B-COND, B-PLAY-1, B-MIDI, B-NOTE); verdict order (12: R-55a). **Minor applied:** m2, m3, m7, m10, m11, m12. New tests T-18, T-19; new items C-15, C-16. Numbering stable: superseded requirements kept and marked. Status set to Reviewed (agent) (no Blocker remains). |
 
+### 12.1 Review R8: open items
+Minor findings m1, m4, m5, m6, m8, m9 and m13 to m18 of `reviews/SPEC-900-review-R8.md` are open (statistics refinements, stall measurement below 100 ms, phase-probe edge case, per-OS loopback tools, per-machine tightening, COLD runs on the owner's PC, invalid-run threshold, tolerance wording, plain-language wording, STRESS page size). Other documents to change are listed in that review, §3.3.
 ---
 
 ## Appendix A: Generator JG1 (normative parameters)
@@ -938,7 +980,7 @@ All parameters below are part of JG1's definition (R-25, R-26). Pitches are **co
 - Algorithm: SplitMix64 (Steele, Lea and Flood 2014). `mix(a, b)` = SplitMix64 finaliser of (a XOR finaliser(b)); a stream for (seed, purpose, staff, bar) is seeded with `mix(mix(mix(seed, purpose), staff), bar)` (R-23). Staff and bar are 0-based indexes in the document's score order and in the flow; for multi-flow documents, `bar` is replaced by `flow × 2^20 + bar`.
 - Purpose constants: 1 activity, 2 rhythm, 3 rest, 4 tie, 5 pitch, 6 chord, 7 articulation, 8 dynamic, 9 hairpin, 10 slur, 11 text, 12 lyric, 13 chord symbol, 14 pedal and lines, 15 drums, 16 other.
 - A uniform choice from a weighted table uses the stream's next 64-bit value divided by 2^64, compared with the cumulative weights in the table's written order.
-- Seeds: ORCH-40×300 `0x4A47314F52434801`; ORCH-39×285 `…02`; ORCH-40×300-H `…03`; BB-18×200, BB-18×300 and BB-18×40 `0x4A47314242313801` (one seed, so they share prefixes); SQ-4×64 `0x4A47315351340001`; PAGES-1000 and PAGES-500 `0x4A47315041474501`; STRESS-100×1000 `0x4A47315354520001`; BB-DENSE `0x4A47314242313802`.
+- Seeds *(0.2, R8 finding 1: the seeds stay with their parameter sets; only the names change)*: RD-1 (0.1's "ORCH-40×300") `0x4A47314F52434801`; ORCH-39×285 `…02`; ORCH-40×300 (0.1's "ORCH-40×300-H") `…03`; BB-18×200, BB-18×300, BB-18×40 and BB-18×2000 `0x4A47314242313801` (one seed, so they share prefixes); SQ-4×64 `0x4A47315351340001`; PAGES-1000 and PAGES-500 `0x4A47315041474501`; STRESS-100×1000 `0x4A47315354520001`; BB-DENSE `0x4A47314242313802`.
 
 ### A.2 Ensembles
 
@@ -988,12 +1030,13 @@ Staves: 12 + 11 + 4 + 6 + 2 + 5 = **40**; players 37 (harp, piano and celesta ea
 
 | Document | Bars | Meters (bar: meter) | Keys (bar: key) | Tempo | Rehearsal marks | Structure | Forced tutti |
 |---|---|---|---|---|---|---|---|
-| ORCH-40×300 | 300 | 1: 4/4; 61: 3/4; 97: 4/4; 151: 6/8; 187: 4/4; 241: 2/4; 253: 4/4 | 1: C; 51: E♭; 101: G; 151: B♭; 201: D; 251: F (all major) | 1: ♩=96; 61: ♩=120; 151: ♩.=72; 187: ♩=108; rit. 236–240; 241: ♩=96; rit. 296–299; fermata on bar 300's last event | every 12 bars from bar 13 (A, B, …) | repeat bars 25–37 with a 1st ending on bar 36 and a 2nd ending on bar 37; Segno at 201, To Coda at 240, "D.S. al Coda" at the end of bar 288, Coda 289–300 | bars 289–300, every staff |
-| ORCH-39×285 | 285 | as ORCH-40×300, truncated | as ORCH-40×300 | as ORCH-40×300 to bar 285; rit. 281–284 | as above | repeat as above; Segno 201, To Coda 240, D.S. al Coda at end of bar 276, Coda 277–285 | bars 277–285 |
-| ORCH-40×300-H | 300 | as ORCH-40×300 | as ORCH-40×300 | as ORCH-40×300 | as above | as ORCH-40×300 | every bar, every staff (activity 1.0); every family uses the ST rhythm table |
+| RD-1 *(0.2; 0.1's "ORCH-40×300")* | 300 | 1: 4/4; 61: 3/4; 97: 4/4; 151: 6/8; 187: 4/4; 241: 2/4; 253: 4/4 | 1: C; 51: E♭; 101: G; 151: B♭; 201: D; 251: F (all major) | 1: ♩=96; 61: ♩=120; 151: ♩.=72; 187: ♩=108; rit. 236–240; 241: ♩=96; rit. 296–299; fermata on bar 300's last event | every 12 bars from bar 13 (A, B, …) | repeat bars 25–37 with a 1st ending on bar 36 and a 2nd ending on bar 37; Segno at 201, To Coda at 240, "D.S. al Coda" at the end of bar 288, Coda 289–300 | bars 289–300, every staff |
+| ORCH-39×285 | 285 | as RD-1, truncated | as RD-1 | as RD-1 to bar 285; rit. 281–284 | as above | repeat as above; Segno 201, To Coda 240, D.S. al Coda at end of bar 276, Coda 277–285 | bars 277–285 |
+| ORCH-40×300 *(0.2; 0.1's "ORCH-40×300-H")* | 300 | as RD-1 | as RD-1 | as RD-1 | as above | as RD-1 | every bar, every staff (activity 1.0); every family uses the ST rhythm table |
 | BB-18×200 | 200 | 4/4 throughout except bar 120: 2/4 | 1: B♭; 97: E♭ (major) | ♩=160, swing feel "Medium" (SPEC-001 §5.11.3) | every 8 bars from bar 9 | intro 1–8; repeat bars 9–41 with a 1st ending on bar 40 and a 2nd on bar 41; Segno 121, To Coda 168, "D.S. al Coda" at the end of bar 184, Coda 185–200 | bars 169–184 (shout chorus): all horns |
 | BB-18×300 | 300 | as BB-18×200 | as BB-18×200, plus 201: F | as BB-18×200 | as above | as BB-18×200; bars 201–300 through-composed, final bar fermata | bars 169–184 and 281–296 |
 | BB-18×40 | 40 | 4/4 | B♭ | as BB-18×200 | bars 9, 17, 25, 33 | none; final barline at 40 | bars 33–40 |
+| BB-18×2000 *(0.2)* | 2 000 | as BB-18×300 | as BB-18×300 to bar 300; then a change every 100 bars, cycling F, C, G, D, A, E, B, F♯, D♭, A♭, E♭, B♭ | as BB-18×200 | every 8 bars | as BB-18×300; bars 301–2 000 through-composed; final bar fermata | bars 169–184, and the last 16 bars of every 100 from bar 281 |
 | SQ-4×64 | 64 | 3/4 | G major | ♩=120 | every 16 bars | none | bars 57–64 |
 | PAGES-1000 | 40 flows × 400 | odd flows 4/4, even flows 3/4 | flow k: the k-th of C, G, D, F, B♭, A minor, E minor, D minor (cycling) | flow k: ♩ = 80 + 10 × (k mod 7) | every 16 bars, per flow | none | last 8 bars of each flow |
 | PAGES-500 | first 20 flows of PAGES-1000 | | | | | | |
@@ -1067,12 +1110,13 @@ Events ≈ Σ over staves (activity × events per beat × voices) × beats in th
 
 | Document | Beats (quarter or compound beats) | Events | Notes | Attachments | Spanners |
 |---|---|---|---|---|---|
-| ORCH-40×300 | 1 068 | ≈ 58 000 | ≈ 76 000 | ≈ 39 000 | ≈ 7 900 |
+| RD-1 *(0.2 name)* | 1 068 | ≈ 58 000 | ≈ 76 000 | ≈ 39 000 | ≈ 7 900 |
 | ORCH-39×285 | 1 008 | ≈ 53 500 | ≈ 70 000 | ≈ 36 000 | ≈ 7 300 |
-| ORCH-40×300-H | 1 068 | ≈ 150 000 | ≈ 175 000 | ≈ 95 000 | ≈ 15 000 |
+| ORCH-40×300 *(0.2 name; 0.1's "-H")* | 1 068 | ≈ 150 000 | ≈ 175 000 | ≈ 95 000 | ≈ 15 000 |
 | BB-18×200 | 798 | ≈ 23 000 | ≈ 26 000 | ≈ 16 000 | ≈ 3 500 |
 | BB-18×300 | 1 198 | ≈ 35 000 | ≈ 39 000 | ≈ 24 000 | ≈ 5 300 |
 | BB-18×40 | 160 | ≈ 4 600 | ≈ 5 200 | ≈ 3 200 | ≈ 700 |
+| BB-18×2000 *(0.2)* | 7 998 | ≈ 230 000 | ≈ 260 000 | ≈ 160 000 | ≈ 35 000 |
 | SQ-4×64 | 192 | ≈ 1 300 | ≈ 1 500 | ≈ 900 | ≈ 250 |
 | PAGES-1000 | 56 000 | ≈ 220 000 | ≈ 330 000 | ≈ 80 000 | ≈ 25 000 |
 | PAGES-500 | 28 000 | ≈ 110 000 | ≈ 165 000 | ≈ 40 000 | ≈ 12 500 |
@@ -1084,8 +1128,8 @@ These figures are estimates by hand from the parameters and are themselves `[con
 
 | Document | Layout | Page | Staff height | Other |
 |---|---|---|---|---|
-| ORCH-40×300, ORCH-39×285, ORCH-40×300-H | full score | 11 × 17 in, portrait | 5 mm | empty staves shown (not hidden), so page counts do not depend on activity |
-| BB-18×200, BB-18×300, BB-18×40, BB-DENSE, PLUG-18 | full score | 11 × 17 in, landscape (FB §X) | 5.5 mm | empty staves shown |
+| ORCH-40×300, RD-1, ORCH-39×285 | full score | 11 × 17 in, portrait | 5 mm | empty staves shown (not hidden), so page counts do not depend on activity |
+| BB-18×200, BB-18×300, BB-18×40, BB-18×2000, BB-DENSE, PLUG-18 | full score | 11 × 17 in, landscape (FB §X) | 5.5 mm | empty staves shown |
 | all orchestral and big band documents | parts | Letter, portrait (ENG-096) | 7 mm | multi-bar rests on |
 | SQ-4×64, PAGES-1000, PAGES-500 | full score | A4, portrait | 7 mm | — |
 | STRESS-100×1000 | full score | A0, portrait | 4 mm | parts at A4, 7 mm |
@@ -1134,3 +1178,78 @@ On ORCH-40×300 the entry starts at bar 100 of Violins I; on BB-18×200, ORCH-39
 | Reconcile with BENCHMARKS-AND-TESTING (cite, refine, flag conflicts) | throughout; §10 |
 | Reconcile with SPEC-010's P-22 and P-23 and the other specifications' targets (coordinator's note of 4 Dec) | §10 X-01, X-06, X-08, X-09, X-12 to X-15; §5.7 |
 | Inventory IDs per section | header; §1.3; the "Covers" line of each §5 subsection |
+
+---
+
+## Appendix C: Target concordance *(added in 0.2, R8 finding 10)*
+
+Every performance target in the architecture and the reviewed specifications, and how this specification treats it. "Layer target" means: held in the budget register (R-94) under the owning specification's ID, measured by the named benchmark, and placed inside an end-to-end budget by §5.7 where one applies; it is not restated as a PB row. Document names follow R-18 as of 0.2.
+
+| Source | Target(s) | Treatment |
+|---|---|---|
+| ARCH §9.2 | open → first page; open → all pages (ORCH-40×300) | adopted: PB-040, PB-041 |
+| ARCH §9.2 | save UI-thread ≤ 16 ms; save complete ≤ 400 ms | adopted: PB-047, PB-048 (X-06) |
+| ARCH §9.2 | note entry BB-18×200 ≤ 16 ms p95; ORCH-40×300 ≤ 25 / 50 ms | adopted, refined as processing latency: PB-001, PB-002 (X-05; R-33a) |
+| ARCH §9.2 | property edit; reflowing edit; undo/redo (ORCH-40×300) | adopted: PB-005, PB-006, PB-007, PB-008 |
+| ARCH §9.2 | condensing per edit (ORCH-40×300); condensing and magnetic layout on full layout (39-staff) | adopted: PB-028a, PB-028 (ORCH-39×285); PB-029, PB-030 |
+| ARCH §9.2 | scroll and zoom ≤ 16.7 ms p95 | adopted: PB-016 |
+| ARCH §9.2 | PDF ≤ 3 s; MIDI ≤ 0.5 s | adopted: PB-090, PB-094 |
+| ARCH §9.2 | playback start ≤ 150 ms; with plug-ins ≤ 300 ms; re-preparation ≤ 50 ms | adopted: PB-070, PB-071, PB-073 (ARCH-R-30) |
+| ARCH §9.2 | journal cost per transaction ≤ 1 ms; recovery ≤ 3 s; cold start ≤ 3 s | adopted: PB-050, PB-054, PB-130 |
+| ARCH §8.7 | idle ≤ 250 MB; model + undo ≤ 120 MB; layout ≤ 200 MB; tiles ≤ 256 MB; total ≤ 900 MB; leaks ≤ 1 MB | adopted: PB-110, PB-113, PB-114, PB-115, PB-117, PB-125 (X-07) |
+| ARCH-R-58 | large transactions do not block the UI thread | adopted: PB-140, PB-141, PB-143, PB-055 |
+| SPEC-001-R-189 | reference documents RD-1 to RD-4 | §5.3, R-18 (X-01 to X-03) |
+| SPEC-001-R-190 | model of RD-1 ≤ 48 MB (SHOULD 32); ≤ 200 B per note SHOULD; empty cells 0 B | adopted: PB-111, PB-119 |
+| SPEC-001-R-191 | single-note transaction ≤ 1 ms p99 | layer target (chain 1, B-MODEL) |
+| SPEC-001-R-192 | transpose RD-1 ≤ 500 ms; insert 10 bars ≤ 5 ms | transpose adopted end to end: PB-140; insert: layer target (B-MODEL; chain 3) |
+| SPEC-001-R-193 | undo/redo model part ≤ 1 ms p99; transposition ≤ 500 ms | layer target (B-MODEL; inside PB-008, PB-143) |
+| SPEC-001-R-194, R-195 | snapshot acquisition and memory; position conversion, enumeration, setting resolution | layer targets (B-MODEL) |
+| SPEC-001-R-196 | validator RD-1 ≤ 200 ms, RD-3 ≤ 2 s | layer target (chain 6; R-69 report) |
+| SPEC-001-R-197 | build RD-1 ≤ 150 ms; serialise ≤ 100 ms | layer target (chains 4 and 6); scaling to ORCH-40×300 `[confirm]` (chain 4) |
+| SPEC-001-R-198 | fail at > 10% regression | refined by §5.9 (X-04) |
+| SPEC-002-R-159 to R-166 | publication, acquisition, retirement, reclamation, cancellation, scheduling, notification, logging | layer targets (B-RT-*); R-165 inside chain 1 |
+| SPEC-002-R-167 | 0 RT-trap violations; 0 drop-outs; callback ≤ 50% | adopted: PB-077, PB-078, PB-081 (X-12; R-08a) |
+| SPEC-002-R-168 | journal targets held under bulk I/O | adopted through R-62 (B-UNDERLOAD) and PB-051 |
+| SPEC-002-R-169 | runtime memory; 50 cycles; 8-hour session | adopted: PB-125, PB-126 |
+| SPEC-002-R-170 | instrumentation ≤ 1% | adopted: R-50, R-104 |
+| SPEC-002-R-171 | no runtime stall > 16 ms | adopted within PB-018 (Minor m6 of the review) |
+| SPEC-002-R-172 | single-threaded continuation ≤ 10 ms p99 | layer target (B-RT-SCHED); PB-027 related |
+| SPEC-002-R-173, R-145 | runtime start ≤ 50 ms; shutdown ≤ 2 s, hard 10 s | adopted: PB-134, PB-135 |
+| SPEC-002-R-174 | containment ≤ 5 ms | layer target (B-RT-LOAD) |
+| SPEC-002-R-135, R-137, R-138 | runtime overhead; long sessions; 20 documents | adopted: PB-116 derivation, PB-126, PB-128, PB-137 |
+| SPEC-002 R-T18 | starvation ≤ 3× | adopted (X-13; B-UNDERLOAD) |
+| SPEC-010-P-01 | save UI share ≤ 2 ms | adopted: PB-047 |
+| SPEC-010-P-02, P-22 | save complete RD-1 / ORCH-40×300 | adopted: PB-048 |
+| SPEC-010-P-03, P-04 | save RD-2, RD-3 | adopted: PB-049 |
+| SPEC-010-P-05, P-06 | full verification extra; backup copy | layer targets (B-SAVE-1; chain 6) |
+| SPEC-010-P-07, P-09, P-10 | open to validated model RD-1, RD-2, RD-3 | layer targets (B-OPEN-1 from M03); P-10 cited in PB-045 |
+| SPEC-010-P-08, P-23 | open to model ready for first page, RD-1 / ORCH-40×300 | layer target in chain 4 |
+| SPEC-010-P-11 | file size RD-1 / RD-2 | recorded in the manifest (R-21); layer target |
+| SPEC-010-P-12 | save peak ≤ 64 MB | adopted: PB-122 |
+| SPEC-010-P-13, P-15, P-18 | content digest; rename/move; external-change check | layer targets (B-SAVE-1, B-LIB) |
+| SPEC-010-P-14, P-16 | library scan; project creation | adopted: PB-057, PB-058 |
+| SPEC-010-P-17 | data at risk | correctness, not a speed budget (X-21) |
+| SPEC-010-P-19, P-20 | subtree encoding; copy package | layer targets (B-SAVE-2; B-PASTE) |
+| SPEC-010-P-21 | plug-in state at save ≤ 500 ms | adopted: PB-150 |
+| SPEC-020-R-85 | history/journal cost per commit | adopted: PB-050; chain 1 |
+| SPEC-020-R-86 | undo model part | as SPEC-001-R-193 (layer target) |
+| SPEC-020-R-87 | undo → repainted ≤ 25 ms p95 | adopted: PB-008 (on ORCH-40×300, ARCH's document) |
+| SPEC-020-R-88 | jump 1 000 steps ≤ 300 ms | adopted: PB-010 |
+| SPEC-020-R-89, R-90 | record written; durable | adopted: PB-051 |
+| SPEC-020-R-91 | sustained journal load | adopted: PB-052 |
+| SPEC-020-R-92 | single-note record ≤ 512 B | layer target (B-SAVE-2) |
+| SPEC-020-R-93 | base snapshot ≤ 400 ms | adopted: PB-053 |
+| SPEC-020-R-94 | history ≤ 8 MB | adopted: PB-112 |
+| SPEC-020-R-95 | start-up scan | adopted: PB-151 |
+| SPEC-020-R-96 | recovery ≤ 3 s | adopted: PB-054 |
+| SPEC-020-R-97 | history rebuild ≤ 500 ms | adopted: PB-152 |
+| SPEC-020-R-98 | work lost | correctness (X-21) |
+| SPEC-020-R-126 | 100 000-primitive step ≤ 100 ms | adopted: PB-143 |
+| SPEC-021-R-204, R-208, R-214, R-216 | enabled predicate; notate; range enumeration and remap; respelling | layer targets (B-NOTE, B-SELECT, B-MODEL) |
+| SPEC-021-R-205, R-206, R-207 | note entry; linked followers; pitch change | layer targets in chains 1 and 2; PB-145 |
+| SPEC-021-R-209 | insert bar ≤ 5 ms | layer target in chain 3 |
+| SPEC-021-R-210 | paste ≤ 30 ms p95 | layer target in PB-144 |
+| SPEC-021-R-211, R-212, R-213, R-215 | staccato on 20 000 hosts; transpose; re-bar; find | adopted: PB-141, PB-140, PB-142, PB-148 |
+| SPEC-021-R-217, R-218 | text-type commits; explode and realise | layer targets (B-EDIT-1, B-BULK) |
+| SPEC-021-R-219 | command locality | extended by R-68a (X-14) |
+| SPEC-021-R-220 | quality targets | not performance; SPEC-901 |
