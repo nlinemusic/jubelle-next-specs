@@ -42,6 +42,8 @@ Work continues around each of these. Each one lists the provisional default used
 | DN-35 | **Other people's free score files for import-robustness tests** (SPEC-901 Q-901-08, reworded by R7) | none · CC0 only · CC0 and CC-BY | none used until you answer | SPEC-012 MusicXML import |
 | DN-36 | **Which score the orchestral speed budgets apply to** (SPEC-900 Q-12; review R8) | the busy ≈150,000-event ORCH-40×300 (as the architecture set them) · the typical ≈58,000-event RD-1 (looser) | ORCH-40×300 | SPEC-900 budgets |
 | DN-37 | **Test equipment you already have** (SPEC-900 Q-11): high-frame-rate camera or light sensor, audio interface and cable, MIDI loop, a Mac, an older PC, a laptop, a 120 Hz display. Nothing will be bought without your approval (see DN-34) | as listed | none assumed; the affected measurements are reported "not run" | M04 onwards |
+| DN-38 | **Delete on selected bars** (SPEC-023 Q-23-16; review R9): leave links, playback passages and page or system breaks alone unless the selection filter is switched on for them? | yes · no | yes | SPEC-023, SPEC-021 |
+| DN-39 | **"From rehearsal B to D"** (SPEC-023 Q-23-15): does it include section D? | includes D · stops at D | stops at D | SPEC-023 Find and Select |
 
 ## Part 2: Decisions made (by the coordinator, reversible, within the owner's authorisation)
 
