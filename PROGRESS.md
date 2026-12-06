@@ -71,3 +71,6 @@
 - [ ] A-XREF-1 and SPEC-012 were interrupted at the usage limit on 5 Dec and resumed 6 Dec 11:30 CT.
 - [x] A-XREF-1 done: SPEC-001 is now **v0.3** (the version for the owner's review; its change log lists every change since v0.2). Six specs re-copied to `specs/approved/` with new hashes.
 - [ ] A-XREF-2 (follow-ups from R9): running.
+- [x] A-XREF-2 done: **SPEC-001 is now v0.4, the version for the owner's review.** Six specs re-copied to `specs/approved/`.
+- [ ] Small leftovers for a later pass: SPEC-023 R-118 row 10 message vs §7.2; SPEC-021-R-005 step 0 to cover range Delete if SPEC-141 C-141-08 is confirmed.
+- [ ] SPEC-013 (MIDI files): running.
