@@ -65,3 +65,7 @@
 - [ ] A-XREF-1 (cross-spec follow-ups): running. SPEC-001 will become v0.3 with a change log listing every change since v0.2, for the owner's review.
 - [x] R9: SPEC-023 v0.2 **Reviewed (agent)** (14 Majors fixed). Copied to `specs/approved/`. DN-38, DN-39 added. Its follow-ups for SPEC-021 (R-020 default filter, R-099), SPEC-001 (R-038, R-166), SPEC-020 (cite SPEC-023-R-129), SPEC-900 (B-SELECT, B-FIND, B-CLIP) and SPEC-141 §7.1 are queued for a second follow-up pass (A-XREF-2), after A-XREF-1.
 - [ ] SPEC-012 (MusicXML, ROADMAP order 12): running.
+
+## 6 Dec 2026 (coordinator session 2, continued)
+- [x] SPEC-906 v0.1 (Draft): provenance records and similarity scan (A-SPEC-906). Review R11 running.
+- [ ] A-XREF-1 and SPEC-012 were interrupted at the usage limit on 5 Dec and resumed 6 Dec 11:30 CT.
