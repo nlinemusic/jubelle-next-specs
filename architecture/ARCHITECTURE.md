@@ -5,8 +5,8 @@
 | ID | ARCH-001 |
 | Title | Product architecture: engine, application, commercial infrastructure |
 | Status | **Reviewed (agent)** (not yet approved by the owner) |
-| Version | 0.3 |
-| Date | 4 Dec 2026 |
+| Version | 0.4 |
+| Date | 5 Dec 2026 (0.3: 4 Dec 2026) |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), environment ENV-A |
 | Reviewers | R2 (`sessions/2026-12-01-R2-review-architecture.prompt.md`; findings in `reviews/ARCHITECTURE-review-R2.md`; Blocker and Major fixes applied in v0.2); R2b (`sessions/2026-12-04-R2b-complete-architecture-review.prompt.md`; verified and completed R2's review, same file, section "R2b: completion"; fixes applied in v0.3) |
 | Inventory areas covered | all: NOT, ENG, PLY, FIL, APP, WFP, ARR, CND, COM, BUG. §16 maps the feature-brief sections to layers; the ID-level mapping of `FEATURE_INVENTORY.md` (Draft 1) to milestones is in `ROADMAP.md` §7a and, item by item, in `reviews/ARCHITECTURE-review-R2.md` Appendix A |
@@ -260,9 +260,10 @@ Design reasoning: periodic "autosave a full copy" loses up to one interval of wo
   - the journal **format version** and the model **schema version** (ARCH-R-11) in the header. A journal written by a different application version (for example, a crash followed by an update before the next start) is replayed only if the running version can read that schema; otherwise the user is told plainly, and the journal and checkpoint are kept untouched for the matching version (R2 m-4).
 - **ARCH-R-17:** Journal appends happen on a background I/O thread. They are flushed (fsync, or `F_FULLFSYNC` on macOS) at most **1 s** after a commit, and immediately on idle, on focus loss and before risky actions (loading a plug-in, starting an export). Target: ≤ 1 ms of UI-thread cost per transaction (only an enqueue).
 - **ARCH-R-18:** **Checkpoints:** every N transactions or T minutes (defaults 500 or 5 min `[confirm]`), a full snapshot is serialized in the background to a recovery checkpoint. The journal then restarts from it, which bounds recovery time.
-- **ARCH-R-19:** **Recovery:** at start-up, journals without a clean-close marker are found. For each one, Jubelle loads the base file (or the checkpoint), replays the records up to the last valid CRC, validates the invariants, and offers the user a plain choice:
-  - "Restore your unsaved changes to *Title* (last change 14:32)";
-  - Open restored copy / Compare / Discard.
+- **ARCH-R-19:** **Recovery:** at start-up, journals without a clean-close marker are found. For each one, Jubelle loads the base file (or the checkpoint), replays the records up to the last valid CRC, validates the invariants, and offers the user a plain choice, with the windows, choices and wording that SPEC-020 defines *(0.4, A-XREF-1; SPEC-020-R-71, R-124; SPEC-020 C-14, review R4 m24)*:
+  - at start-up, one **Recover Unsaved Work** window listing every interrupted session, each with **Restore**, **Save as a Copy…**, **Discard…** and **Decide Later** (SPEC-020-R-71 to R-74);
+  - when a file with unsaved changes is opened, one dialog for that score ("There are unsaved changes to *Title* from 14:32 that weren't saved before Jubelle closed.") with **Restore Changes**, **Open Saved Version** and **Discard Changes…**, plus **Save as a Copy…** when the saved file changed or is missing (SPEC-020-R-124, R-77).
+  The wording lives in SPEC-020 alone; this list only summarises it.
 
   A restored document opens as **unsaved** and never silently overwrites the saved file.
 - **ARCH-R-20:** On every successful save, the previous file version is rotated into the project's **Backups** folder. Defaults: keep the last 10 saves plus one per day for 14 days `[owner]`. Backups are never deleted by recovery.
@@ -632,7 +633,7 @@ See §9.2.
   - tiles per page in parallel.
 
 ### 9.2 Performance budgets per operation (normative targets)
-Reference machines `[owner]`: **RM-W**, the owner's Windows PC (specification to be recorded), and **RM-M**, a mid-range Apple-silicon Mac (M1 or later, 16 GB). Corpus documents are as in `BENCHMARKS-AND-TESTING.md` §2. Times are wall clock, median of 10 runs; p95 is also reported.
+Reference machines `[owner]`: **RM-W**, the owner's Windows PC (specification to be recorded), and **RM-M**, a mid-range Apple-silicon Mac (M1 or later, 16 GB). Corpus documents are as in `BENCHMARKS-AND-TESTING.md` §2. Times are wall clock. *(0.4, A-XREF-1; SPEC-900 X-05, X-08.)* Repetitions and statistics follow SPEC-900-R-51 (20 runs where a whole-run median or p95 is budgeted; at least 1 024 pooled samples for per-operation p95 and p99), since a p95 over 10 runs is in effect the slowest run. Interaction budgets (note entry, edits, undo) are **processing latency** as SPEC-900 defines it (input event → frame ready, including GPU work, SPEC-900-R-33, R-33a); the time until light leaves the screen is measured externally and reported, not budgeted. The budget values are unchanged. Reference machines and documents: SPEC-900 §5.1 and §5.3 (ORCH-40×300 is the ≈ 150 000-event document, not SPEC-001's RD-1).
 
 **How to read the last column (corrected in v0.2, R2 M-9):** it is *context only*. Most entries there measure a **different operation** from the budget in the same row (for example "open + PDF" against "open → first page visible", or "open + MIDI" against "MIDI export" alone), on a 39-staff, 285-bar score rather than ORCH-40×300. They MUST NOT be read or reported as speed-ups. Every comparison with current Jubelle is made only under the equivalence rules of `BENCHMARKS-AND-TESTING.md` §1.1 (BT-R-01), with both programs doing the same job on the same file and machine.
 
@@ -642,7 +643,7 @@ Reference machines `[owner]`: **RM-W**, the owner's Windows PC (specification to
 | Open → all pages laid out | ORCH-40×300 | ≤ 2.0 s | — |
 | Save (UI-thread blocking time) | any | ≤ 16 ms | open + save 8.1 s |
 | Save (complete, background) | ORCH-40×300 | ≤ 400 ms | — |
-| Note entry: keypress → note visible | BB-18×200 | ≤ 16 ms p95 | "editing at least as responsive as the base program"; 39-staff edit ~15–20% slower; one note on a 39-staff score in ~73 ms, target < 100 ms (FB §AE) |
+| Note entry: keypress → note ready to display (processing latency, SPEC-900-R-33) | BB-18×200 | ≤ 16 ms p95 | "editing at least as responsive as the base program"; 39-staff edit ~15–20% slower; one note on a 39-staff score in ~73 ms, target < 100 ms (FB §AE) |
 | Note entry | ORCH-40×300 | ≤ 25 ms p95, ≤ 50 ms p99 | — |
 | Edit (property change) → repainted | ORCH-40×300 | ≤ 25 ms p95 | — |
 | Edit causing reflow of the rest of the score | ORCH-40×300 | visible area ≤ 33 ms; whole document in background ≤ 1 s | — |
@@ -1103,3 +1104,4 @@ Details are in `BENCHMARKS-AND-TESTING.md`.
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | first draft |
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | Major fixes from `reviews/ARCHITECTURE-review-R2.md`: corrected incremental line breaking (M-7, §5.6, Q18); large transactions off the UI thread (M-8, ARCH-R-58); printing back-end (M-4, ARCH-R-61); workspaces and customisation (M-4, ARCH-R-62); audio tracks, built-in effects, tuning and humanisation, hybrid audio (M-5, ARCH-R-63, §5.8 P7–P9, §5.9); provenance records and similarity-scan gate (M-6, ARCH-R-59/60); budget table's comparison column relabelled as context only (M-9); WiX fee, ICU, unregistered and transitive dependencies (M-10, §10.1, §8.10, §12.8, Q19, Q22); minimal `present` built in M06 (M-2). Minor fixes: `perform` no longer depends on `present`; journal versioning; plug-in state at save; determinism without platform transcendental functions; envelope ("skyline") reasoning cited to computational geometry; SF3 clean-room note; video encoder priming and Windows N editions; single-threaded engine mode (ARCH-R-64); licence key separation and clock rollback; several categories and tags (Q20); D-009 numbering. Status set to "Reviewed (agent)" (no Blocker found). |
 | 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified (present, correct and consistent with the registers and SPEC-001 v0.2). Corrections: §12.7/§12.8 register status (SQLite, Crashpad, Sparkle 2, QuickJS and CLAP are already registered as D-26 to D-30; R2's M-10 text said otherwise); Q21 wording on professional-baseline items. Additions: §16 rows for FB §AE–§AL (R2b M-11); ARCH-R-64 extended to audio output and optional printing and plug-in hosting (FB §AK); ARCH-R-60 names who may operate the similarity scan (R2b m-32). Status stays "Reviewed (agent)" (no Blocker). |
+| 0.4 | 5 Dec 2026 | Consistency revision, session A-XREF-1 (fresh agent) | Changes requested by other reviews, nothing else: ARCH-R-19's recovery choices now summarise SPEC-020-R-71 and R-124 (0.3 listed "Open restored copy / Compare / Discard"; SPEC-020 C-14, SPEC-010 review R3 §3.3); §9.2 preamble: run counts and statistics per SPEC-900-R-51 (0.3 said "median of 10 runs; p95 is also reported") and interaction budgets as processing latency (SPEC-900-R-33, R-33a); the note-entry row reads "keypress → note ready to display (processing latency)" (0.3: "keypress → note visible") (SPEC-900 X-05, X-08; review R8 §3.3 item 7). No budget value changed; §8.7 unchanged (R8 X-07: not a conflict). Status stays **Reviewed (agent)**: all changes are confined to the cross-reference items assigned to A-XREF-1. |

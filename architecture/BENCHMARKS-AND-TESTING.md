@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | **Reviewed (agent)** (not yet approved by the owner). Reviewed by R2 and completed by R2b (fresh agents; `reviews/ARCHITECTURE-review-R2.md`); Blocker: none; Major fixes applied |
-| Version | 0.3, 4 Dec 2026 |
+| Version | 0.4, 5 Dec 2026 (0.3: 4 Dec 2026) |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Related | `architecture/ARCHITECTURE.md` (ARCH-001; budgets in §9.2), `ROADMAP.md`; to be refined into SPEC-900 (performance) and SPEC-901 (testing) |
 | Inputs | BR §8 (benchmarks, equivalence, corpus, regression suite); FB §M, §R (performance plan), §U (never weaken tests), §V (hands-on checklist); CR test obligations; BBH test material |
@@ -53,7 +53,7 @@ Each benchmark has an ID, a document set (§2), a procedure, a metric and an out
 | B-IMPORT | MusicXML import | the same `.musicxml` in both programs (E1a) | File › Import or Open | time to first page; the import report |
 | B-SAVE-1 | Saving | as above, after one edit | Save | UI blocked time; time until the file is complete on disk |
 | B-SAVE-2 | Autosave cost | ORCH-40×300 | 200 scripted edits | per-edit UI time added by the journal and autosave |
-| B-NOTE | Note entry | BB-18×200, ORCH-40×300 | type a fixed 64-note sequence at bar 100 of Trumpet 1 (keyboard input, same key map) | keypress → note visible, per note: p50, p95, p99 |
+| B-NOTE | Note entry | BB-18×200, ORCH-40×300 | type a fixed 64-note sequence at bar 100 of Trumpet 1 (keyboard input, same key map) | keypress → note ready to display (**processing latency**, SPEC-900-R-33, R-33a; *0.4*, was "keypress → note visible"), per note: p50, p95, p99; end-to-end (light from the screen) measured externally and reported, not budgeted |
 | B-EDIT-1 | Local edit | ORCH-40×300 | change one note's pitch in bar 150 | input → repaint |
 | B-EDIT-2 | Reflowing edit | ORCH-40×300 | insert one bar at bar 10 | visible repaint; complete relayout |
 | B-EDIT-3 | Bulk edit | ORCH-40×300 | select all, add staccato to every eighth (Find and Select) | completion time |
@@ -155,6 +155,15 @@ An **independently written**, deterministic generator (seeded pseudo-random, fix
 | VOCAL-LYRICS | SATB with 3 verses |
 | COND-STRESS | woodwind and brass pairs and quartets with all condensing textures and boundary cases (CR) |
 | SWING-SET | swing charts at 80/120/160/200/240 bpm, for playback onset tests |
+| *(0.4)* RD-1 | SPEC-001's realistic orchestral score, ≈ 60 000 events (same 40-staff ensemble and 300 bars as ORCH-40×300, realistic texture); **not** ORCH-40×300 (SPEC-900-R-18) |
+| *(0.4)* BB-18×300 | as BB-18×200, 300 bars (SPEC-900-R-16) |
+| *(0.4)* BB-18×2000 | as BB-18×300, continued to 2 000 bars; length-locality partner of BB-18×200 (SPEC-900-R-68a) |
+| *(0.4)* SQ-4×64 | string quartet, 64 bars (the "small score") |
+| *(0.4)* PAGES-1000 | violin and piano, long enough for 1 000 pages; PAGES-500 is its first half |
+| *(0.4)* STRESS-100×1000 | 100 staves × 1 000 bars, ≈ 350 000 events (alias RD-3 of SPEC-001) |
+| *(0.4)* PLUG-18 | BB-18×200 with every instrument on the reference test plug-in |
+
+*(0.4, A-XREF-1; SPEC-900 v0.2, review R8 §3.3 item 6.)* The ORCH-40×300 count (~150 k events) is unchanged: it is the document on which ARCH §8.7 and §9.2 state their budgets. Exact parameters, seeds and expected sizes of every generated document are SPEC-900's (§5.3 and Appendix A, generator JG1); BB-18×200 is also SPEC-001's RD-2 (alias). The name ORCH-40×300-H used in a SPEC-900 draft is withdrawn. The feature-coverage documents (BB-DENSE … SWING-SET) and RD-4 are defined in SPEC-901-R-159.
 
 ### 2.4 Real-world compatibility
 A **compatibility campaign** at M04 and again before M22:
@@ -230,8 +239,8 @@ Each runs for 24 h before a release, and continuously at low priority where CI b
 - plain-language messages for every failure.
 
 ### 3.7 Performance gates
-- **Per change (CI, relative):** a reduced benchmark subset (B-LAYOUT, B-EDIT-1, B-SAVE-1 internal timings, B-MEM-1 on small documents) measured as **instruction counts or CPU time**, not wall clock, to reduce runner noise. A **> 5% regression** against the main-branch baseline fails the build, unless the change carries an approved budget note.
-- **Nightly (reference or self-hosted machine, wall clock):** the full Jubelle-Next-only catalogue against the ARCH §9.2 budgets. Any budget miss opens a blocking issue.
+- **Per change (CI, relative):** a reduced benchmark subset (B-LAYOUT, B-EDIT-1, B-SAVE-1 internal timings, B-MEM-1 on small documents) measured as **instruction counts or CPU time**, not wall clock, to reduce runner noise. A **> 5% regression** against the main-branch baseline fails the build, unless the change carries an approved budget note. *(0.4)* The 5% applies to per-change **instruction counts** (and allocation counts, bytes allocated and peak accounted memory), as SPEC-900-R-77 states; where counts cannot be taken, SPEC-900-R-76a applies.
+- **Nightly (reference or self-hosted machine, wall clock):** the full Jubelle-Next-only catalogue against the ARCH §9.2 budgets. Any budget miss opens a blocking issue. *(0.4, A-XREF-1; SPEC-900 X-04, review R8 §3.3 item 6.)* In addition, a **relative rule**: a nightly wall-clock median more than **10%** worse than the rolling baseline (median of the last 7 valid nights), confirmed by an immediate interleaved re-run, is a regression and opens an issue (SPEC-900-R-81); a cumulative 10% against the last accepted milestone also fails (SPEC-900-R-82). Wall-clock results use 10%, not 5%, because night-to-night noise alone is about ±3% (SPEC-900-R-80a).
 - **Per milestone:** the comparison benchmarks of §1 on RM-W (and RM-M where available), reported to the owner.
 - **Real-time safety:** the RT-allocation trap build plays the soak set for 1 hour with 0 violations.
 - Memory: leak checks (sanitizer builds) on all tests; B-MEM-2 nightly.
@@ -288,3 +297,4 @@ Delivered with every test build, in plain language, with no developer commands (
 | 0.1 | 1 Dec 2026 | session A2 (ENV-A) | first draft |
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: E8 "same sound sources" and the affected benchmarks (M-9); E1b and E3 strengthened (m-10); B-PRINT and B-BULK added; milestone gate 3 includes transitive licences and the similarity scan (M-6, M-10) |
 | 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified; status set to "Reviewed (agent)" (no Blocker). §5 checklist format brought to the owner's format (FB §AL, §AI) and its example time aligned with the 0.8 s budget (m-33); §1.4 example numbers marked as illustrative (m-34). |
+| 0.4 | 5 Dec 2026 | Consistency revision, session A-XREF-1 (fresh agent) | Changes requested by SPEC-900 review R8 §3.3 item 6 and SPEC-901 review R7 m17, nothing else: §2.3 keeps ORCH-40×300 at ~150 k events and adds SPEC-900's documents (RD-1, BB-18×300, BB-18×2000, SQ-4×64, PAGES-1000, STRESS-100×1000, PLUG-18) with a note on aliases and the withdrawn ORCH-40×300-H; §1.3 B-NOTE metric is processing latency (SPEC-900-R-33); §3.7: the 5% per-change rule is on instruction counts (SPEC-900-R-77), and a nightly 10% wall-clock rule with confirmation and a 10% cumulative rule are added (SPEC-900-R-81, R-82). No budget or threshold loosened. Status stays **Reviewed (agent)**: all changes are confined to the cross-reference items assigned to A-XREF-1. |
