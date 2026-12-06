@@ -69,3 +69,5 @@
 ## 6 Dec 2026 (coordinator session 2, continued)
 - [x] SPEC-906 v0.1 (Draft): provenance records and similarity scan (A-SPEC-906). Review R11 running.
 - [ ] A-XREF-1 and SPEC-012 were interrupted at the usage limit on 5 Dec and resumed 6 Dec 11:30 CT.
+- [x] A-XREF-1 done: SPEC-001 is now **v0.3** (the version for the owner's review; its change log lists every change since v0.2). Six specs re-copied to `specs/approved/` with new hashes.
+- [ ] A-XREF-2 (follow-ups from R9): running.
