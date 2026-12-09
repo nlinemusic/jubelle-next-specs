@@ -88,4 +88,5 @@
 ## 9 Dec 2026
 - Owner asked for a decision brief and for lean use of agents; brief given in chat (recommendations on SPEC-001 review, DN-40..DN-43, Q-12-01). No new agents until the owner answers.
 - [x] R14: SPEC-050 v0.2 **Reviewed (agent)** (9 Majors fixed). Copied to `specs/approved/`. Follow-ups (for a later combined pass): SPEC-031 must agree on seven points (R14 §3); SPEC-901 G3/G4g additions; SPEC-002 tile-cache release; SPEC-900 T-03 split; m19 licence wording (zlib/MIT need registering, not owner approval).
-- [ ] R15 (review of SPEC-031): resumed 9 Dec, running.
+- [x] R15: SPEC-031 v0.2 **Reviewed (agent)** (8 Majors fixed, incl. a staff-height check that would have rejected every real font). Copied to `specs/approved/`. Owner items added to Q-031-03 (Gootville's origin), Q-031-04 (Finale fonts' availability), Q-031-13 (Skia text modules and ICU, DN-24). Follow-ups for the next combined pass: SPEC-050 (em size, variation axes), SPEC-002 R-185, SPEC-001 font-record field, SPEC-901 glyph gate, ARCH §5.7 wording, DEPENDENCIES/LEGAL_RISKS (HarfBuzz Old MIT, Gootville origin, Unicode data licence, Finale fonts).
+- Waiting on the owner before starting anything new (owner's instruction 9 Dec).
