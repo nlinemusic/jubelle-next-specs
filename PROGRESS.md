@@ -96,3 +96,4 @@
 - [ ] R16, the one combined re-review (OD-904): running.
 - [ ] SPEC-051 after the re-review; then the engraving specs in ROADMAP §3 order.
 - [x] M01 phase-1 Copilot tasks written: `jubelle-next/tasks/` (shared rules; T-M01-00 build and CI; 01 exact time, IDs, results; 02 persistent containers; 03 provenance checks; 04 our own similarity scanner; 05 platform basics), each owning separate directories (jubelle-next commit fa6ee14). Stacked branches with a reviewed-commit ledger, no integration branch (OD-908). **Not handed out** until the owner confirms Copilot's public-code setting is Block. Phase 2 (logging, scheduler, settings, the model, invariant checker, snapshots, generator) written after phase 1 is reviewed.
+- [ ] T-M01-00 (Copilot, build system and CI): authorised 9 Dec 13:08 CT; the owner relays the task. Coordinator reviews the branch before T-M01-01 is authorised.
