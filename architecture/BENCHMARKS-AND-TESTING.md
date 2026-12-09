@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | **Reviewed (agent)** (not yet approved by the owner). Reviewed by R2 and completed by R2b (fresh agents; `reviews/ARCHITECTURE-review-R2.md`); Blocker: none; Major fixes applied |
-| Version | 0.4, 5 Dec 2026 (0.3: 4 Dec 2026) |
+| Version | 0.5, 9 Dec 2026 (0.3: 4 Dec 2026; 0.4: 5 Dec 2026) |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Related | `architecture/ARCHITECTURE.md` (ARCH-001; budgets in §9.2), `ROADMAP.md`; to be refined into SPEC-900 (performance) and SPEC-901 (testing) |
 | Inputs | BR §8 (benchmarks, equivalence, corpus, regression suite); FB §M, §R (performance plan), §U (never weaken tests), §V (hands-on checklist); CR test obligations; BBH test material |
@@ -260,7 +260,7 @@ Each runs for 24 h before a release, and continuously at low priority where CI b
 **A milestone is "built and tested" only when:**
 1. all unit, property, golden, fuzz-smoke and fault-injection tests in its scope pass on Windows and macOS;
 2. its performance budgets are met (or a recorded owner decision changes them);
-3. provenance records are complete (SPEC references, dependency licences verified, including transitive components; ARCH-R-59), and the similarity scan (ARCH-R-60) reports no unreviewed match;
+3. provenance records are complete (SPEC references, dependency licences verified, including transitive components; ARCH-R-59), and the similarity scan (ARCH-R-60) reports ~~no unreviewed match~~ **"no match"** (SPEC-906-R-97; *0.5, R16; SPEC-906 review R11 m3:* a milestone cannot pass with matches under review or with the scan not run, SPEC-901-R-138);
 4. its owner hands-on checklist is delivered.
 
 **It becomes "done" only after the owner confirms the checklist** (FB §U). The status is reported in separate steps: code written → local tests → builds → owner's hands-on test.
@@ -298,3 +298,4 @@ Delivered with every test build, in plain language, with no developer commands (
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: E8 "same sound sources" and the affected benchmarks (M-9); E1b and E3 strengthened (m-10); B-PRINT and B-BULK added; milestone gate 3 includes transitive licences and the similarity scan (M-6, M-10) |
 | 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified; status set to "Reviewed (agent)" (no Blocker). §5 checklist format brought to the owner's format (FB §AL, §AI) and its example time aligned with the 0.8 s budget (m-33); §1.4 example numbers marked as illustrative (m-34). |
 | 0.4 | 5 Dec 2026 | Consistency revision, session A-XREF-1 (fresh agent) | Changes requested by SPEC-900 review R8 §3.3 item 6 and SPEC-901 review R7 m17, nothing else: §2.3 keeps ORCH-40×300 at ~150 k events and adds SPEC-900's documents (RD-1, BB-18×300, BB-18×2000, SQ-4×64, PAGES-1000, STRESS-100×1000, PLUG-18) with a note on aliases and the withdrawn ORCH-40×300-H; §1.3 B-NOTE metric is processing latency (SPEC-900-R-33); §3.7: the 5% per-change rule is on instruction counts (SPEC-900-R-77), and a nightly 10% wall-clock rule with confirmation and a 10% cumulative rule are added (SPEC-900-R-81, R-82). No budget or threshold loosened. Status stays **Reviewed (agent)**: all changes are confined to the cross-reference items assigned to A-XREF-1. |
+| 0.5 | 9 Dec 2026 | Combined re-review R16 (fresh agent; OD-904; `reviews/CONSISTENCY-review-R16.md`) | Follow-up only: §4 item 3 requires the scan to report "no match" (SPEC-906-R-97), not "no unreviewed match" (SPEC-906 review R11 m3). Status stays **Reviewed (agent)**. |
