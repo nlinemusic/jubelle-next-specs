@@ -79,4 +79,4 @@
 - [x] SPEC-012 v0.1 (Draft): MusicXML (A-SPEC-012). Review R12 next.
 - [x] R11: SPEC-906 v0.2 **Reviewed (agent)** (Blocker: the scan operator must work in a separate AI context and never be the coordinator). Copied to `specs/approved/`. DN-40..DN-42 added.
 - [ ] Follow-ups from R11 for a later consistency pass (A-XREF-3): ARCH-R-60's example ("for example the coordinator" → a dedicated operator); BENCH-T §4 item 3 wording; SPEC-901's duplicate R-162 (one needs a new number) and its PV references; DEPENDENCIES Python licence (PSF-2.0) classification; FEATURE_INVENTORY COM milestones; the common prompt preamble (no reading past conversations or memory; deny-list; web-access record). ENV-I and ENV-V to be added to `PROVENANCE.md` once the owner has seen DN-41/DN-42.
-- [ ] SPEC-013: resumed.
+- [x] SPEC-013 v0.1 (Draft): MIDI files (A-SPEC-013). Review R13 running.
