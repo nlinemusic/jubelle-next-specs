@@ -7,6 +7,7 @@ Records where every document in this repository came from: who or what wrote it,
 |---|---|---|---|
 | ENV-C | Coordinator session | The Claude session that ran the legacy Jubelle work (Nov–Dec 2026) and set up Jubelle Next on 1 Dec 2026 (session 01JFtWNBvxDd4FmbdMyxWJaj) | **Contaminated** (read MuseScore source). Writes process documents only. |
 | ENV-C2 | Coordinator session 2 (4 Dec 2026, session 01JFtWNB6dN3ag6EVXrqtp8W) | Continues ENV-C's role from the 4 Dec handoff. Has read only the handoff document, this repository and the implementation repository. It does not clone or read the legacy repository; the one legacy task it was asked to do (starting the Stable CI builds, DN-14) is recorded separately below as a legacy task. | Not known to be contaminated, but treated like ENV-C: writes process documents only, never specification content or product code. |
+| ENV-I | Implementation agents (SPEC-906): from 9 Dec, **GitHub Copilot** (OD-907) | Work only in `nlinemusic/jubelle-next` on dedicated branches, from `specs/approved/` and public standards; never `nlinemusic/stavelle`, reference code or the scan environment. Task texts are stored before each task starts | Not contaminated, provided those rules hold; the similarity scan checks the result before any merge |
 | ENV-A | Fresh specification agents | New AI agents with no inherited context. Each agent's full prompt is in `sessions/`. Permitted inputs only (`CLEANROOM.md`). | Clean by construction; see LR-03 for residual risk |
 | ENV-S | Fresh screening agent | As ENV-A, plus allowlisted reading of the owner's project documents | Screened inputs only; reads documents that may mention implementation names, and filters them out |
 | ENV-O | Owner | Nick (owner): requirements, decisions, approvals | — |
@@ -86,5 +87,6 @@ Further entries are added as each agent session completes (see below).
 ## Human contributions (ENV-O)
 Recorded here to support human authorship (LR-01):
 - **1 Dec 2026:** the owner set the product vision, scope and clean-room strategy (brief, verbatim in `inputs/user/`), chose fresh agents for specification authoring, and authorized autonomous work.
+- **9 Dec 2026:** the owner approved SPEC-001 v0.4 and decided DN-18 (in part), DN-40..DN-43 and Q-12-01, and named GitHub Copilot an implementation agent (DECISIONS Part 3, OD-901..OD-907).
 - **4 Dec 2026:** the owner created both private GitHub repositories (DN-02), asked a new coordinator session to continue from the handoff, and approved starting the Stable CI builds in testing mode (DN-14).
 - **Requirements authored by the owner before 1 Dec:** see `inputs/user/2026-11-14 Requirements (authoritative).md` (copied verbatim by the coordinator; two trees reformatted, as noted in the file).
