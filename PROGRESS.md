@@ -74,3 +74,9 @@
 - [x] A-XREF-2 done: **SPEC-001 is now v0.4, the version for the owner's review.** Six specs re-copied to `specs/approved/`.
 - [ ] Small leftovers for a later pass: SPEC-023 R-118 row 10 message vs §7.2; SPEC-021-R-005 step 0 to cover range Delete if SPEC-141 C-141-08 is confirmed.
 - [ ] SPEC-013 (MIDI files): running.
+
+## 8 Dec 2026 (coordinator session 2, continued; the weekly usage limit stopped work from 6 Dec afternoon until 8 Dec 13:00)
+- [x] SPEC-012 v0.1 (Draft): MusicXML (A-SPEC-012). Review R12 next.
+- [x] R11: SPEC-906 v0.2 **Reviewed (agent)** (Blocker: the scan operator must work in a separate AI context and never be the coordinator). Copied to `specs/approved/`. DN-40..DN-42 added.
+- [ ] Follow-ups from R11 for a later consistency pass (A-XREF-3): ARCH-R-60's example ("for example the coordinator" → a dedicated operator); BENCH-T §4 item 3 wording; SPEC-901's duplicate R-162 (one needs a new number) and its PV references; DEPENDENCIES Python licence (PSF-2.0) classification; FEATURE_INVENTORY COM milestones; the common prompt preamble (no reading past conversations or memory; deny-list; web-access record). ENV-I and ENV-V to be added to `PROVENANCE.md` once the owner has seen DN-41/DN-42.
+- [ ] SPEC-013: resumed.
