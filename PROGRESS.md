@@ -72,7 +72,7 @@
 - [x] A-XREF-1 done: SPEC-001 is now **v0.3** (the version for the owner's review; its change log lists every change since v0.2). Six specs re-copied to `specs/approved/` with new hashes.
 - [ ] A-XREF-2 (follow-ups from R9): running.
 - [x] A-XREF-2 done: **SPEC-001 is now v0.4, the version for the owner's review.** Six specs re-copied to `specs/approved/`.
-- [ ] Small leftovers for a later pass: SPEC-023 R-118 row 10 message vs §7.2; SPEC-021-R-005 step 0 to cover range Delete if SPEC-141 C-141-08 is confirmed.
+- [x] Leftovers SPEC-023 R-118 row 10 and SPEC-021-R-005 step 0: done in R16.
 - [ ] SPEC-013 (MIDI files): running.
 
 ## 8 Dec 2026 (coordinator session 2, continued; the weekly usage limit stopped work from 6 Dec afternoon until 8 Dec 13:00)
@@ -93,7 +93,7 @@
 
 ### 9 Dec, after the owner's decisions
 - **OD-903 isolation check (coordinator, from Anthropic's public support pages, 9 Dec):** each Claude project has its own memory; past-chat search is limited to the project it runs in; project files belong to one project. **But by default a chat in a project also uses the account's general memory**, so isolation is not automatic. It is achievable with configuration, to be set by the owner and confirmed by the operator on its first run: (1) a new project used only for scanning, with no project files except the operator's scan instructions; (2) that project's memory set to keep it **separate** from the account's other memory; (3) every scan chat started **with memory off**; (4) no chats moved into or out of it; (5) the operator's first act each run is to confirm it sees no memory, no past chats and no files other than its instructions, and to stop if it does. Not needed until the first scan (before any merge); the scanner code itself must be written first.
-- [ ] R16, the one combined re-review (OD-904): running.
+- [x] R16 combined re-review (OD-904): done. 15 documents updated (all still Reviewed (agent)); 13 specs re-copied to `specs/approved/`. Open from it: 13 proposed SPEC-001 changes (owner, before the phase-2 model tasks); a standing rule for future consistency revisions (owner, optional); remaining `[confirm]` items (SPEC-013 parser memory ceiling, SPEC-021 recording contract, SPEC-050 font variation axes, SPEC-031 X-031-04/05); FEATURE_INVENTORY COM milestones (next inventory draft).
 - [ ] SPEC-051 after the re-review; then the engraving specs in ROADMAP §3 order.
 - [x] M01 phase-1 Copilot tasks written: `jubelle-next/tasks/` (shared rules; T-M01-00 build and CI; 01 exact time, IDs, results; 02 persistent containers; 03 provenance checks; 04 our own similarity scanner; 05 platform basics), each owning separate directories (jubelle-next commit fa6ee14). Stacked branches with a reviewed-commit ledger, no integration branch (OD-908). **Not handed out** until the owner confirms Copilot's public-code setting is Block. Phase 2 (logging, scheduler, settings, the model, invariant checker, snapshots, generator) written after phase 1 is reviewed.
 - [ ] T-M01-00 (Copilot, build system and CI): authorised 9 Dec 13:08 CT; the owner relays the task. Coordinator reviews the branch before T-M01-01 is authorised.
