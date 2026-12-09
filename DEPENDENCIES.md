@@ -57,6 +57,17 @@ Maintained by the coordinator. **Nothing in this register is legal advice.** The
 | R-05 | LAME | MP3 | LGPL-2.0 | — | **Rejected for now** | prefer platform encoders (D-17) |
 | R-06 | BeatRoot, liblouis, rtf2html, libmei | — | GPL / LGPL / unclear | — | **Rejected** | no equivalent need yet |
 
+## Notes from specification reviews (9 Dec 2026; not yet register rows)
+To be turned into register rows, with the licence file checked for the pinned version, when an implementation task first needs them. None needs the owner unless marked.
+- **HarfBuzz** (SPEC-031): licence is the "Old MIT" text; treat as MIT-family (permissive) [review R15].
+- **Python** (SPEC-906 tooling, build-time only): PSF-2.0, a permissive licence the policy doesn't name yet; classify as permissive, build-time [review R11].
+- **libremidi** (D-15): for MIDI device input and output only; SPEC-013 reads and writes MIDI files with our own code [review R13].
+- **Blend2D** (zlib) and **ThorVG** (MIT), candidate 2D renderers (SPEC-050): permissive, so they need registering, not owner approval [review R14 m19]. The choice of renderer goes with DN-01.
+- **Skia text modules** can bring in ICU: never used or linked without the owner's decision under DN-24 (SPEC-031-R-128) [review R15].
+- **Unicode Character Database** data for bidi and line breaking (SPEC-031): Unicode License v3 (permissive); the choice of bidi and line-breaking libraries is SPEC-031 Q-031-13 `[owner]`.
+- **A Unicode normalisation service** for MusicXML import (SPEC-012 R12 M1): if it needs a new library, that is an owner question.
+- **Test-only tools** to register before use: RapidCheck, minizip, simdjson (review R2b); the property-testing, hashing and ZIP tools named in SPEC-901 and SPEC-906.
+
 ## Sources (checked 1 Dec 2026)
 - VST3 3.8 MIT: Steinberg VST 3 Developer Portal, "VST 3 License".
 - ASIO dual licence: Steinberg press release, 15 Oct 2025.
