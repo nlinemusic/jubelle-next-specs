@@ -84,3 +84,8 @@
 - [x] SPEC-031 v0.1 (Draft): music fonts, SMuFL and text (A-SPEC-031). Review R15 running.
 - [x] R13: SPEC-013 v0.2 **Reviewed (agent)** (9 Majors fixed: compound meters, exact-file swing, shortened notes, grace notes, pickups, transcription time limit, pitch-bend range, round-trip claims, drum tracks). Copied to `specs/approved/`. DN-43 added. Follow-ups for A-XREF-3: SPEC-012 (percussion key table, general "Partial" outcome), SPEC-001 ("imported" tempo-take source; import source and options field), SPEC-021 (recording adopts SPEC-013's transcription engine), SPEC-900 (memory ceiling ~1.3 GB, benchmark rows), SPEC-901 (Appendix A check for the fuzz oracle), DEPENDENCIES (libremidi for device I/O only).
 - [x] SPEC-050 v0.1 (Draft): display list and rendering (A-SPEC-050). Review R14 running.
+
+## 9 Dec 2026
+- Owner asked for a decision brief and for lean use of agents; brief given in chat (recommendations on SPEC-001 review, DN-40..DN-43, Q-12-01). No new agents until the owner answers.
+- [x] R14: SPEC-050 v0.2 **Reviewed (agent)** (9 Majors fixed). Copied to `specs/approved/`. Follow-ups (for a later combined pass): SPEC-031 must agree on seven points (R14 §3); SPEC-901 G3/G4g additions; SPEC-002 tile-cache release; SPEC-900 T-03 split; m19 licence wording (zlib/MIT need registering, not owner approval).
+- [ ] R15 (review of SPEC-031): resumed 9 Dec, running.
