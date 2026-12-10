@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | **Reviewed (agent)** (not yet approved by the owner). Reviewed by R2 and completed by R2b (fresh agents; `reviews/ARCHITECTURE-review-R2.md`); Blocker: none; Major fixes applied |
-| Version | 0.5, 9 Dec 2026 (0.3: 4 Dec 2026; 0.4: 5 Dec 2026) |
+| Version | 0.6, 10 Dec 2026 (0.3: 4 Dec 2026; 0.4: 5 Dec 2026; 0.5: 9 Dec 2026) |
 | Authoring session | A2 (`sessions/2026-12-01-A2-architecture-roadmap.prompt.md`), ENV-A |
 | Related | `architecture/ARCHITECTURE.md` (ARCH-001; budgets in §9.2), `ROADMAP.md`; to be refined into SPEC-900 (performance) and SPEC-901 (testing) |
 | Inputs | BR §8 (benchmarks, equivalence, corpus, regression suite); FB §M, §R (performance plan), §U (never weaken tests), §V (hands-on checklist); CR test obligations; BBH test material |
@@ -58,7 +58,7 @@ Each benchmark has an ID, a document set (§2), a procedure, a metric and an out
 | B-EDIT-2 | Reflowing edit | ORCH-40×300 | insert one bar at bar 10 | visible repaint; complete relayout |
 | B-EDIT-3 | Bulk edit | ORCH-40×300 | select all, add staccato to every eighth (Find and Select) | completion time |
 | B-UNDO | Undo and redo | after B-EDIT-1..3 | undo, then redo, each step | input → repaint |
-| B-LAYOUT | Engraving and layout | all sets | relayout everything (style change: staff size +5%) | time to all pages laid out; pages produced (E3) |
+| B-LAYOUT | Engraving and layout | all sets | relayout everything (style change: staff size +5%; in Jubelle Next the layout caches are cleared first, font caches kept warm, so that the run is a full layout: SPEC-900 B-LAYOUT, SPEC-032 C-032-08; *0.6, R24*) | time to all pages laid out; pages produced (E3) |
 | B-PARTS | Part switching | BB-18×200 | open each part view in turn | time to first page of each part |
 | B-RENDER-1 | Rendering (screen) | ORCH-40×300 | scripted scroll through all pages at 100% and 200% zoom; zoom steps | frame times p50/p95/p99; dropped frames |
 | B-RENDER-2 | PDF export | all sets | export the full score (and all parts for BB) to PDF | wall time; page count; PDF validates |
@@ -299,3 +299,4 @@ Delivered with every test build, in plain language, with no developer commands (
 | 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified; status set to "Reviewed (agent)" (no Blocker). §5 checklist format brought to the owner's format (FB §AL, §AI) and its example time aligned with the 0.8 s budget (m-33); §1.4 example numbers marked as illustrative (m-34). |
 | 0.4 | 5 Dec 2026 | Consistency revision, session A-XREF-1 (fresh agent) | Changes requested by SPEC-900 review R8 §3.3 item 6 and SPEC-901 review R7 m17, nothing else: §2.3 keeps ORCH-40×300 at ~150 k events and adds SPEC-900's documents (RD-1, BB-18×300, BB-18×2000, SQ-4×64, PAGES-1000, STRESS-100×1000, PLUG-18) with a note on aliases and the withdrawn ORCH-40×300-H; §1.3 B-NOTE metric is processing latency (SPEC-900-R-33); §3.7: the 5% per-change rule is on instruction counts (SPEC-900-R-77), and a nightly 10% wall-clock rule with confirmation and a 10% cumulative rule are added (SPEC-900-R-81, R-82). No budget or threshold loosened. Status stays **Reviewed (agent)**: all changes are confined to the cross-reference items assigned to A-XREF-1. |
 | 0.5 | 9 Dec 2026 | Combined re-review R16 (fresh agent; OD-904; `reviews/CONSISTENCY-review-R16.md`) | Follow-up only: §4 item 3 requires the scan to report "no match" (SPEC-906-R-97), not "no unreviewed match" (SPEC-906 review R11 m3). Status stays **Reviewed (agent)**. |
+| 0.6 | 10 Dec 2026 | Review R24, combined engraving consistency pass (fresh agent; `reviews/CONSISTENCY-review-R24.md`) | Follow-up only: B-LAYOUT clears Jubelle Next's layout caches before the style change (SPEC-032 C-032-08, as SPEC-900 v0.6). |
