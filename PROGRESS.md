@@ -102,3 +102,8 @@
 - [x] SPEC-032 v0.2 (layout pipeline, caching, incremental layout) **Reviewed (agent)** after R19. Copied to `specs/approved/`. Owner questions Q-032-01..03 open with defaults. Follow-ups for other specs: review R19 §5.
 - [x] SPEC-040 v0.2 (spelling and courtesy accidentals) **Reviewed (agent)** after R20. Copied to `specs/approved/`. Owner questions Q-040-01..05 open (Q-040-01, courtesy accidentals on/off for new scores, is the main one; default off as tested). Follow-ups: review R20 §4 (SPEC-030's courtesy-default table row, SPEC-021, SPEC-032, SPEC-012, SPEC-013, SPEC-901).
 - [x] SPEC-033 v0.2 (notes, chords, rhythm shaping) **Reviewed (agent)** after R21. Copied to `specs/approved/`. Owner questions Q-033-01..04 (beaming and voice house-style choices) open with defaults. Follow-ups: review R21 §4 (SPEC-032 S1 row, SPEC-030 tie wording, SPEC-035, SPEC-012 stemless override, SPEC-036).
+
+## 10 Dec 2026
+- Owner: "Just continue without Copilot" (OD-910). Implementation now by fresh Claude implementation agents, each in its own git worktree, with `jubelle-next/tasks/LAUNCH-PREAMBLE.md` + the task file as its complete instructions.
+- [ ] T-M01-00 (build system, CI, test harness): fresh implementation agent started 10 Dec in worktree `/home/claude/jn-t00`, branch `impl/m01-t00-build` from `main` 9058526. Coordinator reviews before T-M01-01..05 are authorised.
+- [ ] R22 (review of SPEC-034): running. Then SPEC-035 (vertical and page layout), the last M06 engraving spec.
