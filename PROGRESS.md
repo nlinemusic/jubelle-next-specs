@@ -107,4 +107,4 @@
 - Owner: "Just continue without Copilot" (OD-910). Implementation now by fresh Claude implementation agents, each in its own git worktree, with `jubelle-next/tasks/LAUNCH-PREAMBLE.md` + the task file as its complete instructions.
 - [ ] T-M01-00 (build system, CI, test harness): fresh implementation agent started 10 Dec in worktree `/home/claude/jn-t00`, branch `impl/m01-t00-build` from `main` 9058526. Coordinator reviews before T-M01-01..05 are authorised.
 - [x] SPEC-034 v0.2 (horizontal spacing, line breaking) **Reviewed (agent)** after R22. Copied to `specs/approved/`. Owner questions Q-034-01..04 open (Q-034-01's default differs from the old Jubelle). Proposed SPEC-001 clarifications P-034-01..03 join the SPEC-001 v0.5 list.
-- [ ] SPEC-035 (vertical and page layout): started.
+- [x] SPEC-035 v0.2 (vertical and page layout) **Reviewed (agent)** after R23. Copied to `specs/approved/`. Owner questions Q-035-01..05. **All six M06 engraving specifications (030, 032, 033, 034, 035, 040) are now Reviewed (agent).** Their cross-spec follow-ups (reviews R18–R23) are queued for one combined pass.
