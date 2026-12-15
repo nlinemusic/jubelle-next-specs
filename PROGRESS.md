@@ -125,3 +125,4 @@
 - [x] R27 (fresh ENV-A agent): independent rigor assessment of SPEC-906 v0.4 (`reviews/SPEC-906-v0.4-rigor-assessment-R27.md`). Verdict: Yes, with conditions. Seven conditions before approval (C1 to C7), four before the first real scan (D1 to D4). No specification edited; SPEC-906 v0.4 stays unapproved.
 - [x] Isolated scan setup guide and the changes a mandatory scan per batch needs: written for the owner (project doc); no change made.
 - [ ] T-M01-06b relaunched (fresh ENV-I agent, same clone) after OD-915; running.
+- [x] OD-916 (owner, 15 Dec ~15:25 CT): Astra (GPT) authorised for ONE parallel task, T-M01-07a (SPEC-002 logging) on `impl/m01-t07a-runtime-log`. Task file, ledger rows and branch prepared (branch head 5eb777f). Handoff package in `handoff/astra/`. Astra not yet started; no scan run; SPEC-906 v0.4 still unapproved.
