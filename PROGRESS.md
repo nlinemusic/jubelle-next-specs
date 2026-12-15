@@ -119,3 +119,9 @@
 ## 12 Dec 2026
 - OD-912: SPEC-001 v0.5 approved with defaults; option (b) for the scanner.
 - A-XREF-3 (fresh agent): owner answers Q-27..Q-32 recorded in SPEC-001 (status Approved (owner), OD-912); consistency edits: SPEC-010 0.6, SPEC-012 0.5, SPEC-013 0.5, SPEC-020 0.7, SPEC-021 0.8, SPEC-030 0.4, SPEC-035 0.4 (statuses unchanged). Open: R25 m5, m9 and one Q-27 follow-up (an older range enclosing a new one), plus `[confirm]`s for MusicXML bend encoding, frame default height on load, SPEC-021 command definitions. Bookkeeping left: SPEC-031 X-031-02/03, SPEC-034 P-034-01..03, SPEC-040 P-040-01 can be marked applied at their next revision. `specs/approved/` in jubelle-next not yet updated: waits for the owner's go-ahead after the change summary.
+
+## 15 Dec 2026 (coordinator session 2, continued; OD-915)
+- [x] Owner decisions of 14:54 CT recorded as OD-915 (no implementation outside authorised M01 work; mandatory scan before every integration batch; SPEC-906 v0.4 not approved; isolation guide requested).
+- [x] R27 (fresh ENV-A agent): independent rigor assessment of SPEC-906 v0.4 (`reviews/SPEC-906-v0.4-rigor-assessment-R27.md`). Verdict: Yes, with conditions. Seven conditions before approval (C1 to C7), four before the first real scan (D1 to D4). No specification edited; SPEC-906 v0.4 stays unapproved.
+- [x] Isolated scan setup guide and the changes a mandatory scan per batch needs: written for the owner (project doc); no change made.
+- [ ] T-M01-06b relaunched (fresh ENV-I agent, same clone) after OD-915; running.
