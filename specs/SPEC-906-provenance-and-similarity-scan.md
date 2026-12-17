@@ -4,7 +4,7 @@
 |---|---|
 | ID | SPEC-906 |
 | Title | Provenance records and the similarity scan: per-unit provenance records in the implementation repository, the session ledger, approved-specification pins and their SHA-256 check, the CI provenance checks, specification-level provenance, and the similarity scan of our code against GPL notation code in an isolated verification environment (scope, reporting, operators, thresholds, triage, remediation, schedule, self-test), with the candidate scanning techniques and tools |
-| Status | **Draft (v0.5), not owner-approved** (0.5 revision meeting the conditions C1 to C7 of rigor assessment R27, `reviews/SPEC-906-v0.4-rigor-assessment-R27.md`, and closing review R26's M1 and M2; awaiting independent review, then owner approval. Version 0.4 was Reviewed (agent) by R26 and was never approved, OD-914, OD-915) |
+| Status | **Approved (owner), 17 Dec 2026, OD-920** (v0.5, with the proposed defaults for Q-906-15 to Q-906-20; Q-906-20 not applied) |
 | Version | 0.5 |
 | Date | 5 Dec 2026 (0.1); 6 Dec 2026 (0.2, after review R11); 9 Dec 2026 (0.3, combined re-review R16); 13 Dec 2026 (0.4, revision under OD-913); 17 Dec 2026 (0.5, R27 conditions) |
 | Authoring session | A-SPEC-906 (`sessions/2026-12-05-A-SPEC-906-provenance-similarity-scan.prompt.md`), fresh specification agent, environment ENV-A; revision 0.4 by A-906v04 (`sessions/2026-12-13-A-SPEC-906-v0.4-and-SPEC-001-answers.prompt.md`), fresh specification agent, ENV-A; revision 0.5 by A-906v05 (`sessions/2026-12-17-A-906v05-draft.prompt.md`), fresh specification agent, ENV-A |
