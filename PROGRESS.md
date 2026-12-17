@@ -126,3 +126,4 @@
 - [x] Isolated scan setup guide and the changes a mandatory scan per batch needs: written for the owner (project doc); no change made.
 - [ ] T-M01-06b relaunched (fresh ENV-I agent, same clone) after OD-915; running.
 - [x] OD-916 (owner, 15 Dec ~15:25 CT): Astra (GPT) authorised for ONE parallel task, T-M01-07a (SPEC-002 logging) on `impl/m01-t07a-runtime-log`. Task file, ledger rows and branch prepared (branch head 5eb777f). Handoff package in `handoff/astra/`. Astra not yet started; no scan run; SPEC-906 v0.4 still unapproved.
+- [x] 17 Dec: A-906v05 (fresh ENV-A agent): SPEC-906 v0.5 drafted (R27 C1 to C7 met in text; D1 to D4 as R-145; R26 M1, M2 closed; new R-142 to R-145, T-906-28 to T-906-30, Q-906-15 to Q-906-20). Status Draft (v0.5), not owner-approved; independent review next.
