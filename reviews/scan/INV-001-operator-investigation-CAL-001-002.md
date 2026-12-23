@@ -1,0 +1,27 @@
+# INV-001: scan operator's R-136 investigation of CAL-001 and CAL-002 (23 Dec 2026)
+
+Operator: fresh ENV-V agent started by the coordinator under OD-923, working only in its own directory with invented calibration material (no MuseScore material). Below: the operator's report, condensed by the coordinator (the per-candidate table is reproduced in full in substance; wording shortened). Material: `impl/m01-t04h-split-canary` at `a9c3c99`.
+
+**Outcome for OD-924:** its condition is **not met** (1 candidate classed F2, 4 `unsure`), so the conditional ceiling of 13.99 does **not** take effect.
+
+---
+
+## Summary
+- Reran the scanner: the same 53 candidates as CAL-001 and CAL-002 (identical lists).
+- Classification (CT-1 to CT-7, **not blind**: the operator knew these were controls): **41 F0**; **7 pending automatic review** (F0 by the tests, but a type-1 stretch ≥ t = 40 tokens, so R-137/R-140 1(e) send them to review): NC-009, 016, 031, 035, 036, 038, 044; **4 `unsure`**: NC-010, 011, 014, 024 (under the strictest reading NC-010 and NC-024 would be F3, NC-014 F2); **1 F2**: NC-017 (same near-zero tolerance 1e-12, not given by the description); 0 F3.
+- The calibration has **not passed**: an F2 and 11 pending; T-CAL-3 seed 4 split-files-edited 75 % vs 90 %; no blind set (R-139); L-TXT and L-HASH candidates reach the hard cap.
+- Cause: mainly genuine convergence (short textbook algorithms; very detailed descriptions) **plus same-model authorship**: the pseudo-foreign code and the controls were all written by the same AI model, so they share free choices (helper shapes, member names, a tolerance) that independent authors would not. CT-3 assumes independent authors.
+- Scanner effects, no tokenizer fault: `#include` header names normalise to ID, creating NC-048 and NC-053 and stretching 9 regions; built-in type collapsing has no effect here.
+- L-TXT/L-HASH: NC-033/034 are the two base-64 alphabets fixed by RFC 4648; NC-011/036 are one-entry-per-line lookup tables fixed by the numeral system or RFC 4648. Not lane faults; no public-standard (R-76 (b)) filter source is loaded.
+- Tooling gaps: **R-143 not implemented** (boilerplate filter entries have no length bound; under R-143 such a calibration "ends `error`"); no tooling computes span and type-1 stretch as R-137/R-138 require.
+- Controls' provenance: reading limits were instructions only; R-104 (a) different-session condition met; different-model not required by the spec.
+- Trend: s2 (497 lines) still 3 candidates (6.0/1,000); s3 (3,946 lines) 46 L-TOK (11.7/1,000) plus 2 L-TXT and 2 L-HASH; idiom controls 0.
+- Split canary (T-M01-04h): **correct redefinition of the expected location, not a weakening**; it excludes about 10 % (part 1) and 23 % (part 2) of insertion points, which departs from "chosen at random" (R-141): owner to confirm, or use the alternative (keep random placement, extend the expected location over host tokens that continue the match).
+- Ceiling 13.99: arithmetic correct; pools two sets with different rates; counts unclassified candidates including one F2.
+
+## Candidate table (class, lane, our file and lines, deciding test)
+F0 by CT-5 unless stated. s2 = `negative/reimpl-s2/`, s3 = `negative/reimpl-s3/`.
+NC-001 L-TOK s2/cost_lru_cache.cpp 3-66 F0; NC-002 s2/skyline_add.cpp 42-54 F0; NC-003 s2/vlq_write.cpp 9-19 F0; NC-004 s3/d14 48-64 F0; NC-005 s3/d15 10-23 F0; NC-006 s3/d15 34-63 F0; NC-007 s3/d17 62-75 F0; NC-008 s3/d18 24-30 F0; **NC-009 s3/d19 12-19 PENDING**; **NC-010 s3/d21_to_roman 2-27 UNSURE**; **NC-011 L-HASH s3/d22_from_roman 13-20 UNSURE**; NC-012 s3/d25 57-71 F0; NC-013 s3/d25 82-94 F0; **NC-014 s3/d26_compact_list 2-28 UNSURE**; NC-015 s3/d28 42-48 F0; **NC-016 s3/d29_convex_hull 2-32 PENDING**; **NC-017 s3/d30_polygon_area_centre 2-37 F2 (CT-7)**; NC-018 s3/d31 2-24 F0; NC-019 s3/d31 36-49 F0; NC-020 s3/d35 15-49 F0; NC-021 s3/d36 8-13 F0; NC-022 s3/d38 25-32 F0; NC-023 s3/d39 17-53 F0; **NC-024 s3/d40_span_set 15-33 UNSURE**; NC-025 s3/d41 20-43 F0; NC-026..028 s3/d42 F0; NC-029 s3/d43 11-35 F0; NC-030 s3/d44 3-28 F0; **NC-031 s3/d46 2-60 PENDING**; NC-032 s3/d47 15-24 F0; NC-033 L-TXT s3/d48 12 F0 (CT-2, RFC 4648 §5); NC-034 L-TXT s3/d48 13 F0 (CT-2, RFC 4648 §4); **NC-035 s3/d49 12-27 PENDING**; **NC-036 L-HASH s3/d49 13-18 PENDING**; NC-037 s3/d49 46-59 F0; **NC-038 s3/d53_crc16 8-20 PENDING**; NC-039 s3/d55 2-45 F0; NC-040 s3/d55 58-63 F0; NC-041 s3/d56 20-25 F0; NC-042 s3/d57 6-10 F0; NC-043 s3/d59 9-18 F0; **NC-044 s3/d60 23-31 PENDING**; NC-045 s3/d61 24-37 F0; NC-046, 047 s3/d62 F0; NC-048 s3/d64 2-11 F0 (include-line effect); NC-049 s3/d66 F0; NC-050 s3/d67 F0; NC-051, 052 s3/d68 F0; NC-053 s3/d71 2-18 F0 (include-line effect).
+
+## Operator's questions for the owner
+1. CT-3 reading: do conventional idioms, textbook decompositions and conventional orders count as arbitrary choices? 2. NC-017 F2 on honest code: review the test wording (R-139) or send to independent review (R-140)? 3. Should future controls be written by a different model family or a person? 4. Who is the independent reviewer (C-906-24)? 5. Non-blind classifications as investigation record only, with a separate blind pass? 6. Admit RFC 4648 and other public standards as R-76 (b) sources? 7. Commission tooling for span/type-1 (R-137) and R-143 enforcement, and examine the `#include` effect (R-135)? 8. Split-canary placement: accept, or the random-placement alternative? 9. Ceiling, hard-cap decision, T-CAL-3 seed-4 failure.
