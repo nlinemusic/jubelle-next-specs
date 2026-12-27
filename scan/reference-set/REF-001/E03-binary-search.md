@@ -1,0 +1,32 @@
+# REF-001 / E03: Binary search and its conventions
+
+## Summary
+Binary search finds a key, or the place where it would go, in a sequence already sorted by the same order. It keeps an interval of candidate positions, compares the key with the element in the middle of the interval, and discards the half that cannot contain the answer, until the interval is empty or a single position. Variants differ in what they return: any matching position, the first position whose element is not less than the key (**lower bound**), the first position whose element is greater than the key (**upper bound**), or both (**equal range**).
+
+## Defining operations (X2)
+- **E03-D1** An interval of candidate positions on a sorted sequence; computing a middle position inside it; one comparison (or a three-way comparison) of the key with the middle element; replacing the interval with the half that can still hold the answer; stopping when the interval is empty or a single position. Knuth §6.2.1 (Algorithm B); CLRS Exercise 2.3-5; Bentley Column 4.
+- **E03-D2** The comparison must precede the choice of half (order dependency); the midpoint must lie inside the current interval.
+
+## Established conventions (X3)
+- **E03-C1** In C++, a range given as first and one-past-last (half-open, `[first, last)`), as the standard library does; see E29. ISO/IEC 14882 [iterator.requirements.general], [alg.binary.search].
+- **E03-C2** In C++, the meanings of `lower_bound`, `upper_bound`, `equal_range` and `binary_search` are those of [alg.binary.search]; calling them is X1. Code that reimplements one of them, under the standard name, has the meaning fixed but every other choice (E03-O) still counted.
+- **E03-C3** Computing the midpoint as `low + (high - low) / 2` (or an equivalent unsigned shift) to avoid overflow is an established form for this purpose (Bloch 2006). The alternative `(low + high) / 2` is a different choice; if both sides use the same one of the two, this item excludes only the overflow-safe form, never the surrounding loop.
+
+## Optional choices (always counted)
+- **E03-O1** Names (`lo`, `hi`, `mid`, `first`, `count`, `step`, `findIndex`, `search`).
+- **E03-O2** Interval convention when not tied to the C++ standard library: inclusive upper bound (`[lo, hi]`, as Knuth and CLRS show), half-open (`[lo, hi)`), or position plus count (`first`, `count`, `step`). The inclusive form appearing in a textbook does not make it defining.
+- **E03-O3** Which variant is computed (any match, lower bound, upper bound, last not greater, insertion point) when the quoted text does not say.
+- **E03-O4** Failure result: −1, the insertion point, `-(insertion point) - 1`, `last`, an empty optional, a bool with an out parameter, an exception.
+- **E03-O5** Returning a pair, a struct, or an index; helper decomposition (a `bound` helper shared by two public functions).
+- **E03-O6** Two-way versus three-way comparison per step; early exit on equality.
+- **E03-O7** Loop condition form (`lo < hi`, `lo <= hi`, `count > 0`), and recursive versus iterative form.
+- **E03-O8** Comparator parameter, projection, and tolerance for floating-point keys (any tolerance value is a counted literal).
+- **E03-O9** Linear fallback for short ranges and its cutoff value; interpolation search; exponential (galloping) search front-end.
+- **E03-O10** Handling of empty input, unsorted input, duplicates beyond what the variant implies.
+
+## Citations
+- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., Addison-Wesley, 1998, §6.2.1 (searching an ordered table; Algorithm B, binary search). [verify citation]
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, Exercise 2.3-5 (binary search). [verify citation]
+- J. Bentley, *Programming Pearls*, 2nd ed., Addison-Wesley, 2000, Column 4 (writing correct programs: binary search) and Column 9 (code tuning: binary search). [verify citation]
+- J. Bloch, "Extra, Extra – Read All About It: Nearly All Binary Searches and Mergesorts are Broken", Google Research blog, 2 June 2006. https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/ [verify citation]
+- ISO/IEC 14882:2020, [alg.binary.search] and [iterator.requirements.general]. https://eel.is/c++draft/alg.binary.search

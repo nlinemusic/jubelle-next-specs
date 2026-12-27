@@ -1,0 +1,22 @@
+# REF-001 / E23: Roman numerals
+
+## Summary
+In the usual modern form, a whole number from 1 to 3999 is written with the letters I, V, X, L, C, D and M (1, 5, 10, 50, 100, 500, 1000), using subtractive pairs IV, IX, XL, XC, CD and CM for 4, 9, 40, 90, 400 and 900, and no letter repeated more than three times in a row. Conversion to Roman takes, greedily from the largest, as many of each value (including the six subtractive pairs) as fit. Conversion from Roman adds each letter's value, subtracting it instead when a larger value follows.
+
+## Defining operations and established convention
+- **E23-D1 (X3, convention):** the seven letters and their values, the six subtractive pairs and the maximum of three repeats, in the modern standard form. Chicago Manual of Style; Unicode §22.3 for the letters' values in Number Forms.
+- **E23-D2 (X2):** to Roman: a greedy pass over the thirteen values from largest to smallest, appending the symbol while the remaining number is at least the value. From Roman: a pass comparing each letter's value with the next letter's.
+- **E23-D3** The range 1 to 3999 follows from the standard form (no symbol above M, at most three M) and is X3 only when the quoted text asks for standard Roman numerals; any other limit, or rejection codes, is counted (SPEC-906's own example: the bound given by the text is X1; the code returned on rejection is counted).
+
+## Optional choices (always counted)
+- **E23-O1** Table layout: two parallel arrays, an array of pairs, per-digit tables (units, tens, hundreds, thousands strings), a switch; the table's name; whether subtractive pairs are in the table or computed.
+- **E23-O2** Upper versus lower case output; use of Unicode Roman numeral characters (U+2160 block).
+- **E23-O3** Error policy for zero, negatives, values above the limit, invalid letters, non-canonical input (IIII, IC, VX); accepting or rejecting non-canonical forms when parsing.
+- **E23-O4** Parsing method (right-to-left accumulate, lookahead, pair-table match) beyond D2; validation by re-encoding and comparing.
+- **E23-O5** Names (`toRoman`, `romanNumeral`, `kValues`, `kSymbols`), return type, helper boundaries.
+- **E23-O6** Extensions (vinculum for thousands, apostrophus) and their representation.
+
+## Citations
+- *The Chicago Manual of Style*, 17th ed., University of Chicago Press, 2017, §9.66 (Roman numerals; table of Roman and Arabic numerals). [verify citation]
+- The Unicode Consortium, *The Unicode Standard, Version 15.1.0*, 2023, ch. 22 "Symbols", §22.3 "Number Forms" (Roman numerals U+2160–U+2188). https://www.unicode.org/versions/Unicode15.1.0/ [verify citation]
+- D. E. Knuth, *The Art of Computer Programming*, vol. 2, 3rd ed., 1997, §4.1 (positional number systems; history, contrasting non-positional Roman numerals). [verify citation]
