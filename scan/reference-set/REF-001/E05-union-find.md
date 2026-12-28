@@ -4,8 +4,8 @@
 A structure that keeps a partition of elements into disjoint sets and answers which set an element belongs to. Each set is a tree of parent links whose root is the set's representative. **Find** follows parent links to the root; **union** links the root of one tree under the root of the other. Two heuristics keep trees shallow: **union by rank** (or by size), which hangs the smaller tree under the larger, and **path compression** (or path halving or splitting), which shortens the path walked by a find.
 
 ## Defining operations (X2)
-- **E05-D1** A parent link per element, initialised so that every element is its own root (make-set).
-- **E05-D2** Find: follow parent links until reaching an element that is its own parent.
+- **E05-D1** A parent link per element, initialised so that every element is the root of its own one-element tree (make-set). How a root is marked is E05-O7 *(narrowed by R-REFSET-001)*.
+- **E05-D2** Find: follow parent links until reaching a root.
 - **E05-D3** Union: find both roots; if they differ, make one root the parent of the other.
 - **E05-D4 Only where the quoted text names the heuristic or asks for near-constant amortised time:** union by rank or by size (a rank or size per root, comparison of the two, increment of rank on equal ranks or addition of sizes); path compression (re-pointing visited elements to the root). CLRS §21.3; Tarjan 1975.
 
@@ -16,6 +16,7 @@ A structure that keeps a partition of elements into disjoint sets and answers wh
 - **E05-O4** Storage layout: separate arrays, array of structs, negative sizes stored in the parent slot, map-based for non-integer keys.
 - **E05-O5** Growth policy (fixed size, add-element operation), set counting, bounds checking and error policy.
 - **E05-O6** Helper boundaries (a `connected`/`same` query, a `count` member).
+- **E05-O7** *(added by R-REFSET-001)* How a root is marked and initialised: the element as its own parent (as CLRS and Sedgewick–Wayne show), a sentinel such as −1, or a negative size; the marker value is a counted literal.
 
 ## Citations
 - T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 21 (§21.1 operations, §21.3 disjoint-set forests: union by rank and path compression). [verify citation]

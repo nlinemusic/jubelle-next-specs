@@ -5,8 +5,8 @@ In the usual modern form, a whole number from 1 to 3999 is written with the lett
 
 ## Defining operations and established convention
 - **E23-D1 (X3, convention):** the seven letters and their values, the six subtractive pairs and the maximum of three repeats, in the modern standard form. Chicago Manual of Style; Unicode §22.3 for the letters' values in Number Forms.
-- **E23-D2 (X2):** to Roman: a greedy pass over the thirteen values from largest to smallest, appending the symbol while the remaining number is at least the value. From Roman: a pass comparing each letter's value with the next letter's.
-- **E23-D3** The range 1 to 3999 follows from the standard form (no symbol above M, at most three M) and is X3 only when the quoted text asks for standard Roman numerals; any other limit, or rejection codes, is counted (SPEC-906's own example: the bound given by the text is X1; the code returned on rejection is counted).
+- **E23-D2 (X2):** to Roman: a greedy pass over the values from largest to smallest, appending the symbol while the remaining number is at least the value (which values are tabulated, for example whether the six subtractive pairs are table entries, is E23-O1 *(narrowed by R-REFSET-001)*). From Roman: a pass comparing each letter's value with the next letter's.
+- *(E23-D3 moved to E23-O7 by R-REFSET-001.)*
 
 ## Optional choices (always counted)
 - **E23-O1** Table layout: two parallel arrays, an array of pairs, per-digit tables (units, tens, hundreds, thousands strings), a switch; the table's name; whether subtractive pairs are in the table or computed.
@@ -15,6 +15,7 @@ In the usual modern form, a whole number from 1 to 3999 is written with the lett
 - **E23-O4** Parsing method (right-to-left accumulate, lookahead, pair-table match) beyond D2; validation by re-encoding and comparing.
 - **E23-O5** Names (`toRoman`, `romanNumeral`, `kValues`, `kSymbols`), return type, helper boundaries.
 - **E23-O6** Extensions (vinculum for thousands, apostrophus) and their representation.
+- **E23-O7** *(was E23-D3; moved by R-REFSET-001)* The accepted range and its limit value (for example 3999). No cited free source states the limit as a value, and the conventional source is paid-only; the limit is excluded only under X1 when the quoted text gives it (SPEC-906's own example), and the code or mechanism used on rejection is always counted.
 
 ## Citations
 - *The Chicago Manual of Style*, 17th ed., University of Chicago Press, 2017, §9.66 (Roman numerals; table of Roman and Arabic numerals). [verify citation]

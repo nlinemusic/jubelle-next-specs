@@ -4,8 +4,8 @@
 In C++ a resource (memory, a file, a lock, a handle) is tied to an object's lifetime: the constructor acquires it and the destructor releases it, so release happens on every exit path, including exceptions. Standard handles (`std::unique_ptr`, `std::shared_ptr`, `std::lock_guard`, `std::scoped_lock`, `std::fstream`, containers) do this already; a class that owns resources only through such members needs no user-written copy, move or destructor ("rule of zero"); a class that writes one of them usually writes or deletes all five.
 
 ## Established conventions (X3) and standard requirements (X1)
-- **E31-C1 (X3):** acquisition in a constructor and release in the destructor; using a standard handle for an owned resource; deleting copy operations of a unique owner. Core Guidelines R.1, E.6, C.20, C.21; Stroustrup §13.3.
-- **E31-C2 (X1):** the signatures of special member functions as the language fixes them (`T(const T&)`, `T(T&&) noexcept`, `T& operator=(const T&)`, `~T()`), and the members a standard facility requires (for example `lock`/`unlock` for `std::lock_guard`).
+- **E31-C1 (X3):** acquisition in a constructor and release in the destructor. Core Guidelines R.1, E.6; Stroustrup §13.3. *(Narrowed by R-REFSET-001: "using a standard handle" is E31-O2 and "deleting copy operations of a unique owner" is E31-O5, because C.21 requires defining or deleting all five but leaves which; both were also listed as optional, a contradiction.)*
+- **E31-C2 (X1):** the signatures of special member functions as the language fixes them (`T(const T&)`, `T(T&&)`, `T& operator=(const T&)`, `T& operator=(T&&)`, `~T()`); `noexcept` on any of them is not fixed by the language and is counted (E31-O5) *(narrowed by R-REFSET-001)*, and the members a standard facility requires (for example `lock`/`unlock` for `std::lock_guard`).
 
 ## Optional choices (always counted)
 - **E31-O1** Names of the handle class, its members and its helper functions (`release`, `reset`, `get`, `close`, `Guard`, `ScopeExit`).

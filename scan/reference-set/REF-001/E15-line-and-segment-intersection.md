@@ -5,7 +5,7 @@ Two segments intersect if and only if each segment's end points lie on opposite 
 
 ## Defining operations (X2)
 - **E15-D1 Segment test:** the four orientation tests (each segment's ends against the other's line), the straddle condition (opposite signs on both), and the collinear-endpoint case resolved by an on-segment (bounding-box) test. CLRS §33.1; O'Rourke §1.5 and §7.2.
-- **E15-D2 Intersection point:** the parametric form, the denominator as the cross product of the directions, the parameters as cross products of the offset between start points with each direction divided by the denominator, and the point as start plus parameter times direction. For segments, testing both parameters against [0, 1]. Computing the parameters needs the denominator (order dependency).
+- **E15-D2 Intersection point:** the parametric form, the denominator as the cross product of the directions, the parameters as cross products of the offset between start points with each direction divided by the denominator, and the point as start plus parameter times direction. For segments, testing both parameters against the unit interval; whether its end points are included is E15-O1 *(narrowed by R-REFSET-001)*. Computing the parameters needs the denominator (order dependency).
 - **E15-D3** A zero denominator signals parallel lines; whether parallel-collinear overlap is reported is a counted choice (E15-O2) unless the quoted text says.
 
 ## Optional choices (always counted)

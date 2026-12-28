@@ -6,7 +6,7 @@ Choose a point certain to be on the hull (for example the one with least y, then
 ## Defining operations (X2)
 - **E11-D1** An anchor point that is an extreme point of the set (lowest, with a tie rule).
 - **E11-D2** Sorting the other points by polar angle about the anchor (comparison by the orientation test is the usual equivalent of comparing angles). The scan needs this order (order dependency).
-- **E11-D3** The stack scan with the left-turn test, popping while the turn is not strictly left, then pushing.
+- **E11-D3** The stack scan with the left-turn test, popping while the turn is not left, then pushing. Whether a collinear turn pops (strict or non-strict comparison) is E11-O3 *(narrowed by R-REFSET-001)*.
 
 ## Optional choices (always counted)
 - **E11-O1** Anchor rule details (lowest y then lowest x, or lowest x then lowest y, or rightmost lowest as O'Rourke §3.5 shows) and the tie rule.

@@ -9,8 +9,8 @@ Binary search finds a key, or the place where it would go, in a sequence already
 
 ## Established conventions (X3)
 - **E03-C1** In C++, a range given as first and one-past-last (half-open, `[first, last)`), as the standard library does; see E29. ISO/IEC 14882 [iterator.requirements.general], [alg.binary.search].
-- **E03-C2** In C++, the meanings of `lower_bound`, `upper_bound`, `equal_range` and `binary_search` are those of [alg.binary.search]; calling them is X1. Code that reimplements one of them, under the standard name, has the meaning fixed but every other choice (E03-O) still counted.
-- **E03-C3** Computing the midpoint as `low + (high - low) / 2` (or an equivalent unsigned shift) to avoid overflow is an established form for this purpose (Bloch 2006). The alternative `(low + high) / 2` is a different choice; if both sides use the same one of the two, this item excludes only the overflow-safe form, never the surrounding loop.
+- **E03-C2** In C++, the meanings of `lower_bound`, `upper_bound`, `equal_range` and `binary_search` are those of [alg.binary.search]; calling them is X1. Code that reimplements one of them, under the standard name, has the meaning fixed but every other choice (E03-O) still counted; the name of the reimplementing function is the code's own choice, not required by the standard, and is counted under E03-O1 *(narrowed by R-REFSET-001)*.
+- *(E03-C3 moved to E03-O11 by R-REFSET-001.)*
 
 ## Optional choices (always counted)
 - **E03-O1** Names (`lo`, `hi`, `mid`, `first`, `count`, `step`, `findIndex`, `search`).
@@ -23,6 +23,7 @@ Binary search finds a key, or the place where it would go, in a sequence already
 - **E03-O8** Comparator parameter, projection, and tolerance for floating-point keys (any tolerance value is a counted literal).
 - **E03-O9** Linear fallback for short ranges and its cutoff value; interpolation search; exponential (galloping) search front-end.
 - **E03-O10** Handling of empty input, unsorted input, duplicates beyond what the variant implies.
+- **E03-O11** *(was E03-C3; moved by R-REFSET-001)* The midpoint expression: `low + (high - low) / 2`, an unsigned shift of the sum, `(low + high) / 2`, or a step-halving form. Bloch 2006 recommends overflow-safe forms as a fix and offers more than one, so the source leaves the expression open; computing some midpoint inside the interval is E03-D1, the expression chosen is counted.
 
 ## Citations
 - D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., Addison-Wesley, 1998, §6.2.1 (searching an ordered table; Algorithm B, binary search). [verify citation]

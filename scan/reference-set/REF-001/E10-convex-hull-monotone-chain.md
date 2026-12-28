@@ -5,7 +5,7 @@ Sort the points by x, breaking ties by y. Build one chain by scanning the sorted
 
 ## Defining operations (X2)
 - **E10-D1** Lexicographic sort of the points by (x, y) before building chains (each chain needs sorted order: order dependency). Andrew 1979; de Berg et al. §1.1.
-- **E10-D2** For each chain: a stack scan that pops while the turn test (E12) of the last two kept points and the new point is not a strict turn in the chain's direction, then pushes the point.
+- **E10-D2** For each chain: a stack scan that pops while the turn test (E12) of the last two kept points and the new point fails to turn in the chain's direction, then pushes the point. Whether the failing test is strict or not (collinear points kept or dropped) is E10-O2 *(narrowed by R-REFSET-001)*.
 - **E10-D3** Two chains, one from the forward scan and one from the reverse scan, joined at the extreme points with duplicates of the end points removed.
 
 ## Optional choices (always counted)

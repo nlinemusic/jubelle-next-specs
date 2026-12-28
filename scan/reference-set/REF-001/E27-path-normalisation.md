@@ -6,7 +6,7 @@ Normalising a path removes redundant parts without consulting the file system: r
 ## Defining operations and standard-fixed content
 - **E27-D1 (X1, URI paths):** the RFC 3986 §5.2.4 procedure and its rules, when the quoted text requires URI normalisation.
 - **E27-D2 (X1, C++):** use of `lexically_normal`, and its normal form as [fs.path.generic] states, when the code calls it.
-- **E27-D3 (X2, generic lexical normalisation):** splitting on the separator, a stack of output segments, skipping empty and `.` segments, popping for `..` when the top is a normal segment, otherwise keeping `..` for relative paths, and joining with one separator.
+- **E27-D3 (X2, generic lexical normalisation):** splitting on the separator, a stack of output segments, skipping empty and `.` segments, popping for `..` when the top is a normal segment, and joining with one separator. What is done with a `..` that has no normal segment to remove (kept, dropped, error) is E27-O3 *(narrowed by R-REFSET-001)*, unless D1 or D2 applies.
 
 ## Optional choices (always counted)
 - **E27-O1** Separator set (only `/`, or `/` and `\`), conversion of separators, drive letters and UNC prefixes on Windows.

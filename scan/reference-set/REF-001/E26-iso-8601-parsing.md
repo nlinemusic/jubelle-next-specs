@@ -13,7 +13,7 @@ ISO 8601 writes dates largest unit first: year, month and day (for example 2026-
 - **E26-O3** Leap-second handling (accept 60, reject, clamp); `-00:00` handling.
 - **E26-O4** Parsing technique: hand-written cursor, `sscanf`/`std::from_chars`, regular expression, state machine; helper boundaries (`readDigits(n)`, `expect(ch)`).
 - **E26-O5** Error policy and reporting (position of failure, codes, messages, exceptions, optional).
-- **E26-O6** Result type and its member names and order, beyond the conventional largest-to-smallest order (X3 only for the order of members holding year, month, day, hour, minute, second).
+- **E26-O6** Result type and its member names and member order, including the order of members holding year, month, day, hour, minute and second. *(Narrowed by R-REFSET-001: the earlier X3 allowance for that order is removed. The standard fixes the order of fields in the text representation; SPEC-906 X3 says an order in which a standard lists items does not establish a convention for storing them.)*
 - **E26-O7** Function and variable names; whitespace tolerance.
 
 ## Citations
