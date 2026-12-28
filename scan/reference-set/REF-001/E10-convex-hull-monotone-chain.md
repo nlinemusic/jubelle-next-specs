@@ -19,5 +19,6 @@ Sort the points by x, breaking ties by y. Build one chain by scanning the sorted
 
 ## Citations
 - A. M. Andrew, "Another efficient algorithm for convex hulls in two dimensions", *Information Processing Letters* 9(5):216–219, 1979.
-- M. de Berg, O. Cheong, M. van Kreveld, M. Overmars, *Computational Geometry: Algorithms and Applications*, 3rd ed., Springer, 2008, §1.1 (an incremental algorithm computing the upper and lower hulls of points sorted by x). [verify citation]
+- M. de Berg, O. Cheong, M. van Kreveld, M. Overmars, *Computational Geometry: Algorithms and Applications*, 3rd ed., Springer, 2008, §1.1 (an incremental algorithm computing the upper and lower hulls of points sorted by x). [verify citation] paid-only (OD-930: not relied on)
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., 1998, ch. 3 "Convex Hulls in Two Dimensions". Chapter title checked: https://www.science.smith.edu/~jorourke/books/toc.html
+- *(added by R-REFSET-001, OD-930)* cp-algorithms, "Convex Hull construction" (Graham's scan and the monotone chain algorithm), open educational site (CC BY-SA), https://cp-algorithms.com/geometry/convex-hull.html [verify citation]

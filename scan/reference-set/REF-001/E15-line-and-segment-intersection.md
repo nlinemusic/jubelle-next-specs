@@ -19,6 +19,8 @@ Two segments intersect if and only if each segment's end points lie on opposite 
 - **E15-O8** Order of the four orientation tests and early exits (bounding-box rejection first).
 
 ## Citations
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.1 (line-segment properties: determining whether two segments intersect; ON-SEGMENT). [verify citation]
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.1 (line-segment properties: determining whether two segments intersect; ON-SEGMENT). [verify citation] paid-only (OD-930: not relied on)
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., 1998, §1.5 "Segment Intersection" and §7.2 "Segment-Segment Intersection". Section titles checked: https://www.science.smith.edu/~jorourke/books/cgc-dtoc.html
-- R. Goldman, "Intersection of two lines in three-space", in A. S. Glassner (ed.), *Graphics Gems*, Academic Press, 1990, p. 304. [verify citation]
+- R. Goldman, "Intersection of two lines in three-space", in A. S. Glassner (ed.), *Graphics Gems*, Academic Press, 1990, p. 304. [verify citation] paid-only (OD-930: not relied on)
+- *(added by R-REFSET-001, OD-930)* cp-algorithms, "Check if two segments intersect", https://cp-algorithms.com/geometry/check-segments-intersection.html (orientation-sign tests of each segment's ends against the other; collinear case by overlap of projections), for E15-D1. Checked by R-REFSET-001.
+- *(added by R-REFSET-001, OD-930)* P. Bourke, "Points, lines, and planes" (intersection point of two line segments in two dimensions; parametric form, zero denominator for parallel lines), public web page, https://paulbourke.net/geometry/pointlineplane/ , for E15-D2 and E15-D3 [verify citation]

@@ -19,5 +19,6 @@ Choose a point certain to be on the hull (for example the one with least y, then
 
 ## Citations
 - R. L. Graham, "An efficient algorithm for determining the convex hull of a finite planar set", *Information Processing Letters* 1(4):132–133, 1972.
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.3 (finding the convex hull: Graham's scan). [verify citation]
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.3 (finding the convex hull: Graham's scan). [verify citation] paid-only (OD-930: not relied on)
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., 1998, §3.5 "Graham's Algorithm" (§3.5.5 implementation). Section titles checked: https://www.science.smith.edu/~jorourke/books/cgc-dtoc.html
+- *(added by R-REFSET-001, OD-930)* cp-algorithms, "Convex Hull construction" (Graham's scan and the monotone chain algorithm), open educational site (CC BY-SA), https://cp-algorithms.com/geometry/convex-hull.html [verify citation]

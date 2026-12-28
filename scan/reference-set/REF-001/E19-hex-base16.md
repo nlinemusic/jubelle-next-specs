@@ -16,5 +16,5 @@ Each byte is written as two hexadecimal digits, high four bits first, using the 
 
 ## Citations
 - S. Josefsson, RFC 4648, IETF, 2006, §8 (base 16 encoding). https://www.rfc-editor.org/rfc/rfc4648
-- D. E. Knuth, *The Art of Computer Programming*, vol. 2, *Seminumerical Algorithms*, 3rd ed., Addison-Wesley, 1997, §4.4 (radix conversion). [verify citation]
+- D. E. Knuth, *The Art of Computer Programming*, vol. 2, *Seminumerical Algorithms*, 3rd ed., Addison-Wesley, 1997, §4.4 (radix conversion). [verify citation] paid-only (OD-930: not relied on)
 - ISO/IEC 14882:2020, [charconv] (`std::from_chars`, `std::to_chars`). https://eel.is/c++draft/charconv

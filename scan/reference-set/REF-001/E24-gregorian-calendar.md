@@ -19,8 +19,8 @@ In the Gregorian calendar a year is a leap year if it is divisible by 4, except 
 - **E24-O8** The coefficients of the month-to-day-of-year formula (for example a 153/5 or a 367/12 form, a table, or a loop) and any offset constant tied to the epoch. A shared published formula with all its constants is evidence to be counted, not excused; if the operator believes it is forced, the doubt rule (CT-3 counting rules item 6) applies.
 
 ## Citations
-- E. M. Reingold, N. Dershowitz, *Calendrical Calculations: The Ultimate Edition*, 4th ed., Cambridge University Press, 2018, ch. 2 "The Gregorian Calendar". [verify citation]
+- E. M. Reingold, N. Dershowitz, *Calendrical Calculations: The Ultimate Edition*, 4th ed., Cambridge University Press, 2018, ch. 2 "The Gregorian Calendar". [verify citation] paid-only (OD-930: not relied on)
 - H. F. Fliegel, T. C. Van Flandern, "A machine algorithm for processing calendar dates", *Communications of the ACM* 11(10):657, 1968.
 - H. Hinnant, "chrono-Compatible Low-Level Date Algorithms" (days_from_civil, civil_from_days, weekday_from_days), public web page. https://howardhinnant.github.io/date_algorithms.html [verify citation]
-- ISO 8601-1:2019, *Date and time — Representations for information interchange — Part 1: Basic rules* (Gregorian calendar as the calendar of reference). [verify citation]
+- ISO 8601-1:2019, *Date and time — Representations for information interchange — Part 1: Basic rules* (Gregorian calendar as the calendar of reference). [verify citation] paid-only (OD-930: not relied on)
 - G. Klyne, C. Newman, RFC 3339, *Date and Time on the Internet: Timestamps*, IETF, July 2002, Appendix C "Leap Years". https://www.rfc-editor.org/rfc/rfc3339

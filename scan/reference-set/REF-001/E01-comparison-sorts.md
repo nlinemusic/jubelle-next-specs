@@ -33,11 +33,13 @@ Five classic in-memory sorts that order a sequence by comparing pairs of element
 - **E01-O13** Loop direction and bounds other than those listed as defining (for example scanning the prefix from the left).
 
 ## Citations
-- D. E. Knuth, *The Art of Computer Programming*, vol. 3, *Sorting and Searching*, 2nd ed., Addison-Wesley, 1998: §5.2.1 (sorting by insertion), §5.2.2 (sorting by exchanging; quicksort), §5.2.3 (sorting by selection; heapsort), §5.2.4 (sorting by merging). [verify citation]
-- T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, *Introduction to Algorithms*, 3rd ed., MIT Press, 2009: §2.1 (insertion sort), §2.3.1 (merge procedure), ch. 6 (§6.2 maintaining the heap property, §6.3 building a heap, §6.4 heapsort), ch. 7 (§7.1 description and partition, Problem 7-1 Hoare partition, §7.3 randomized version). [verify citation]
-- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., Addison-Wesley, 2011: §2.1 elementary sorts, §2.2 mergesort, §2.3 quicksort, §2.4 heapsort. Public site: https://algs4.cs.princeton.edu/ [verify citation]
+- D. E. Knuth, *The Art of Computer Programming*, vol. 3, *Sorting and Searching*, 2nd ed., Addison-Wesley, 1998: §5.2.1 (sorting by insertion), §5.2.2 (sorting by exchanging; quicksort), §5.2.3 (sorting by selection; heapsort), §5.2.4 (sorting by merging). [verify citation] paid-only (OD-930: not relied on)
+- T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, *Introduction to Algorithms*, 3rd ed., MIT Press, 2009: §2.1 (insertion sort), §2.3.1 (merge procedure), ch. 6 (§6.2 maintaining the heap property, §6.3 building a heap, §6.4 heapsort), ch. 7 (§7.1 description and partition, Problem 7-1 Hoare partition, §7.3 randomized version). [verify citation] paid-only (OD-930: not relied on)
+- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., Addison-Wesley, 2011: §2.1 elementary sorts, §2.2 mergesort, §2.3 quicksort, §2.4 heapsort. Public site: https://algs4.cs.princeton.edu/ *(§2.1, §2.3, §2.4 content checked by R-REFSET-001 at the public site; §2.2 merge details checked via ODS instead)*
 - C. A. R. Hoare, "Quicksort", *The Computer Journal* 5(1):10–16, 1962.
 - J. W. J. Williams, "Algorithm 232: Heapsort", *Communications of the ACM* 7(6):347–348, 1964.
 - R. W. Floyd, "Algorithm 245: Treesort 3", *Communications of the ACM* 7(12):701, 1964.
 - J. L. Bentley, M. D. McIlroy, "Engineering a sort function", *Software—Practice and Experience* 23(11):1249–1265, 1993.
 - ISO/IEC 14882:2020, *Programming languages — C++*, [alg.sorting]. Public draft: https://eel.is/c++draft/alg.sorting
+- *(added by R-REFSET-001, OD-930)* Open Data Structures (Java edition), P. Morin, open textbook (CC BY), https://opendatastructures.org/ods-java/: §11.1.1 "Merge-Sort" (merge takes the smaller front element and copies the rest of the other list when one is empty), §11.1.2 "Quicksort", §11.1.3 "Heap-sort". Checked by R-REFSET-001.
+- *(added by R-REFSET-001)* ISO/IEC 14882 working draft, [algorithm.stable] "Requirements for stable algorithms" (stability as preserving the relative order of equivalent elements), for E01-D6; stable name checked against the public draft source, https://github.com/cplusplus/draft .

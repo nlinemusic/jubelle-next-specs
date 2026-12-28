@@ -26,8 +26,9 @@ Binary search finds a key, or the place where it would go, in a sequence already
 - **E03-O11** *(was E03-C3; moved by R-REFSET-001)* The midpoint expression: `low + (high - low) / 2`, an unsigned shift of the sum, `(low + high) / 2`, or a step-halving form. Bloch 2006 recommends overflow-safe forms as a fix and offers more than one, so the source leaves the expression open; computing some midpoint inside the interval is E03-D1, the expression chosen is counted.
 
 ## Citations
-- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., Addison-Wesley, 1998, §6.2.1 (searching an ordered table; Algorithm B, binary search). [verify citation]
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, Exercise 2.3-5 (binary search). [verify citation]
-- J. Bentley, *Programming Pearls*, 2nd ed., Addison-Wesley, 2000, Column 4 (writing correct programs: binary search) and Column 9 (code tuning: binary search). [verify citation]
+- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., Addison-Wesley, 1998, §6.2.1 (searching an ordered table; Algorithm B, binary search). [verify citation] paid-only (OD-930: not relied on)
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, Exercise 2.3-5 (binary search). [verify citation] paid-only (OD-930: not relied on)
+- J. Bentley, *Programming Pearls*, 2nd ed., Addison-Wesley, 2000, Column 4 (writing correct programs: binary search) and Column 9 (code tuning: binary search). [verify citation] paid-only (OD-930: not relied on)
 - J. Bloch, "Extra, Extra – Read All About It: Nearly All Binary Searches and Mergesorts are Broken", Google Research blog, 2 June 2006. https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/ [verify citation]
 - ISO/IEC 14882:2020, [alg.binary.search] and [iterator.requirements.general]. https://eel.is/c++draft/alg.binary.search
+- *(added by R-REFSET-001, OD-930)* R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., public site §1.1 "Programming Model" (binary search as the running example), https://algs4.cs.princeton.edu/11model/ (section title checked on the site's contents page; content [verify citation]).

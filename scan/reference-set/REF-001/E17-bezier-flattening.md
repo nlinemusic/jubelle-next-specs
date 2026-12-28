@@ -20,7 +20,7 @@ A Bézier curve is defined by control points; a point at parameter t is obtained
 - **E17-O8** Handling of degenerate curves (all points equal, cusps).
 
 ## Citations
-- G. Farin, *Curves and Surfaces for CAGD: A Practical Guide*, 5th ed., Morgan Kaufmann, 2002, chapter "The de Casteljau Algorithm" (ch. 4) and chapter on subdivision. [verify citation]
+- G. Farin, *Curves and Surfaces for CAGD: A Practical Guide*, 5th ed., Morgan Kaufmann, 2002, chapter "The de Casteljau Algorithm" (ch. 4) and chapter on subdivision. [verify citation] paid-only (OD-930: not relied on)
 - T. W. Sederberg, *Computer Aided Geometric Design* (course notes), Brigham Young University, 2012, ch. 2 "Bézier Curves" (de Casteljau, subdivision). https://scholarsarchive.byu.edu/facpub/1/ [verify citation]
 - ISO 32000-1:2008, *Document management — Portable document format — Part 1: PDF 1.7*, §8.5.2.2 "Cubic Bézier Curves" and §10.6.2 "Flatness Tolerance". Adobe public copy: https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf [verify citation]
-- G. Wang, "The subdivision method for finding the intersection between two Bézier curves or surfaces", *Zhejiang University Journal* (special issue on computational geometry), 1984 (Wang's bound on subdivision depth). [verify citation]
+- G. Wang, "The subdivision method for finding the intersection between two Bézier curves or surfaces", *Zhejiang University Journal* (special issue on computational geometry), 1984 (Wang's bound on subdivision depth). [verify citation] paid-only (OD-930: not relied on)

@@ -19,4 +19,4 @@ Normalising a path removes redundant parts without consulting the file system: r
 ## Citations
 - T. Berners-Lee, R. Fielding, L. Masinter, RFC 3986, *Uniform Resource Identifier (URI): Generic Syntax*, IETF, January 2005 (STD 66), §5.2.4 "Remove Dot Segments", §6.2.2.3 "Path Segment Normalization". https://www.rfc-editor.org/rfc/rfc3986
 - IEEE Std 1003.1-2017 (POSIX.1-2017), Base Definitions volume, §4.13 "Pathname Resolution". https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html [verify citation]
-- ISO/IEC 14882:2020, [fs.path.generic] (normal form) and [fs.path.gen] (`lexically_normal`). https://eel.is/c++draft/fs.path.generic [verify citation]
+- ISO/IEC 14882:2020, [fs.path.generic] (normal form) and [fs.path.gen] (`lexically_normal`). https://eel.is/c++draft/fs.path.generic *(stable names checked by R-REFSET-001 against the public draft source, https://github.com/cplusplus/draft)*

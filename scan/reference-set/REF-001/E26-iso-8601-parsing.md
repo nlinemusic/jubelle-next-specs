@@ -4,7 +4,7 @@
 ISO 8601 writes dates largest unit first: year, month and day (for example 2026-12-27 in extended form, 20261227 in basic form), with times as hour, minute and second after a `T`, optional decimal fractions, and an optional zone designator `Z` or ±hh:mm. RFC 3339 is a strict internet profile of it, defined by a grammar. A parser reads fixed-width digit fields in that order, checks separators, and validates ranges.
 
 ## Defining operations and standard-fixed content
-- **E26-D1 (X1):** the field order (year, month, day, hour, minute, second), field widths, separators (`-`, `:`, `T`, `Z`, `+`, `-`), decimal fraction placement and the zone-offset form, exactly as the standard or profile named by the quoted text gives them (RFC 3339 §5.6 grammar; ISO 8601-1:2019). The field ranges of RFC 3339 §5.7 (month 01–12, day by month and leap year, hour 00–23, minute 00–59, second 00–60 for leap seconds) are X1 under RFC 3339.
+- **E26-D1 (X1):** the field order (year, month, day, hour, minute, second), field widths, separators (`-`, `:`, `T`, `Z`, `+`, `-`), decimal fraction placement and the zone-offset form, exactly as the standard or profile named by the quoted text gives them (RFC 3339 §5.6 grammar; ISO 8601-1:2019). The field ranges of RFC 3339 §5.7 (month 01–12, day by month and leap year, hour 00–23, minute 00–59, second 00–60 for leap seconds) are X1 under RFC 3339. *(Narrowed by R-REFSET-001 under OD-930: ISO 8601-1:2019 is paid, so the X1 allowance covers only what RFC 3339 §5.6–5.7 fixes, or what the quoted text itself states; any other ISO 8601 form or rule is E26-O1.)*
 - **E26-D2 (X2):** sequential reading of digit fields and separators in the standard's order, converting each field to a number, then range validation.
 
 ## Optional choices (always counted)
@@ -18,4 +18,4 @@ ISO 8601 writes dates largest unit first: year, month and day (for example 2026-
 
 ## Citations
 - G. Klyne, C. Newman, RFC 3339, *Date and Time on the Internet: Timestamps*, IETF, July 2002, §5.6 "Internet Date/Time Format", §5.7 "Restrictions", §5.8 "Examples". https://www.rfc-editor.org/rfc/rfc3339
-- ISO 8601-1:2019, *Date and time — Representations for information interchange — Part 1: Basic rules*, clause 5 (date and time representations). Not freely available (C-906-26). [verify citation]
+- ISO 8601-1:2019, *Date and time — Representations for information interchange — Part 1: Basic rules*, clause 5 (date and time representations). Not freely available (C-906-26). [verify citation] paid-only (OD-930: not relied on)

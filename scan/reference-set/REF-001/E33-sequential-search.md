@@ -15,5 +15,6 @@ Examine the elements of a sequence one after another, from the first, until one 
 - **E33-O5** Move-to-front or transposition heuristics; early-exit conditions beyond the test.
 
 ## Citations
-- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., 1998, §6.1 (sequential searching; Algorithms S and Q). [verify citation]
+- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., 1998, §6.1 (sequential searching; Algorithms S and Q). [verify citation] paid-only (OD-930: not relied on)
 - ISO/IEC 14882:2020, [alg.find]. https://eel.is/c++draft/alg.find
+- *(added by R-REFSET-001, OD-930)* B. N. Miller, D. L. Ranum, *Problem Solving with Algorithms and Data Structures using Python*, open textbook on Runestone Academy, §"The Sequential Search", https://runestone.academy/ns/books/published/pythonds/SortSearch/TheSequentialSearch.html [verify citation]

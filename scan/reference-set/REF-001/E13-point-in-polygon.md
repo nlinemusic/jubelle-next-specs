@@ -18,7 +18,9 @@ Two standard tests decide whether a point lies inside a closed polygon. The **cr
 - **E13-O7** Names (`inside`, `contains`, `crossings`, `wn`, `pnpoly`) and return type (bool, int, enumeration).
 
 ## Citations
-- E. Haines, "Point in Polygon Strategies", in P. S. Heckbert (ed.), *Graphics Gems IV*, Academic Press, 1994, pp. 24–46. [verify citation]
+- E. Haines, "Point in Polygon Strategies", in P. S. Heckbert (ed.), *Graphics Gems IV*, Academic Press, 1994, pp. 24–46. [verify citation] paid-only (OD-930: not relied on)
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., 1998, §7.4 "Point in Polygon". Section title checked: https://www.science.smith.edu/~jorourke/books/cgc-dtoc.html
 - K. Hormann, A. Agathos, "The point in polygon problem for arbitrary polygons", *Computational Geometry* 20(3):131–144, 2001.
 - ISO 32000-1:2008 (PDF 1.7), §8.5.3.3 "Winding Number Rules" (non-zero and even-odd fill rules), for D3. [verify citation]
+- *(added by R-REFSET-001, OD-930)* W. R. Franklin, "PNPOLY – Point Inclusion in Polygon Test", public web page, https://wrfranklin.org/Research/Short_Notes/pnpoly.html (crossing-number test), for E13-D1 [verify citation]
+- *(added by R-REFSET-001, OD-930)* Free public copy of ISO 32000-1:2008 published by Adobe, https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf , §8.5.3.3 (non-zero winding by signed ray crossings; even-odd by crossing parity), for E13-D2 and E13-D3 [verify citation]

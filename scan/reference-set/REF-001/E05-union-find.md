@@ -19,8 +19,8 @@ A structure that keeps a partition of elements into disjoint sets and answers wh
 - **E05-O7** *(added by R-REFSET-001)* How a root is marked and initialised: the element as its own parent (as CLRS and Sedgewick–Wayne show), a sentinel such as −1, or a negative size; the marker value is a counted literal.
 
 ## Citations
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 21 (§21.1 operations, §21.3 disjoint-set forests: union by rank and path compression). [verify citation]
-- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §1.5 (case study: union-find; quick-find, quick-union, weighted quick-union, path compression). https://algs4.cs.princeton.edu/15uf/ [verify citation]
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 21 (§21.1 operations, §21.3 disjoint-set forests: union by rank and path compression). [verify citation] paid-only (OD-930: not relied on)
+- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §1.5 (case study: union-find; quick-find, quick-union, weighted quick-union, path compression). https://algs4.cs.princeton.edu/15uf/ *(verified by R-REFSET-001)*
 - R. E. Tarjan, "Efficiency of a good but not linear set union algorithm", *Journal of the ACM* 22(2):215–225, 1975.
 - R. E. Tarjan, J. van Leeuwen, "Worst-case analysis of set union algorithms", *Journal of the ACM* 31(2):245–281, 1984.
 - B. A. Galler, M. J. Fischer, "An improved equivalence algorithm", *Communications of the ACM* 7(5):301–303, 1964.

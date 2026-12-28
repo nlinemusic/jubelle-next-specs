@@ -17,6 +17,7 @@ A least-squares fit chooses parameters that minimise the sum of squared differen
 - **E16-O6** Helper boundaries (a sums struct, a separate solve routine) and the order in which sums are accumulated.
 
 ## Citations
-- W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, *Numerical Recipes: The Art of Scientific Computing*, 3rd ed., Cambridge University Press, 2007, §15.2 "Fitting Data to a Straight Line", §15.4 "General Linear Least Squares". [verify citation]
-- G. H. Golub, C. F. Van Loan, *Matrix Computations*, 4th ed., Johns Hopkins University Press, 2013, ch. 5 (§5.3 the full-rank least squares problem). [verify citation]
+- W. H. Press, S. A. Teukolsky, W. T. Vetterling, B. P. Flannery, *Numerical Recipes: The Art of Scientific Computing*, 3rd ed., Cambridge University Press, 2007, §15.2 "Fitting Data to a Straight Line", §15.4 "General Linear Least Squares". [verify citation] paid-only (OD-930: not relied on)
+- G. H. Golub, C. F. Van Loan, *Matrix Computations*, 4th ed., Johns Hopkins University Press, 2013, ch. 5 (§5.3 the full-rank least squares problem). [verify citation] paid-only (OD-930: not relied on)
 - B. P. Welford, "Note on a method for calculating corrected sums of squares and products", *Technometrics* 4(3):419–420, 1962.
+- *(added by R-REFSET-001, OD-930)* NIST/SEMATECH, *e-Handbook of Statistical Methods*, §4.1.4.1 "Linear Least Squares Regression" and §4.1.4.3 "Weighted Least Squares Regression", https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd14.htm [verify citation]

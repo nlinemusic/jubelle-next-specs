@@ -16,6 +16,6 @@ In C++ a resource (memory, a file, a lock, a handle) is tied to an object's life
 - **E31-O6** Extra API (`release`, `get`, `operator*`, implicit conversions) beyond what the quoted text requires.
 
 ## Citations
-- B. Stroustrup, *The C++ Programming Language*, 4th ed., Addison-Wesley, 2013, §13.3 "Resource Management" and §17.6 (generating default operations). [verify citation]
+- B. Stroustrup, *The C++ Programming Language*, 4th ed., Addison-Wesley, 2013, §13.3 "Resource Management" and §17.6 (generating default operations). [verify citation] paid-only (OD-930: not relied on)
 - B. Stroustrup, H. Sutter (eds.), *C++ Core Guidelines*: R.1 "Manage resources automatically using resource handles and RAII", E.6 "Use RAII to prevent leaks", C.20 "If you can avoid defining default operations, do", C.21 "If you define or =delete any copy, move, or destructor function, define or =delete them all". https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines [verify citation]
-- ISO/IEC 14882:2020, [class.copy.ctor], [class.dtor], [unique.ptr], [thread.lock.guard]. https://eel.is/c++draft/ [verify citation]
+- ISO/IEC 14882:2020, [class.copy.ctor], [class.dtor], [unique.ptr], [thread.lock.guard]. https://eel.is/c++draft/ *(stable names checked by R-REFSET-001 against the public draft source, https://github.com/cplusplus/draft)*

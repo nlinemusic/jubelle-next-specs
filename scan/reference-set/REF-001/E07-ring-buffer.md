@@ -18,6 +18,7 @@ A fixed-capacity queue stored in an array whose ends wrap round: a read position
 - **E07-O7** Storage layout (inline array, heap allocation, `std::array`, `std::vector`).
 
 ## Citations
-- D. E. Knuth, *The Art of Computer Programming*, vol. 1, *Fundamental Algorithms*, 3rd ed., Addison-Wesley, 1997, §2.2.2 (sequential allocation; queues in a circular array). [verify citation]
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §10.1 (stacks and queues; queue in an array with wraparound). [verify citation]
-- The Linux Kernel documentation, "Circular Buffers" (Core API documentation; prose description of power-of-two ring buffers and head/tail conventions). https://docs.kernel.org/core-api/circular-buffers.html [verify citation]
+- D. E. Knuth, *The Art of Computer Programming*, vol. 1, *Fundamental Algorithms*, 3rd ed., Addison-Wesley, 1997, §2.2.2 (sequential allocation; queues in a circular array). [verify citation] paid-only (OD-930: not relied on)
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §10.1 (stacks and queues; queue in an array with wraparound). [verify citation] paid-only (OD-930: not relied on)
+- The Linux Kernel documentation, "Circular Buffers" (Core API documentation; prose description of power-of-two ring buffers and head/tail conventions). https://docs.kernel.org/core-api/circular-buffers.html *(verified by R-REFSET-001)*
+- *(added by R-REFSET-001, OD-930)* Open Data Structures (Java edition), P. Morin, open textbook (CC BY), https://opendatastructures.org/ods-java/: §2.3 "ArrayQueue: An Array-Based Queue" (circular array, head index and element count, modular wraparound). Checked by R-REFSET-001.

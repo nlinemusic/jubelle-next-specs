@@ -16,4 +16,4 @@ The C++ Core Guidelines ask for a consistent naming style, reserve ALL_CAPS for 
 
 ## Citations
 - B. Stroustrup, H. Sutter (eds.), *C++ Core Guidelines*, section NL (naming and layout): NL.5 "Avoid encoding type information in names", NL.8 "Use a consistent naming style", NL.9 "Use ALL_CAPS for macro names only", NL.10 "Prefer underscore_style names". https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-naming [verify citation]
-- ISO/IEC 14882:2020, [library] (naming of standard library entities, lower-case with underscores). https://eel.is/c++draft/library [verify citation]
+- *(R-REFSET-001: an ISO/IEC 14882 [library] citation stood here for a lower-case-with-underscores naming rule; the public draft's [library] clause states no such rule, so it is withdrawn. NL.10 itself gives the standard library's use of underscore_style as its reason.)*

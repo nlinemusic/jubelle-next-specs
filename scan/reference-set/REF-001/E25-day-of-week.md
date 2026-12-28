@@ -5,7 +5,7 @@ The weekday of a Gregorian date is a day count modulo 7, offset so that a known 
 
 ## Defining operations (X2) and conventions (X3)
 - **E25-D1 (X2):** reduction of a day count, or of Zeller's combination of day, month term, year and century terms, modulo 7, with the January/February shift to the previous year where the method uses it. Zeller 1887; RFC 3339 Appendix B.
-- **E25-D2 (X3, when the quoted text asks for ISO numbering):** Monday = 1 to Sunday = 7 (ISO 8601-1:2019). The C library's `tm_wday` uses Sunday = 0 (ISO/IEC 9899 [time]); using `tm_wday` with that numbering is X1.
+- **E25-D2 (X1):** the C library's `tm_wday` uses Sunday = 0 (ISO/IEC 9899 [time]; free public draft N2310); using `tm_wday` with that numbering is X1. *(Narrowed by R-REFSET-001 under OD-930: ISO weekday numbering, Monday = 1 to Sunday = 7, was cited only to ISO 8601-1:2019, which is paid; it is now E25-O6.)*
 
 ## Optional choices (always counted)
 - **E25-O1** Method choice when the quoted text does not name one.
@@ -13,10 +13,12 @@ The weekday of a Gregorian date is a day count modulo 7, offset so that a known 
 - **E25-O3** Per-month offset table (its values follow from the method, but its name, layout, and whether it is a table or a formula are counted).
 - **E25-O4** Handling of negative remainders, of dates before 1582, of invalid dates.
 - **E25-O5** Function names and interface (`dayOfWeek`, `weekday`, `zeller`), integer types.
+- **E25-O6** *(was part of E25-D2)* ISO weekday numbering, Monday = 1 to Sunday = 7; excluded only under X1 when the quoted text states the numbering.
 
 ## Citations
 - C. Zeller, "Kalender-Formeln", *Acta Mathematica* 9:131–136, 1887. [verify citation]
 - G. Klyne, C. Newman, RFC 3339, IETF, 2002, Appendix B "Day of the Week". https://www.rfc-editor.org/rfc/rfc3339
-- E. M. Reingold, N. Dershowitz, *Calendrical Calculations: The Ultimate Edition*, 4th ed., Cambridge University Press, 2018, ch. 1 (day of the week from the fixed day number). [verify citation]
-- ISO 8601-1:2019 (calendar week and day-of-week numbering). [verify citation]
+- E. M. Reingold, N. Dershowitz, *Calendrical Calculations: The Ultimate Edition*, 4th ed., Cambridge University Press, 2018, ch. 1 (day of the week from the fixed day number). [verify citation] paid-only (OD-930: not relied on)
+- ISO 8601-1:2019 (calendar week and day-of-week numbering). [verify citation] paid-only (OD-930: not relied on)
 - ISO/IEC 9899:2018, *Programming languages — C*, §7.27 (date and time, `struct tm`). [verify citation]
+- *(added by R-REFSET-001)* For ISO/IEC 9899 [time], the free public draft WG14 N2310 (C17), §7.27 (`struct tm`, `tm_wday` with Sunday = 0) [verify citation]

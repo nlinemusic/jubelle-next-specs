@@ -22,7 +22,8 @@ A binary heap stores a complete binary tree in an array so that every parent is 
 - **E06-O8** Lazy deletion instead of an index map; build by Floyd's method versus repeated insertion.
 
 ## Citations
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 6 (§6.1 heaps, §6.2 maintaining the heap property, §6.3 building a heap, §6.5 priority queues). [verify citation]
-- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §2.4 (priority queues: heap-based, index priority queue). https://algs4.cs.princeton.edu/24pq/ [verify citation]
-- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., 1998, §5.2.3 (heaps in heapsort). [verify citation]
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 6 (§6.1 heaps, §6.2 maintaining the heap property, §6.3 building a heap, §6.5 priority queues). [verify citation] paid-only (OD-930: not relied on)
+- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §2.4 (priority queues: heap-based, index priority queue). https://algs4.cs.princeton.edu/24pq/ *(verified by R-REFSET-001)*
+- D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., 1998, §5.2.3 (heaps in heapsort). [verify citation] paid-only (OD-930: not relied on)
 - ISO/IEC 14882:2020, [alg.heap.operations], [priority.queue]. https://eel.is/c++draft/alg.heap.operations
+- *(added by R-REFSET-001, OD-930)* Open Data Structures (Java edition), P. Morin, open textbook (CC BY), https://opendatastructures.org/ods-java/: §10.1 "BinaryHeap: An Implicit Binary Tree" (array-stored complete tree, children at 2i+1 and 2i+2, add then bubble up, remove by moving the last element to the root then trickling down past the smaller child). Checked by R-REFSET-001.

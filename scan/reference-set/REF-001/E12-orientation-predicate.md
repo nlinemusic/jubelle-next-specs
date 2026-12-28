@@ -16,6 +16,7 @@ Whether point c lies to the left of, to the right of, or on the directed line fr
 
 ## Citations
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., Cambridge University Press, 1998, §1.3 "Area of Polygon" (triangle area as a determinant) and §1.5 "Segment Intersection" (Left/LeftOn/Collinear predicates). Section titles checked against the author's detailed table of contents: https://www.science.smith.edu/~jorourke/books/cgc-dtoc.html ; propositions [verify citation]
-- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.1 (line-segment properties: cross products, turn direction). [verify citation]
-- M. de Berg, O. Cheong, M. van Kreveld, M. Overmars, *Computational Geometry: Algorithms and Applications*, 3rd ed., Springer, 2008, §1.1 (the right-turn test in the convex hull algorithm). [verify citation]
+- T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.1 (line-segment properties: cross products, turn direction). [verify citation] paid-only (OD-930: not relied on)
+- M. de Berg, O. Cheong, M. van Kreveld, M. Overmars, *Computational Geometry: Algorithms and Applications*, 3rd ed., Springer, 2008, §1.1 (the right-turn test in the convex hull algorithm). [verify citation] paid-only (OD-930: not relied on)
 - J. R. Shewchuk, "Adaptive Precision Floating-Point Arithmetic and Fast Robust Geometric Predicates", *Discrete & Computational Geometry* 18(3):305–363, 1997.
+- *(added by R-REFSET-001, OD-930)* cp-algorithms, "Oriented area of a triangle", https://cp-algorithms.com/geometry/oriented-triangle-area.html (signed area as the cross product of two edge vectors; positive for counter-clockwise; its sign used as the turn test). Checked by R-REFSET-001.
