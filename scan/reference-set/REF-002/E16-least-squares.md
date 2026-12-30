@@ -5,8 +5,8 @@ A least-squares fit chooses parameters that minimise the sum of squared differen
 
 ## Defining operations (X2)
 - *(E16-D1 moved to E16-O7 by A-REFSET-002, REF-002: the free copies opened do not state the closed-form slope and intercept in readable text; see VERIFY-1.)*
-- **E16-D2 General linear:** forming the design matrix and solving the least-squares problem by normal equations, QR or SVD. Which solver is used is X2 only if the quoted text names it. Golub and Van Loan §5.3; Numerical Recipes §15.4.
-- **E16-D3 Weighted:** weights multiplying each squared residual, only when the quoted text asks for a weighted fit.
+- **E16-D2 General linear:** forming the design matrix and solving the least-squares problem by normal equations, QR or SVD. Which solver is used is X2 only if the quoted text names it. Golub and Van Loan §5.3; Numerical Recipes §15.4. Status: `citable` (REF-002).
+- **E16-D3 Weighted:** weights multiplying each squared residual, only when the quoted text asks for a weighted fit. Status: `citable` (REF-002).
 
 ## Optional choices (always counted)
 - **E16-O1** Raw sums versus centred sums (two-pass) versus a running (Welford-style) update.
@@ -22,4 +22,4 @@ A least-squares fit chooses parameters that minimise the sum of squared differen
 - G. H. Golub, C. F. Van Loan, *Matrix Computations*, 4th ed., Johns Hopkins University Press, 2013, ch. 5 (§5.3 the full-rank least squares problem). [verify citation] paid-only (OD-930: not relied on)
 - B. P. Welford, "Note on a method for calculating corrected sums of squares and products", *Technometrics* 4(3):419–420, 1962.
 - *(added by R-REFSET-001, OD-930)* NIST/SEMATECH, *e-Handbook of Statistical Methods*, §4.1.4.1 "Linear Least Squares Regression" and §4.1.4.3 "Weighted Least Squares Regression", https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd14.htm [verify citation] (A-REFSET-002: §4.1.4.1 and §4.1.4.3 opened; they give no straight-line formulas, no design matrix and no explicit weighted residual sum; not relied on; see VERIFY-1)
-- *(added by A-REFSET-002, REF-002)* Wikipedia, "Linear least squares", public web page, copy as served 29 Dec 2026 (stored copy of 30 Nov 2026), https://en.wikipedia.org/wiki/Linear_least_squares , passages on the design matrix, the normal equations and orthogonal decomposition methods, and on weighted least squares (a weighted sum of squared residuals). [verified-1] for E16-D2 and E16-D3 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
+- *(added by A-REFSET-002, REF-002)* Wikipedia, "Linear least squares", public web page, copy as served 29 Dec 2026 (stored copy of 30 Nov 2026), https://en.wikipedia.org/wiki/Linear_least_squares , passages on the design matrix, the normal equations and orthogonal decomposition methods, and on weighted least squares (a weighted sum of squared residuals). [verified] (R-REFSET-002-check2, 30 Dec 2026; see VERIFY-2) for E16-D2 and E16-D3 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
