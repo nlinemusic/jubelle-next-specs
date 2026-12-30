@@ -287,3 +287,9 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | E33-D2 | C++ working draft | eel.is, commit 52a6c452 | https://eel.is/c++draft/alg.find ; https://eel.is/c++draft/alg.any.of | 26.6.6 Find; 26.6.2 Any of (added stable name) | yes | find/find_if/find_if_not return the first match in [first, last) or last; any_of is in [alg.any.of]. |
 | — | Knuth TAOCP 3 | — | not opened | — | — | paid-only. |
 
+## Summary of pass 1 (A-REFSET-002, 30 Dec 2026)
+- Citations marked `[verified-1]`: 53 (across E01–E33; several back more than one item). Of these, 12 are free sources this pass added because the cited one failed (Wikipedia pages, the Unicode Character Database).
+- Checks that failed (source opened but did not state the proposition, or could not be opened: Unicode ch. 22 PDF refused robots; SMF 1.0 needs a members' download): 23 rows above. A further 14 rows were partial and led to narrowing.
+- Paid-only or unmarked journal/book citations not opened: 48 rows (paid-only books and standards; journal articles with no free copy recorded, left unverified).
+- Items moved whole to the always-counted list: 8. Items narrowed with a part moved to a new `On` line: 13. New `On` lines: 21. Nothing widened; no exclusion added. E18-O1, E19-O2 untouched.
+- For pass 2: headings of the Wikipedia passages were not visible in the copies read (E02, E05, E08, E14, E16, E28); E14-D1 rests on the per-edge determinant being the item's term; E22-D2's "six bits at a time" is RFC 3629's x-bit filling in other words; E16-D2's QR/SVD are named in the source only as orthogonal decomposition methods.

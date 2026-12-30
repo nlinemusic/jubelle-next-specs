@@ -1,3 +1,17 @@
+# Reference set REF-002: index
+
+**Version:** REF-002 (see `VERSION`), made from a copy of REF-001 under SPEC-906 v0.9 R-140 item 3 by the citation-verification pass. **Pass 1:** session A-REFSET-002, 29–30 Dec 2026, record in `VERIFY-1.md`. **Pass 2:** an independent second checker re-opens every `[verified-1]` citation; until it has, no citation here counts as verified and no item is citable.
+
+**Changes from REF-001 made by pass 1 (narrowing only; nothing widened, no exclusion added):**
+- Items moved whole to the always-counted (`On`) list, because no free source opened supports them: E01-D6 → E01-O14; E09-D2 → E09-O8; E14-D2 → E14-O8; E16-D1 → E16-O7; E17-D3 → E17-O9; E24-D3 → E24-O9; E26-D2 → E26-O8; E27-D3 → E27-O7.
+- Items narrowed, the unsupported part moved to a new `On` line: E06-D5 (change-key → E06-O9); E10-D3 (scan arrangement → E10-O8); E11-D3 (turn direction → E11-O8); E13-D2 (per-edge sign test → E13-O8); E15-D2 (formula expressions → E15-O9); E18-D2 (decoding → E18-O9); E19-D1 (library calls → E19-O6); E19-D2 (shift/mask, digit mapping, accumulation → E19-O7); E21-D2 (table generation → E21-O7); E25-D1 (day-count form → E25-O7); E28-D1 (four-byte limit → E28-O6); E28-D2 (decoding → E28-O7); E28-D3 (LEB128 arm → E28-O8).
+- Free sources added where the cited one failed (one per claim, each `[verified-1]`): Wikipedia pages for E02-D3, E05-D1–D4, E08-D4, E14-D1, E16-D2–D3, E20-D1, E28-D1–D2; the Unicode Character Database for E23-D1. Section titles corrected: E13 (ISO 32000-1 §8.5.3.3 "Filling"), E17 (Sederberg §2.3, §15.4), E21 (Williams §§8–11). Stable names added within the C++ draft: [class.copy.assign], [alg.any.of], [container.reqmts].
+- E18-O1 and E19-O2 unchanged (OD-932). E30-C2 cites no source; left as it was and flagged.
+
+The REF-001 index follows unchanged; read item numbers in it against the entry files of this folder.
+
+---
+
 # Reference set REF-001: index
 
 **Version:** REF-001, 27 Dec 2026 (see `VERSION`). **Written by:** session A-REFSET-001 (fresh specification agent, ENV-A; prompt `sessions/2026-12-27-A-REFSET-001.prompt.md`). **Status:** first version; not yet checked by a second fresh agent and not yet used in a calibration, so SPEC-906 v0.8 R-140 item 1 (k) (review of any class an entry lowers) applies to every entry once v0.8 is approved. **Serves:** SPEC-906 v0.7 R-137 CT-3 counting rules X1 to X3, R-138 and R-140 item 3 (approved, OD-927); v0.8's reference-set rules when approved.

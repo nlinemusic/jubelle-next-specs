@@ -1,5 +1,5 @@
 REF-002
-2026-12-29 (in progress)
+2026-12-29 to 2026-12-30 (pass 1 complete; pass 2 pending)
 Made under SPEC-906 v0.9 R-140 item 3 ("REF-002, produced by a citation-verification pass"), from a copy of REF-001 (REF-001 unchanged and frozen).
 Pass 1 of 2: citation check by session A-REFSET-002 (fresh specification agent, ENV-A; prompt sessions/2026-12-29-A-REFSET-002.prompt.md); record in VERIFY-1.md.
 Pass 2 of 2 (independent re-check of every [verified-1] citation): not yet done. Until it is done no citation of this version counts as verified and no item is citable.
