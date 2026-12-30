@@ -179,3 +179,12 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | E19-D2 | RFC 4648 | as above | as above | 8 | partial | Splitting an octet into two 4-bit halves, high first, each to one digit. Shift-and-mask, digit ranges and ×16 accumulation rest only on Knuth (paid): moved to E19-O7. |
 | — | Knuth TAOCP 2 | — | not opened | — | — | paid-only. |
 
+## E20 Run-length encoding
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E20-D1 | Wikipedia "Run-length encoding" (added; only a paid source was cited) | stored copy 4 Sep 2026 | https://en.wikipedia.org/wiki/Run-length_encoding | opening description | yes | A run of consecutive equal values is kept as one value and its count; decoding repeats each value its count, in order. |
+| E20-D2 | TIFF Revision 6.0 Final, 3 June 1992 (ITU-hosted copy; publisher shown as Aldus Corporation) | PDF as served 29 Dec 2026 | https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf | Section 9 PackBits Compression, p. 42 | yes | n 0..127 copies n+1 literal bytes; −1..−127 repeats the next byte 1−n times; −128 is a no-op. |
+| E20-D3 | same | same | same | same | yes | Encoder makes literal and replicate runs; runs over 128 bytes are split. Its advice on two-byte repeats confirms E20-O2 is a choice. |
+| — | Apple TN1023 | — | not opened | — | — | No URL recorded and the items are covered: unverified. |
+| — | Golomb 1966 (IEEE) | — | not opened | — | — | paid-only. |
+
