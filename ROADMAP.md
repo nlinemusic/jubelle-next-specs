@@ -107,6 +107,7 @@
 - **SPECs (numbering per D-009):** SPEC-010 native project format, project folders and library (absorbs the former SPEC-011); SPEC-020's journal and recovery sections (the former SPEC-022).
 - **Before the format writer is implemented (OD-933):** the additive SPEC-001 v0.6 playback-setup changes recommended in `architecture/ARTMAP-EARLY-DECISIONS.md` (ED-02, ED-04, ED-08, ED-09, ED-12; ~~owner approval~~ *(OD-936)* approved in principle by the owner, OD-936 item 1) and SPEC-010's embedded-profile part (ED-05), so that plug-in instances, mixer channels, named states and profiles are saved without a later migration (SPEC-064 §5.17). This adds no M03 scope beyond serialising those objects.
 - *(OD-936)* **Written:** SPEC-001 v0.6 (R-223 to R-236, INV-053 to INV-058; additions only) and SPEC-010 v0.7 (R-123 to R-126, INV-13). Before the M03 format writer, a small M01 addition task adds the new model kinds, references and delete policies, validators, canonical-dump entries and test generators listed in SPEC-001 §0.1; M01 and M02 work in progress continues unchanged.
+- *(OD-937)* **Also before the format writer:** SPEC-001 v0.6 §5.15.13 (sends in their final form, the instrument-channel output, inactive routing records, SPEC-001-INV-059/060; ED-18 to ED-20, `[owner]` approval with v0.6) joins the same M01 addition task, with the routing guard as a pure function; M03 serialises them and runs the load-time routing guard (SPEC-010 §5.3.8, R-127 to R-129). Exit adds SPEC-010 T-63 to T-65 and SPEC-077 T-11, T-23. M02 is unaffected (undo needs no change, ED-23).
 - **Depends on:** M01, M02.
 - **Exit criteria:**
   - fault-injection suite: kill at random points during save, journal append, checkpoint, rename and move; journal truncation at every byte of a sample; 0 lost committed transactions beyond the 1 s flush window, and 0 damaged saved files;
@@ -291,8 +292,9 @@
   - the metronome click and count-in sound (PLY-025);
   - hybrid audio: cached renders of unchanged regions where invalidation is provable (PLY-137; ARCH §5.9);
   - *(OD-933)* delivery of SPEC-064 plans: per-route event blocks in phase order, pre-roll and chase on start, seek, loop and repeat, stop and route-change release; latency compensation in the graph; mixer channels independent of instruments, fed by several outputs; identical plans for live playback and offline export (SPEC-064 §5.8, §5.10, §5.12, §5.18).
+  - *(OD-937)* **feedback prevention in the engine** (SPEC-077): the routing graph including built-in sidechains and routing-automation destinations; graph blocks built off the audio thread, checked for loops, stamped with their revision and retried when routing changed; published all at once at a buffer boundary without interrupting playback; the defence-in-depth refusal; no audition of an unvalidated route.
 - **Inventory areas:** PLY (engine, mixer engine, SoundFont, MIDI I/O, audio export, stems), FIL (WAV, FLAC, MP3, Ogg), BUG (export quality, BL-007). FB §D, §J (audio), §R (stems).
-- **SPECs:** SPEC-070 audio engine and real-time rules; SPEC-071 built-in sampler and sound set; SPEC-072 MIDI device I/O; SPEC-073 audio export and stems; SPEC-076 built-in effects (added by R2).
+- **SPECs:** SPEC-070 audio engine and real-time rules; SPEC-071 built-in sampler and sound set; SPEC-072 MIDI device I/O; SPEC-073 audio export and stems; SPEC-076 built-in effects (added by R2); *(OD-937)* SPEC-077 mixer routing and feedback prevention (engine parts).
 - **Depends on:** M01 (core). Integrates with M09 for score playback. Can start early, in parallel.
 - **Exit criteria:**
   - RT-safety trap: 0 allocations or locks on the audio thread in a 1-hour soak;
@@ -302,6 +304,7 @@
   - chosen settings verified;
   - time to first sound ≤ 150 ms;
   - *(OD-933)* SPEC-064 T-21 (latency alignment), T-22 (attack offset with pre-roll), T-25 (multi-output stems), T-28 (live = offline plan) and T-34 (MIDI Learn from the fake MIDI device) pass with the mock instrument.
+  - *(OD-937)* SPEC-077 T-01 to T-06, T-07 (built-in sidechains), T-08, T-09 (with playback), T-13, T-14, T-16 to T-18, T-21 and T-22 pass with the fake audio device; targets SPEC-077-P-01, P-02 and P-04 met on MIX-L.
   - **Owner check:** a listening test: the owner's 40-bar big band chart and a ballad (FB §AC: tone, dynamics pp–ff, falls, swing, blend); export files open in the owner's usual player.
 - **Size:** L.
 
@@ -325,10 +328,11 @@
   - *(OD-933)* compatibility diagnostics and the troubleshooting test; plug-in processing on several cores (23 Dec request: "as fast as possible");
   - *(OD-933)* the compatibility matrix for the owner's libraries (SPEC-064 Appendix A), every cell "unverified" until verified with the actual instrument.
   - *(OD-936)* loading a downloaded profile or package creates or reuses the plug-in instance it describes, also when the plug-in is not installed (marked, nothing sent; SPEC-064-R-129).
+  - *(OD-937)* plug-in sidechain inputs, plug-in audio inputs (every input assumed to feed every output) and plug-in effect inserts as edges of the routing graph; profile packages' channels validated like any routing change (SPEC-077-R-05 items 5–6, R-30).
 
   CLAP and AU follow as extensions in M21, or earlier if the owner prioritises them.
 - **Inventory areas:** PLY (VST3, realistic playback, key switches, trims). FB §D, §E, §R (plug-in compatibility). *(OD-933)* PLY-147 to PLY-177 (plug-in parts); OR-V (23 Dec).
-- **SPECs:** SPEC-074 VST3 hosting; SPEC-075 plug-in host process and sandbox; *(OD-933)* SPEC-064's requirements tagged `[M11 → …]`, refined in SPEC-074 and SPEC-075.
+- **SPECs:** SPEC-074 VST3 hosting; SPEC-075 plug-in host process and sandbox; *(OD-933)* SPEC-064's requirements tagged `[M11 → …]`, refined in SPEC-074 and SPEC-075; *(OD-937)* SPEC-077's requirements tagged `[M11 → …]`.
 - **Depends on:** M10.
 - **Exit criteria:**
   - a deliberately crashing test plug-in never takes the app down, and the document is untouched;
@@ -336,6 +340,7 @@
   - plug-in load-time report;
   - *(OD-933)* SPEC-064 T-18 (reload and crash with chase), T-21, T-38 (preserved without the plug-in) and T-39 pass with the mock instrument and the test host; targets SPEC-064-P-06 and PB-084 met;
   - *(OD-933)* no library or plug-in is described as compatible unless its matrix row is verified (SPEC-064-R-03).
+  - *(OD-937)* SPEC-077 T-07 (plug-in sidechain case) and T-10 (c) (profile package) pass with the test plug-in host.
   - **Owner check:** the owner's own VST3 instruments load, play the big band chart, and save and restore their presets. *(OD-933)* Then SPEC-064's owner checks OC-01 to OC-05: the proposal's eight cases on Straight Ahead Jazz Horns and Session Horns Pro with profiles from authorised documentation or his own testing, then listening; drums on Steven Slate Drums; Shreddage 3 Stratus; Kontakt 8 and SINE Player as hosts; each result recorded in the matrix as verified, unsupported or awaiting hardware.
 - **Size:** L.
 
@@ -360,7 +365,8 @@
   - **unsigned installers** (MSI, DMG), with the installer tool chosen by the owner (ARCH Q19);
   - crash capture and local reports (Crashpad);
   - diagnostics;
-  - generated third-party notices.
+  - generated third-party notices;
+  - *(OD-937)* every routing command routed through the routing guard (SPEC-077-R-28), a routing-error theme token (red in the Jubelle theme, with a non-colour cue), the blocked-connection message pattern and the load-time routing notice (SPEC-077-R-24, R-25, R-34).
 - **Inventory areas:** APP (UI, menus, toolbars, canvas, shortcuts, preferences, window management, accessibility, localisation, themes, high DPI), COM (installers in draft, crash reporting local, notices). FB §H, §I (crash), §T (principles).
 - **SPECs:** SPEC-090 application architecture and command system; SPEC-091 score canvas and views; SPEC-052 printing (added by R2); SPEC-105 workspaces and customisation (added by R2); SPEC-902 accessibility; SPEC-903 localisation; SPEC-120 installers and packaging; SPEC-123 crash reporting and diagnostics; SPEC-125 release process and third-party notices.
 - **Depends on:** DN-01, M03, M04 (the owner check opens an imported chart; R2 m-1), M05, M06. The installer tool needs the owner's answer to ARCH Q19.
@@ -371,6 +377,7 @@
   - screen-reader smoke test on Narrator and VoiceOver;
   - 100/150/200% scaling;
   - installs and uninstalls cleanly alongside current Jubelle (coexistence).
+  - *(OD-937)* SPEC-077 T-20 (every routing command goes through the guard) passes.
   - **Owner check:** install on Windows (and Mac if available); open an imported chart, scroll, zoom, print to PDF, kill the app, and see the work recovered.
 - **Size:** XL.
 
@@ -421,14 +428,16 @@
   - the swing marking options;
   - a status-bar line naming the sound source that plays the score, with details on hover (FB §AE; added by R2b);
   - *(OD-933)* the interface of SPEC-064: instrument-profile and mapping editor (audition, manual entry, MIDI Learn, timing and curve controls, presets, per-project overrides, import and export), assignment of instruments to plug-in slots, output and mixer routing, ~~automation if approved (Q-64-06)~~ *(OD-936)* automation of mixer volume, pan and plug-in parameters (Q-64-06 decided), installing, updating, removing and loading downloadable profiles (SPEC-064 §5.26), the "what this note plays as" view in Properties, and compatibility diagnostics.
+  - *(OD-937)* the mixer **routing view** with feedback prevention (SPEC-077 §5.6 to §5.8): destinations that would loop shown unavailable with a reason; a refused change shown with the loop path in red and the proposed connection separately, a plain explanation, Cancel and Choose another destination, existing routing unchanged; routing presets checked on import and when applied ("Apply the rest" `[owner]` Q-77-02); inactive routing records listed and repaired; the limits in Help.
 - **Inventory areas:** PLY (mixer, controls, metronome, loop), APP (playback controls, mixer UI, timeline). FB §C, §Q, §T (Properties rows), §V, §W, §Z, §AB.
-- **SPECs:** SPEC-097 timeline and markers; SPEC-098 transport, mixer and playback UI; ~~SPEC-064~~ *(OD-933)* **SPEC-066** tempo recording (renumbered: SPEC-064 is the owner-requested instrument-integration specification; ~~`[coordinator]` confirm~~ *(OD-936)* confirmed by the coordinator).
+- **SPECs:** SPEC-097 timeline and markers; SPEC-098 transport, mixer and playback UI; ~~SPEC-064~~ *(OD-933)* **SPEC-066** tempo recording (renumbered: SPEC-064 is the owner-requested instrument-integration specification; ~~`[coordinator]` confirm~~ *(OD-936)* confirmed by the coordinator); *(OD-937)* SPEC-077's interface requirements, refined in SPEC-098.
 - **Depends on:** M13, M09, M10, M11.
 - **Exit criteria:**
   - markers stay correct when bars are inserted, deleted or rearranged;
   - custom markers never printed;
-  - tempo recording is one undo step.
-  - **Owner check:** play the owner's chart with swing and the owner's plug-ins; add markers; record a rubato passage; adjust staccato for the trumpets only.
+  - tempo recording is one undo step;
+  - *(OD-937)* SPEC-077 T-09, T-10, T-11 (repair in the view), T-12 (red highlight, all themes), T-15, T-24 and P-05 pass.
+  - **Owner check:** play the owner's chart with swing and the owner's plug-ins; add markers; record a rubato passage; adjust staccato for the trumpets only. *(OD-937)* Also SPEC-077 OC-01 and OC-02: try routing loops during playback on his own mix (nothing heard, playback continues, the red path and the explanation make sense) and open a prepared project with a loop.
 - **Size:** L.
 
 #### M15: Projects, templates, New Score, import and export interface, video
@@ -657,6 +666,7 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 29 | SPEC-072 | MIDI device I/O | M10 |
 | 30 | SPEC-073 | Audio export and stems | M10 |
 | 30a | SPEC-076 | Built-in effects (added by R2) | M10 |
+| 30b | SPEC-077 | Mixer routing and feedback prevention (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-937)* | M10 (engine graph), M11 (sidechains, plug-in buses), M12 and M14 (interface, refined in SPEC-090, SPEC-105, SPEC-098); its model and format items before M03 (ED-18 to ED-20; SPEC-001 v0.6 §5.15.13, SPEC-010 §5.3.8) |
 | 31 | SPEC-036 | Curves and spanners | M07 |
 | 32 | SPEC-037 | Markings and text placement | M07 |
 | 33 | SPEC-038 | Joint layout system | M07 |
@@ -967,3 +977,4 @@ These sections were screened into the brief after `FEATURE_INVENTORY.md` Draft 1
 | 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified (all present and consistent); status set to "Reviewed (agent)" (no Blocker). R2b M-11: FB §AE–§AL traced (§7 rows, new §7b) because the inventory predates them; status-bar sound-source line (M14) and the updater packaging check (M20) added. Minor: §0 and M23 wording on professional-baseline items (m-27); M06's dependency on M04 clarified as exit-only (m-28); ARR-072's Timeline lane moved to M18 (m-29); non-aligned polymeter conditionally in M23 (m-30); SPEC-001 status in M01 (m-31); §7a note on Appendix A, ENG-103, APP-115 and unused numbers. |
 | 0.3 + OD-933 | 30 Dec 2026 | session A-ARTMAP-001 (fresh specification agent, ENV-A) | Owner-requested instrument integration and articulation mapping (OD-933, OD-934): M09, M10, M11 and M14 scope, SPEC lists, exit criteria and owner checks; M03 note on the format items needed first; SPEC-064 added to §3 (order 26a); tempo recording renumbered SPEC-066 (`[coordinator]` confirm); §7a row. No milestone reordered. Every change marked *(OD-933)*. Status unchanged. |
 | 0.3 + OD-936 | 30 Dec 2026 | session A-ARTMAP-002 (fresh specification agent, ENV-A) | Owner decisions OD-936: M03 note (SPEC-001 v0.6 and SPEC-010 v0.7 written; small M01 addition task before the format writer); M09 and M11 scope for downloadable profiles (SPEC-064 §5.26); M14 automation scope decided and the downloadable-profile interface; M22 licensing review of downloadable profiles; SPEC-064 v0.2 in the order table; SPEC-066 confirmed; §7a PLY-178. Marked `(OD-936)`. |
+| 0.3 + OD-937 | 30 Dec 2026 | session A-FBG-001 (fresh specification agent, ENV-A) | Owner requirement OD-937 (mixer feedback prevention): M03 note (SPEC-001 v0.6 §5.15.13 and SPEC-010 §5.3.8 before the format writer; M02 unaffected); M10, M11, M12 and M14 scope, SPEC lists and exit criteria; M14 owner checks; SPEC-077 in §3 (order 30b). No milestone reordered, no size changed. Marked *(OD-937)*. Status unchanged. |

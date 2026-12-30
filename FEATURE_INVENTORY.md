@@ -5,6 +5,7 @@
 **Companion:** `BACKLOG_CURRENT_JUBELLE.md` (known issues of the current Jubelle, each tied to the `BUG-` and feature IDs here).
 **Changes (OD-933):** 30 Dec 2026, session A-ARTMAP-001 (fresh specification agent): the owner-requested articulation-to-key-switch playback (OD-933) and third-party instrument integration (OD-934) added as PLY-147 to PLY-177 (category 5), with the 23 Dec VST3 request (PLY-169, PLY-170); PLY-022, PLY-094, PLY-098 and PLY-122 updated; source keys OR-A, OR-T, OR-V; summary counts updated. Specified in `specs/SPEC-064-articulation-playback-mapping.md`. Every changed row is marked `(OD-933)`.
 **Changes (OD-936):** 30 Dec 2026, session A-ARTMAP-002 (fresh specification agent): the owner's decisions on SPEC-064 v0.1 recorded: PLY-178 (downloadable instrument profiles that configure the score; Jubelle ships no third-party plug-ins or content) added; the `[owner-decision]` flags of PLY-152, PLY-153, PLY-156, PLY-157, PLY-158, PLY-163 and PLY-174 marked decided; PLY-167, PLY-173 and PLY-177 notes updated; source key `OD-936`; summary counts updated. Every changed row is marked `(OD-936)`.
+**Changes (OD-937):** 30 Dec 2026, session A-FBG-001 (fresh specification agent): the owner-approved mixer feedback prevention (OD-937) added as PLY-179 to PLY-183 (category 5); PLY-004 and PLY-028 notes; source keys `OR-F`, `AP-F`; summary counts updated. Specified in `specs/SPEC-077-mixer-routing-and-feedback-prevention.md`. Every changed row is marked `(OD-937)`.
 
 ## Purpose and rules
 This is the complete functionality checklist for Jubelle Next. The owner does not want any feature forgotten (BR §3, §11.6). Every specification declares which IDs it covers (`specs/SPEC-000-process.md` §2), so every item here must eventually be claimed by a specification and a milestone.
@@ -32,6 +33,8 @@ This is the complete functionality checklist for Jubelle Next. The owner does no
 | `OR-T` | `inputs/user/2026-12-30 Owner request - Third-party instrument integration.md` (owner, 30 Dec; OD-934): `T-n` = the n-th of his sixteen areas (OD-933) |
 | `OR-V` | `inputs/user/2026-12-23 Owner request - VST3 performance and automatic plug-in configuration.md` (owner, 23 Dec) (OD-933) |
 | `OD-936` | `DECISIONS.md` OD-936: the owner's answers of 30 Dec on SPEC-064 v0.1 and `architecture/ARTMAP-EARLY-DECISIONS.md`, `item n` = its numbered item (OD-936) |
+| `OR-F` | `inputs/user/2026-12-30 Owner request - Mixer feedback prevention.md` (owner, 30 Dec; OD-937): `n` = the n-th point of his "The system should" list; `scope` = his list of node kinds (OD-937) |
+| `AP-F` | `inputs/astra/feedback-guard/Jubelle-Feedback-Guard.md` and its mockup (Astra's proposal approved by the owner, OD-935, OD-937): `¶n` = its n-th paragraph, `case n` = its n-th acceptance case (OD-937) |
 
 ### Status vocabulary (current Jubelle, as reported)
 | Status | Meaning |
@@ -79,7 +82,7 @@ Counts are by the group an item is listed in (ARR and CND include the kept `NOT-
 |---|---|---|---|---|---|---|
 | Music notation and editing (NOT) | 61 | 3 | 0 | 0 | 7 | 71 |
 | Engraving and layout (ENG) | 69 | 26 | 2 | 0 | 10 | 107 |
-| Playback and audio (PLY) | 54 | 43 | 29 | 0 | 46 (OD-936) | 172 (OD-933, OD-936) |
+| Playback and audio (PLY) | 54 | 43 | 29 | 0 | 51 (OD-937) | 177 (OD-933, OD-936, OD-937) |
 | File handling (FIL) | 23 | 11 | 3 | 0 | 11 | 48 |
 | Application experience (APP) | 69 | 30 | 25 | 0 | 15 | 139 |
 | Workflow profiles (WFP) | 10 | 1 | 1 | 0 | 4 | 16 |
@@ -87,9 +90,9 @@ Counts are by the group an item is listed in (ARR and CND include the kept `NOT-
 | Presentation and condensing (CND) | 3 | 0 | 69 | 0 | 1 | 73 |
 | Commercial infrastructure (COM) | 17 | 1 | 9 | 0 | 24 | 51 |
 | Known bugs (BUG) | 0 | 0 | 0 | 38 | 0 | 38 |
-| **Total** | **381** | **119** | **145** | **38** | **120** (OD-936) | **803** (OD-933, OD-936) |
+| **Total** | **381** | **119** | **145** | **38** | **125** (OD-937) | **808** (OD-933, OD-936, OD-937) |
 
-Items carrying `[confirm]`: 199. Items carrying `[owner-decision]`: ~~57~~ 51 *(OD-936: 7 decided, 1 added)*. Items marked `(added: professional baseline)`: 73. *(OD-933: 31 PLY rows added, 9 of them `[owner-decision]`; PLY-022 is now owner-requested.)*
+Items carrying `[confirm]`: 199. Items carrying `[owner-decision]`: ~~57~~ ~~51~~ 53 *(OD-936: 7 decided, 1 added; OD-937: 2 added, PLY-181, PLY-182)*. Items marked `(added: professional baseline)`: 73. *(OD-933: 31 PLY rows added, 9 of them `[owner-decision]`; PLY-022 is now owner-requested.)*
 
 ---
 
@@ -238,7 +241,7 @@ Everything here must exist in Jubelle Next, re-specified and re-implemented inde
 | ID | Feature | Current status | Source | Target | Flags |
 |---|---|---|---|---|---|
 | PLY-003 | Playback engine | Inherited? | BR §1; BR §3 | M? | [confirm] |
-| PLY-004 | Mixer: volume, pan, mute, solo per instrument; VST3 effects as mixer channels | Inherited? | BR §3; FB R | M? | [confirm] |
+| PLY-004 | Mixer: volume, pan, mute, solo per instrument; VST3 effects as mixer channels | Inherited? | BR §3; FB R | M? | [confirm]; (OD-937) routing never loops: PLY-179 |
 | PLY-005 | Sound selection per instrument | Inherited? | BR §3 | M? | [confirm] |
 | PLY-006 | SoundFont playback (SF2, SF3) | Impl | BR §3; FB E; FB R | M? | |
 | PLY-063 | A built-in General-MIDI-style SoundFont, level-balanced | Impl | FB AC | M? | The base program's sound set; **not** reusable in Jubelle Next (see PLY-021) |
@@ -937,7 +940,7 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | PLY-146 | Plug-in isolation: a crashing plug-in cannot crash Jubelle or lose the score | New | PD | M? | (added: professional baseline) |
 | PLY-022 | Expression maps: playing techniques and articulations mapped to library key switches or controllers | New | FB AC; OR-A; OR-T | M09, M11 | (OD-933) **owner-requested** (OD-933, OD-934): no longer a professional-baseline item awaiting OD-01; realised as instrument profiles (PLY-148); covers PLY-098; detailed by PLY-147 to PLY-177 |
 | PLY-023 | Humanisation (timing and velocity variation), off by default | New | FB Y | M? | (added: professional baseline). FB Y asks for a tight ensemble with no random timing |
-| PLY-028 | Effects per channel and master: reverb, EQ, compression | New | — | M? | (added: professional baseline) [confirm] partly inherited |
+| PLY-028 | Effects per channel and master: reverb, EQ, compression | New | — | M? | (added: professional baseline) [confirm] partly inherited; (OD-937) sidechain inputs are routing edges (PLY-179) |
 | PLY-029 | Real-time and step-time MIDI recording | New | BR §3 | M? | (added: professional baseline) |
 | PLY-030 | Audio device, buffer size and sample-rate settings; WASAPI and Core Audio; ASIO | New | — | M? | (added: professional baseline) [owner-decision] ASIO (DN-05) |
 | PLY-032 | Tuning systems and temperaments | New | — | M? | (added: professional baseline) |
@@ -977,6 +980,11 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | PLY-176 | No commercial library hard-coded; every library fact only in profiles, from authorised documentation or owner testing, never assumed | Rule | OR-T; OR-A Validation | M09 | (OD-933) SPEC-064-R-01, R-04 |
 | PLY-177 | No profile naming a commercial library, vendor or host shipped with Jubelle until the owner's licensing review | Rule | OR-T (monetisation rights) | M22 | (OD-933) [owner-decision] review L-4; (OD-936) stands (SPEC-064-R-118): profiles are downloadable separately (PLY-178), none naming a commercial library ships in the app |
 | PLY-178 | Downloadable instrument profiles (presets): Jubelle ships no third-party plug-ins or content; profiles and profile packages are downloaded separately and loading one configures the score to use the plug-in it describes (instance, slots, routes, embedded profiles, assignments, mixer channels, drum mapping; one undo step); install with validation and provenance, versioning and updates that never overwrite the user's edits, removal that never changes a project; data only (no samples, plug-in states, scripts or executable code); no network contact unless the user starts it | New | OD-936 item 2; OR-V; OR-T T-1, T-16 | M09 (engine), M11 (instances), UI M14, hosting M22 | (OD-936) SPEC-064 §5.26; [owner-decision] source, hosting, publisher, naming and signing (licensing review, Q-64-07) |
+| PLY-179 | Mixer feedback prevention: a routing connection that could create a loop is never activated, direct or indirect, through instrument channels, plug-in outputs, aux returns, sends before or after the fader, group buses, the master, direct outputs and sidechains; muted, soloed-out, −∞, switched-off, bypassed and delayed connections count; no internal-feedback mode | New | OR-F scope, 1; AP-F ¶1 | M01/M03 (model rule), M10 (engine), M11 (sidechains, plug-in buses) | (OD-937) owner requirement; SPEC-077 §5.1 to §5.3; SPEC-001-INV-059 |
+| PLY-180 | A blocked connection is explained: destinations that would loop shown unavailable with a reason; a refused change shows the loop path in red and the proposed connection separately, one plain sentence and the path as text, Cancel / Choose another destination; mix, audio, routing, Undo history and playback unchanged | New | OR-F 1 to 4; AP-F ¶3 | M12 (theme, messages), M14 (mixer and routing view) | (OD-937) SPEC-077 §5.6 |
+| PLY-181 | The same check for every way of changing routing: mixer controls, Properties, shortcuts, command search, mapped MIDI controllers, scripts, routing automation (every destination it can select), paste, templates, preset recall, profile packages, undo, redo and history jumps; imported routing presets checked on import and when applied | New | OR-F 5, 6; AP-F ¶3 | M02/M03 (undo, via the model rule), M10, M14, M19 (scripts) | (OD-937) SPEC-077 §5.7; [owner-decision] "Apply the rest" for presets (Q-77-02) |
+| PLY-182 | Saved projects and templates validated on open: a connection that would loop is kept inactive (never deleted), explained in a notice and repairable (another destination, turn on when safe, remove); the project opens normally, not as damaged, with no score data lost | New | OR-F 5; AP-F ¶3 | M03 | (OD-937) SPEC-077 §5.8; SPEC-001-R-240; SPEC-010-R-128; [owner-decision] which connection is turned off first (Q-77-01) |
+| PLY-183 | Routing changes validated off the audio thread and published all at once at an audio buffer boundary, with revision check and retry, during playback without stopping it; an unvalidated route is never auditioned | New | OR-F 4; AP-F ¶2 | M10 | (OD-937) SPEC-077 §5.5 |
 
 ### File handling (FIL)
 | ID | Feature | Current status | Source | Target | Flags |
