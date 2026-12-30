@@ -288,7 +288,7 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | — | Knuth TAOCP 3 | — | not opened | — | — | paid-only. |
 
 ## Summary of pass 1 (A-REFSET-002, 30 Dec 2026)
-- Citations marked `[verified-1]`: 53 (across E01–E33; several back more than one item). Of these, 12 are free sources this pass added because the cited one failed (Wikipedia pages, the Unicode Character Database).
+- Citations marked `[verified-1]`: 53 (across E01–E33; several back more than one item). Of these, 8 are free sources this pass added because the cited one failed (Wikipedia pages, the Unicode Character Database).
 - Checks that failed (source opened but did not state the proposition, or could not be opened: Unicode ch. 22 PDF refused robots; SMF 1.0 needs a members' download): 23 rows above. A further 14 rows were partial and led to narrowing.
 - Paid-only or unmarked journal/book citations not opened: 48 rows (paid-only books and standards; journal articles with no free copy recorded, left unverified).
 - Items moved whole to the always-counted list: 8. Items narrowed with a part moved to a new `On` line: 13. New `On` lines: 21. Nothing widened; no exclusion added. E18-O1, E19-O2 untouched.
