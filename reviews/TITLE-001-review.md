@@ -91,3 +91,10 @@
 
 - **To the coordinator:** commission (1) the SPEC-001 additive record (§2), with owner approval; (2) the SPEC-050/051 "embedded page" display-list item (A4); (3) a SPEC-901-R-83 fuzz-target row for imported title-page files (SPEC-010 T-67); (4) SPEC-081 (M08) to carry the behaviour of ENG-115 to ENG-122.
 - **Inventory:** 11 rows added (ENG-115 to ENG-122, FIL-054 to FIL-056), all category 5, target M08 (storage M03; interface M13, M15).
+
+
+## Owner answers (30 Dec 2026, OD-943)
+- Q-TP-1: PDF, PNG, JPEG, SVG (recommended).
+- Q-TP-2: **Full score only**: parts keep their generated title pages; no per-part import. ENG rows for parts are to read accordingly.
+- Q-TP-3: Fit and centre with a warning (recommended).
+- Q-TP-4: imported page becomes page 1 (recommended).
