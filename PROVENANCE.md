@@ -40,6 +40,7 @@ Records where every document in this repository came from: who or what wrote it,
 | `architecture/ARTMAP-EARLY-DECISIONS.md`, `reviews/ARTMAP-001-review.md` | ENV-A | A-ARTMAP-001, A-ARTMAP-002, A-FBG-001 | as above | — | Draft |
 | `specs/SPEC-906-provenance-and-similarity-scan.md` v0.8–v0.10 | ENV-A | A-906v08, A-906v09, A-906v10 | BS-001..BS-003 provisional scores, SCAN-RULES-REVIEW-002 | blind runs BS-002, BS-003 | v0.10 Approved (owner), OD-940 |
 | `reviews/SPEC-REVIEW-GPT-001.md` | ENV-O (fresh GPT chat, owner-run) | task `handoff/astra/SPEC-REVIEW-GPT-001.md` | SPEC-064 v0.2, SPEC-077 v0.1, ARTMAP-EARLY-DECISIONS, owner requests | screened by the coordinator (text only, no code or vendor data) | outside review; 4 Blocker, 17 Major, 1 Minor |
+| `reviews/SPEC-REVIEW-GPT-001-disposition.md`; SPEC-064 v0.3, SPEC-077 v0.2, SPEC-001 v0.6 §5.15.14, SPEC-010 v0.7 §5.3.9 | ENV-A | A-ARTMAP-003 | SPEC-REVIEW-GPT-001 | owner answers OD-945 | Draft |
 
 Further entries are added as each agent session completes (see below).
 
