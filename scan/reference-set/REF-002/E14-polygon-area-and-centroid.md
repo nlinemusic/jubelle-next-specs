@@ -5,7 +5,7 @@ For a simple polygon with vertices listed in order, the signed area is half the 
 
 ## Defining operations (X2)
 - **E14-D1** One pass over all edges including the closing edge, accumulating x_i·y_{i+1} − x_{i+1}·y_i (or an algebraically identical form, for example (x_{i+1} − x_i)(y_{i+1} + y_i) with the opposite sign); halving the total. O'Rourke §1.3.
-- **E14-D2 Centroid:** accumulating (x_i + x_{i+1}) and (y_i + y_{i+1}) each weighted by the same cross product, then dividing by 6A (or 3 × twice-area). The division needs the area (order dependency). Bourke 1988.
+- *(E14-D2 moved to E14-O8 by A-REFSET-002, REF-002: the free copies opened give the centroid formula only as an image or not at all; see VERIFY-1.)*
 - **E14-D3** Signed area positive for counter-clockwise vertices in a y-up system (X3, with E12-D2).
 
 ## Optional choices (always counted)
@@ -16,8 +16,10 @@ For a simple polygon with vertices listed in order, the signed area is half the 
 - **E14-O5** Computing area and centroid in one function or two; return type (struct, pair, out parameters).
 - **E14-O6** Names (`area2`, `signedArea`, `shoelace`, `cx`, `cy`, `a`, `factor`).
 - **E14-O7** Centroid of the vertices or of the boundary instead of the region, when the quoted text says only "centre".
+- **E14-O8** *(was E14-D2; moved by A-REFSET-002, REF-002)* Centroid: accumulating (x_i + x_{i+1}) and (y_i + y_{i+1}) each weighted by the same cross product, then dividing by 6A (or 3 × twice-area). Counted: no verified free source.
 
 ## Citations
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., 1998, §1.3 "Area of Polygon". Section title checked: https://www.science.smith.edu/~jorourke/books/cgc-dtoc.html ; formula propositions [verify citation]
-- P. Bourke, "Calculating the area and centroid of a polygon", July 1988, public web page. https://paulbourke.net/geometry/polygonmesh/ [verify citation]
+- P. Bourke, "Calculating the area and centroid of a polygon", July 1988, public web page. https://paulbourke.net/geometry/polygonmesh/ [verified-1] for E14-D3 only (positive area for counter-clockwise order; the formulas are images and were not read) (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
 - B. R. Braden, "The Surveyor's Area Formula", *The College Mathematics Journal* 17(4):326–337, 1986.
+- *(added by A-REFSET-002, REF-002)* Wikipedia, "Shoelace formula", public web page, copy as served 29 Dec 2026 (stored copy of 21 Dec 2026), https://en.wikipedia.org/wiki/Shoelace_formula , triangle form (one signed 2×2 determinant per edge, halved) and orientation (counter-clockwise positive). [verified-1] for E14-D1 and E14-D3 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)

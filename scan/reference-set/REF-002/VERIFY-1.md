@@ -122,3 +122,45 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | — | O'Rourke | — | not opened | — | — | title-only. |
 | — | CLRS; Goldman | — | not opened | — | — | paid-only. |
 
+## E13 Point in polygon
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E13-D1 | Franklin, "PNPOLY – Point Inclusion in Polygon Test" | page as served 29 Dec 2026 | https://wrfranklin.org/Research/Short_Notes/pnpoly.html | whole page | yes | Visits every edge (first paired with last), checks the edge straddles the point's horizontal line, checks the crossing is on the ray, flips a parity flag. |
+| E13-D2 | ISO 32000-1:2008, Adobe free copy | PDF 32000-1:2008 as published by Adobe | https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf | 8.5.3.3.2 Nonzero Winding Number Rule | partial | Ray count goes up for crossings one way and down the other; non-zero is inside. It does not state the per-edge "point left of an upward edge" test. Item narrowed; that test is new E13-O8. |
+| E13-D3 | same | same | same | 8.5.3.3 Filling (8.5.3.3.2, 8.5.3.3.3) | yes | Defines both fill rules. Title in REF-001 ("Winding Number Rules") corrected to "Filling". |
+| — | Haines 1994 | — | not opened | — | — | paid-only. |
+| — | Hormann–Agathos 2001 (Elsevier) | — | not opened | — | — | treated as paid: unverified. |
+| — | O'Rourke | — | not opened | — | — | title-only. |
+
+## E14 Polygon area and centroid
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E14-D1 | Bourke, polygon area and centroid | page as served 29 Dec 2026; section July 1988 | https://paulbourke.net/geometry/polygonmesh/ | Calculating the area and centroid of a polygon | no | Closing vertex and sign rule in text, but the formula is an image. |
+| E14-D1 | Wikipedia "Shoelace formula" (second source, added) | stored copy 21 Dec 2026 | https://en.wikipedia.org/wiki/Shoelace_formula | triangle form (no heading visible) | yes | Sums one signed 2×2 determinant per edge and halves it; formulas themselves not in the copy read, but the per-edge determinant is the item's term. Pass 2 should look at the rendered formula. |
+| E14-D2 | Bourke | as above | as above | same | no | Centroid formula is an image. |
+| E14-D2 | Wikipedia "Centroid" (second source) | stored copy 16 Nov 2026 | https://en.wikipedia.org/wiki/Centroid | polygon passage | no | Formula stripped from the copy read. Item moved to E14-O8. |
+| E14-D3 | Bourke | as above | as above | same | yes | Sign of the unsigned-off area gives order: positive counter-clockwise. (Shoelace page says the same.) |
+| — | O'Rourke | — | not opened | — | — | title-only. |
+| — | Braden 1986 (T&F) | — | not opened | — | — | treated as paid: unverified. |
+
+## E16 Least squares
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E16-D1 | NIST/SEMATECH e-Handbook | stored copy 18 Dec 2026 | https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd141.htm | 4.1.4.1 Linear Least Squares Regression | no | Minimising squared deviations, but no closed-form slope or intercept. |
+| E16-D1 | Wikipedia "Simple linear regression" (second source) | stored copy 21 Sep 2026 | https://en.wikipedia.org/wiki/Simple_linear_regression | Formulation and computation (inferred) | no | Formulas stripped from the copy read; intercept-from-slope only implied. Item moved to E16-O7. |
+| E16-D2 | NIST 4.1.4.1 | as above | as above | 4.1.4.1 | no | No design matrix or solver named. |
+| E16-D2 | Wikipedia "Linear least squares" (second source, added) | stored copy 30 Nov 2026 | https://en.wikipedia.org/wiki/Linear_least_squares | body (headings not visible) | yes | Builds the design matrix from the observations; solves by the normal equations or orthogonal decomposition methods. QR and SVD not named by name: pass 2 to judge. |
+| E16-D3 | NIST e-Handbook | stored copy 14 Nov 2026 | https://www.itl.nist.gov/div898/handbook/pmd/section1/pmd143.htm | 4.1.4.3 Weighted Least Squares Regression | partial | A weight per data point in the fitting criterion; squared-residual form not written. |
+| E16-D3 | Wikipedia "Linear least squares" (second source) | as above | as above | WLS passage | yes | Weighted least squares minimises a weighted sum of squared residuals. |
+| — | Numerical Recipes 3e; Golub–Van Loan 4e | — | not opened | — | — | paid-only. |
+| — | Welford 1962 (Technometrics) | — | not opened | — | — | treated as paid: unverified. |
+
+## E17 Bézier flattening
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E17-D1 | Sederberg, *Computer Aided Geometric Design*, BYU course notes, 2012 | PDF from BYU ScholarsArchive (stored copy 12 Dec 2026) | https://scholarsarchive.byu.edu/cgi/viewcontent.cgi?article=1000&context=facpub | 2.3 The de Casteljau Algorithm | yes | Repeated linear interpolation of neighbouring points gives the curve point; the same table gives the control points of the two halves. Cited "ch. 2" corrected to §2.3. |
+| E17-D2 | same | same | same | 15.4 Tessellation of Bézier Curves and Surfaces | yes | Samples evenly in the parameter domain and joins the points into a polyline. |
+| E17-D3 | same | same | same | 2.3 and 15.4 | no | Only repeated subdivision until polygons converge, and even sampling; no flatness test. No other free source cited; item moved to E17-O9. |
+| E17-D4 | ISO 32000-1:2008, Adobe free copy | as published by Adobe | https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf | 10.6.2 Flatness Tolerance | yes | The tolerance is the largest allowed device-pixel distance between the curve and its approximating segments, set by `i` or FL. §8.5.2.2 Cubic Bézier Curves also opened: defines the curve, no subdivision method. |
+| — | Farin 5e; Wang 1984 | — | not opened | — | — | paid-only. |
+
