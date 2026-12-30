@@ -12,6 +12,10 @@ Select bar 18 on Trumpet 1. The right panel names the staff and bar before offer
 
 The lower shelf holds duration, rest and accidental choices. Keep the active duration visible when the inspector closes. Concert pitch changes the displayed spelling and staff view while preserving sounding pitch. “From score” follows written playback instructions. Any playback override gets a visible label and a reset action. No playback setting inserts hidden notes.
 
+## Instrument Rack · shared instruments
+
+[Assign four trumpet staves to one plug-in](Jubelle-Instrument-Rack.md) and retain independent articulation profiles and mixer returns. Use the rack for assignments and the console for mixing.
+
 ## Mixer · audition the same passage
 
 ![Thirteen visible strips with Trumpet 1 selected and a pinned stereo master](Jubelle-Mixer.png)
