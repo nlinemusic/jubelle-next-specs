@@ -10,7 +10,7 @@
 | Authoring session | A-ARTMAP-001 (`sessions/2026-12-30-A-ARTMAP-001.prompt.md`), fresh specification agent, environment ENV-A |
 | Reviewers | none yet |
 | File name | kept as the session prompt set it (`SPEC-064-articulation-playback-mapping.md`); the title was broadened by OD-934 so that one specification holds one profile format and one rule set. A companion specification was considered and not chosen (§1.4). |
-| Inventory items covered | **Primary:** PLY-022, PLY-098, PLY-122, PLY-147 to PLY-170 (OD-933, OD-934). **Shared with the owning playback and plug-in specifications:** PLY-008, PLY-012 (VST3 instruments follow the dynamic steps), PLY-015, PLY-035, PLY-038 and PLY-039 (sampled versus synthesised realisation), PLY-054, PLY-061 and PLY-074 (multi-output drum stems), PLY-092, PLY-094, PLY-095, PLY-096, PLY-099, PLY-119 (rule), PLY-137, PLY-145, PLY-146 |
+| Inventory items covered | **Primary:** PLY-022, PLY-098, PLY-122, PLY-147 to PLY-177 (OD-933, OD-934). **Shared with the owning playback and plug-in specifications:** PLY-008, PLY-012 (VST3 instruments follow the dynamic steps), PLY-015, PLY-035, PLY-038 and PLY-039 (sampled versus synthesised realisation), PLY-054, PLY-061 and PLY-074 (multi-output drum stems), PLY-092, PLY-094, PLY-095, PLY-096, PLY-099, PLY-119 (rule), PLY-137, PLY-145, PLY-146 |
 | Requirement sources | OD-933 (owner's message "OM-A" points 1–8 and proposal "PR-A" items 1–9 with its acceptance table), OD-934 (owner's request "OR-T", areas T-1 to T-16 in his order), the 23 Dec request "OR-V" |
 | Review of the inputs | `reviews/ARTMAP-001-review.md` |
 | Early decisions | `architecture/ARTMAP-EARLY-DECISIONS.md` (ED-01 to ED-17) |

@@ -3,6 +3,7 @@
 **Status:** Draft 1, session A1b (fresh specification agent), 1 Dec 2026. Not reviewed by another agent. Not approved by the owner.
 **Supersedes:** `sessions/2026-12-01-A1-draft0-FEATURE_INVENTORY.md` (draft 0, written without the screened inputs). IDs from draft 0 are kept where the item matches; see "ID history" below.
 **Companion:** `BACKLOG_CURRENT_JUBELLE.md` (known issues of the current Jubelle, each tied to the `BUG-` and feature IDs here).
+**Changes (OD-933):** 30 Dec 2026, session A-ARTMAP-001 (fresh specification agent): the owner-requested articulation-to-key-switch playback (OD-933) and third-party instrument integration (OD-934) added as PLY-147 to PLY-177 (category 5), with the 23 Dec VST3 request (PLY-169, PLY-170); PLY-022, PLY-094, PLY-098 and PLY-122 updated; source keys OR-A, OR-T, OR-V; summary counts updated. Specified in `specs/SPEC-064-articulation-playback-mapping.md`. Every changed row is marked `(OD-933)`.
 
 ## Purpose and rules
 This is the complete functionality checklist for Jubelle Next. The owner does not want any feature forgotten (BR §3, §11.6). Every specification declares which IDs it covers (`specs/SPEC-000-process.md` §2), so every item here must eventually be claimed by a specification and a milestone.
@@ -26,6 +27,9 @@ This is the complete functionality checklist for Jubelle Next. The owner does no
 | `DEC DN-nn`, `D-nnn` | `DECISIONS.md` (coordinator's register: DN = awaiting the owner; D = coordinator decisions within the owner's authorisation). Not owner decisions unless stated |
 | `LR-nn` | `LEGAL_RISKS.md` |
 | `PD` | the owner's project description (offline, reliable, crash-safe, realistic playback), as quoted in the 1 Dec brief's context |
+| `OR-A` | `inputs/user/2026-12-30 Owner request - Articulation keyswitch mapping.md` (owner, 30 Dec; OD-933): `OM n` = point n of his message, `PR n` = item n of his proposal, `PR tests` = its acceptance table (OD-933) |
+| `OR-T` | `inputs/user/2026-12-30 Owner request - Third-party instrument integration.md` (owner, 30 Dec; OD-934): `T-n` = the n-th of his sixteen areas (OD-933) |
+| `OR-V` | `inputs/user/2026-12-23 Owner request - VST3 performance and automatic plug-in configuration.md` (owner, 23 Dec) (OD-933) |
 
 ### Status vocabulary (current Jubelle, as reported)
 | Status | Meaning |
@@ -73,7 +77,7 @@ Counts are by the group an item is listed in (ARR and CND include the kept `NOT-
 |---|---|---|---|---|---|---|
 | Music notation and editing (NOT) | 61 | 3 | 0 | 0 | 7 | 71 |
 | Engraving and layout (ENG) | 69 | 26 | 2 | 0 | 10 | 107 |
-| Playback and audio (PLY) | 54 | 43 | 29 | 0 | 14 | 140 |
+| Playback and audio (PLY) | 54 | 43 | 29 | 0 | 45 | 171 (OD-933) |
 | File handling (FIL) | 23 | 11 | 3 | 0 | 11 | 48 |
 | Application experience (APP) | 69 | 30 | 25 | 0 | 15 | 139 |
 | Workflow profiles (WFP) | 10 | 1 | 1 | 0 | 4 | 16 |
@@ -81,9 +85,9 @@ Counts are by the group an item is listed in (ARR and CND include the kept `NOT-
 | Presentation and condensing (CND) | 3 | 0 | 69 | 0 | 1 | 73 |
 | Commercial infrastructure (COM) | 17 | 1 | 9 | 0 | 24 | 51 |
 | Known bugs (BUG) | 0 | 0 | 0 | 38 | 0 | 38 |
-| **Total** | **381** | **119** | **145** | **38** | **88** | **771** |
+| **Total** | **381** | **119** | **145** | **38** | **119** | **802** (OD-933) |
 
-Items carrying `[confirm]`: 199. Items carrying `[owner-decision]`: 48. Items marked `(added: professional baseline)`: 74.
+Items carrying `[confirm]`: 199. Items carrying `[owner-decision]`: 57. Items marked `(added: professional baseline)`: 73. *(OD-933: 31 PLY rows added, 9 of them `[owner-decision]`; PLY-022 is now owner-requested.)*
 
 ---
 
@@ -573,11 +577,11 @@ Each item exists in some form in current Jubelle but is incomplete, defective, o
 | PLY-093 | Glissandos aim at swung onsets and work with accents and falls on the target; checked with whole, dotted, tied and tuplet notes | Not impl | FB C; FB R | M? | test obligation |
 | PLY-002 | Playback and audio-export quality improvements | Partial | BR §5; FB J | M? | BUG-006 → BUG-019, BUG-023 to BUG-028 |
 | PLY-020 | Realistic instrument playback overall | Partial | BR §1; FB D; PD | M? | |
-| PLY-094 | Realistic big band (saxes especially) through commercial or physical-modelling libraries via VST3 | Limited | FB D; FB AC | M? | BUG-038 |
+| PLY-094 | Realistic big band (saxes especially) through commercial or physical-modelling libraries via VST3 | Limited | FB D; FB AC; OR-T | M? | BUG-038. (OD-933) The owner's own libraries are the priority targets: PLY-175 |
 | PLY-095 | Clear message when a plug-in can't load: the file, the reason, what to try | Not impl | FB E; FB R | M? | |
 | PLY-096 | Rescan plug-ins | Not impl | FB E; FB R | M? | |
 | PLY-097 | Per-plug-in enable and disable; audio and scripting plug-ins listed on one Plugins page | Not impl | FB E; FB H; FB R | M? | |
-| PLY-098 | Key switches for articulations in VST3 libraries (staccato, falls, mutes) | Not impl | FB D; FB AC | M? | |
+| PLY-098 | Key switches for articulations in VST3 libraries (staccato, falls, mutes) | Not impl | FB D; FB AC; OR-A; OR-T T-2 | M09, M11 | (OD-933) **owner-requested** (OD-933, OD-934); detailed by PLY-147 to PLY-177; SPEC-064 |
 | PLY-099 | Per-instrument level trims for VST3 instruments | Not impl | FB D; FB X; FB AC | M? | |
 | PLY-100 | Plain explanation when a third-party sound engine can't play in Jubelle (current: MuseSounds refuses to start outside its own host), shown in Preferences › Sound and the Learning Center, as a quiet status line rather than a start-up warning | Limited | FB D; FB L; FB Y | M? | decided (owner): accepted, no vendor contact. [confirm] wording for Jubelle Next, which has no base-program engine |
 | PLY-019 | Native video export (MP4) of the score synchronised with playback, built in, from the normal menus, no plug-in or external application | Partial | BR §3; REQ Video; FB J; FB R | M? | |
@@ -685,7 +689,7 @@ Approved or proposed for current Jubelle but not built, items the owner placed "
 | PLY-120 | SFZ player (sfizz, BSD-2-Clause) built in, rather than only as a plug-in | Planned | FB AC | M? | [owner-decision] |
 | PLY-121 | Free sound libraries recommended to users, not bundled unless redistributable (VSCO 2 CE, VCSL; Virtual Playing Orchestra not bundled; GeneralUser GS bundling is the owner's call) | Planned | FB D; FB AC | M? | decided (owner): P2 recommend, don't bundle non-redistributable. [owner-decision] GeneralUser GS |
 | PLY-007 | Other sound-library formats supported where feasible (beyond SoundFont, SFZ and VST3) | Planned | BR §3; FB D; FB AC | M? | [confirm] which formats |
-| PLY-122 | Sample-based falls through plug-in libraries with key switches (to investigate) | Planned | FB X | M? | |
+| PLY-122 | Sample-based falls through plug-in libraries with key switches (to investigate) | Planned | FB X; OR-A PR 4–5 | M09, M11 | (OD-933) now required, no longer "to investigate": a sampled fall is selected by the profile and never gets a second synthetic fall, accent or shortening (SPEC-064-R-31 to R-33) |
 | PLY-123 | Role-aware Basie model: ride and hi-hat on the drummer curve; horns on a lower ratio, downbeats slightly behind, offbeats with the cymbal; guitar and bass in even quarters (guitar short and light); tempo-dependent placement; tight ensemble, no random timing | Planned | FB R; FB Y | M? | proposal only; owner's listening required [confirm] |
 | PLY-124 | Basie horn phrasing in playback only: unmarked quarters short; eighths long except before rests and at phrase ends; last offbeat of a phrase accented and clipped; kicks accented | Planned | FB R; FB Y | M? | [confirm] |
 | PLY-125 | Feel characters: Light (soloist-like), Medium (moderate triplet feel), Heavy (shuffle-like, keeps unevenness at speed) | Planned | FB Y | M? | [confirm] |
@@ -929,7 +933,7 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | PLY-021 | Jubelle Next's own default sound set covering every template instrument (the base program's set is not reused) | New | FB AC; BR §1 | M? | [owner-decision] which library (DN-06, OD-07) |
 | PLY-145 | VST3 hosting on macOS as well as Windows | New | BR §1; BR §3 | M? | |
 | PLY-146 | Plug-in isolation: a crashing plug-in cannot crash Jubelle or lose the score | New | PD | M? | (added: professional baseline) |
-| PLY-022 | Expression maps: playing techniques and articulations mapped to library key switches or controllers | New | FB AC | M? | (added: professional baseline); covers PLY-098 |
+| PLY-022 | Expression maps: playing techniques and articulations mapped to library key switches or controllers | New | FB AC; OR-A; OR-T | M09, M11 | (OD-933) **owner-requested** (OD-933, OD-934): no longer a professional-baseline item awaiting OD-01; realised as instrument profiles (PLY-148); covers PLY-098; detailed by PLY-147 to PLY-177 |
 | PLY-023 | Humanisation (timing and velocity variation), off by default | New | FB Y | M? | (added: professional baseline). FB Y asks for a tight ensemble with no random timing |
 | PLY-028 | Effects per channel and master: reverb, EQ, compression | New | — | M? | (added: professional baseline) [confirm] partly inherited |
 | PLY-029 | Real-time and step-time MIDI recording | New | BR §3 | M? | (added: professional baseline) |
@@ -939,6 +943,37 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | PLY-035 | Faster-than-real-time offline rendering, including plug-ins | New | — | M? | (added: professional baseline) |
 | PLY-144 | MIDI 2.0 input and output where feasible | New | CLEANROOM §1 | M? | (added: professional baseline) |
 | PLY-018 | Audio synchronisation: a score aligned to an audio track | New | BR §3 | M? | "where feasible"; [owner-decision] scope |
+| PLY-147 | Write the articulation and the instrument performs it: written articulations translated automatically into library key switches and playback instructions through a chosen instrument profile; no custom scripts, hidden staves, grace notes or manual key-switch programming | New | OR-A (message; PR workflow); OR-T T-2 | M09, M11 | (OD-933) owner-requested; SPEC-064 |
+| PLY-148 | Instrument profiles: data-driven, one per patch and library version, versioned, no sample or executable content; a further library needs a profile, never an engine change | New | OR-A PR 3, PR 8, OM 3, OM 5, OM 6; OR-T T-1 | M09 | (OD-933) SPEC-064 §5.4 |
+| PLY-149 | Profile matching: suggest verified matches, ask when ambiguous, offer manual setup; never assume two patches share keys or that every technique has a sample | New | OR-A PR workflow; OR-T T-1 | M11 | (OD-933) SPEC-064-R-78 |
+| PLY-150 | Performance intent at each sounding attack from staff, voice, instrument changes, slurs, technique spans and markings; a fall is selected before its attack; no retrigger on tie continuations; end-of-note triggers | New | OR-A PR 1 | M09 | (OD-933) SPEC-062, SPEC-064 §5.2 |
+| PLY-151 | Control events exist only in the playback plan, never in the score, notation exports or ordinary MIDI; deterministic order of same-time events; lead times never move the beat | New | OR-A PR 2, PR 6 | M09 | (OD-933) SPEC-064 §5.3 |
+| PLY-152 | Combination resolution (matching combination → attack technique → active span → patch default); compatible modifiers applied separately; never two mutually exclusive switches; unresolved conflicts shown; per-note playback overrides without changing the printed mark | New | OR-A PR 4 | M09 | (OD-933) [owner-decision] model addition ED-02 |
+| PLY-153 | Independent velocity, dynamics and expression: switch velocity separate from the note; configured dynamics, CC1, CC11, volume and pan paths kept; no musical velocities reserved globally; velocity-layer trade-off shown and chosen by the user; no second synthetic accent or shortening | New | OR-A PR 5, OM 4; OR-T T-3 | M09 | (OD-933) [owner-decision] default Q-64-04 |
+| PLY-154 | MIDI CC routing and custom response curves per profile and per instrument | New | OR-T T-4 | M09 (UI M14) | (OD-933) SPEC-064 §5.6 |
+| PLY-155 | Switch state tracked per slot; automatic return after temporary techniques; state rebuilt on seek, loop, repeat, restart, patch reload and offline export; pre-roll for the first attack; stop and route change release held switches | New | OR-A PR 6, OM 5 | M09, M10 | (OD-933) SPEC-064 §5.10 |
+| PLY-156 | Simultaneous parts: incompatible techniques sharing one switch state detected (including a sustained note under a new attack); independent channels or instances used where configured; documented fallback; never steal a sounding voice; different MIDI channels not assumed to isolate a shared patch | New | OR-A PR 7 | M09 | (OD-933) [owner-decision] fallback Q-64-03 |
+| PLY-157 | Multi-timbral instruments: several score instruments on one plug-in instance (slots and routes) | New | OR-T T-8 | M11 | (OD-933) [owner-decision] model addition ED-04 |
+| PLY-158 | Multiple audio outputs per plug-in routed to mixer channels; stems per channel | New | OR-T T-8 | M10, M11 | (OD-933) [owner-decision] model addition ED-08 |
+| PLY-159 | Per-instrument playback transposition (sound only; never notation, switch notes or drum notes) | New | OR-T T-5 | M09 | (OD-933) model addition ED-12 |
+| PLY-160 | Sample attack compensation (perceived onset on the beat) and plug-in latency compensation | New | OR-T T-6 | M09, M10, M11 | (OD-933) SPEC-064 §5.8 |
+| PLY-161 | Intelligent note lengths and transitions: legato by overlap or switch as the patch declares; repeated notes; no double shortening of short samples | New | OR-T T-7 | M09 | (OD-933) SPEC-064 §5.9 |
+| PLY-162 | Library drum maps: score kit components to library sounds, outputs and switches; unmapped components never guessed | New | OR-T T-9 | M09, M11 | (OD-933) SPEC-064 §5.13 |
+| PLY-163 | Automation of mixer and plug-in parameters over musical time; plug-in effects in the mixer | New | OR-T T-10 | M10, M14 | (OD-933) [owner-decision] scope (ED-13, Q-64-06) |
+| PLY-164 | Mapping editor: audition with the prior state restored, manual numeric entry, MIDI Learn from observable input only, timing controls, reset, duplicate, per-project overrides, user presets | New | OR-A PR 8, OM 5 | M09 (UI M14) | (OD-933) SPEC-064 §5.15 |
+| PLY-165 | Explain a note's playback: resolved technique, patch, route, switch number, timing and fallback reason; audition the note | New | OR-A PR 9 | M09 (UI M13, M14) | (OD-933) SPEC-064 §5.16 |
+| PLY-166 | Missing or mismatched patches: notation stays editable, no guessed notes, unverified switches on an unavailable route suppressed (never heard as bass notes), useful warning, remapping offered | New | OR-A PR 8, PR 9, PR tests | M11 | (OD-933) SPEC-064-R-79 |
+| PLY-167 | Reliable preset and project state restoration: embedded versioned profiles, plug-in instances with their named states, routing and assignments saved with the project; kept intact when the plug-in is not installed | New | OR-A PR 8; OR-T T-11 | M03, M11 | (OD-933) SPEC-064 §5.17; SPEC-010 |
+| PLY-168 | Accurate real-time and offline rendering with plug-ins: the same events live and offline; the plug-in's offline mode where supported | New | OR-T T-12; OR-A PR tests | M10, M11 | (OD-933) SPEC-064 §5.18 |
+| PLY-169 | Demanding VST3 plug-ins run as fast as possible: plug-in processing on several cores, Jubelle's own overhead budgeted, efficient CPU and memory use | New | OR-V; OR-T T-13 | M11 | (OD-933) SPEC-064 §5.19; SPEC-075; SPEC-900 |
+| PLY-170 | Plug-ins configured automatically so that they work as intended, for example a drum plug-in's drum map, through verified profiles applied on confirmation | New | OR-V; OR-T T-1, T-9 | M11 | (OD-933) SPEC-064-R-76, R-78 |
+| PLY-171 | Plug-in crash recovery: restart the host, restore the last state, return every patch to the right technique, resume; isolation per instance | New | OR-T T-14 | M11 | (OD-933) SPEC-064 §5.20; SPEC-075 |
+| PLY-172 | Compatibility diagnostics and troubleshooting: per-instrument status, verification summary, conflicts, suppressed events, a technique-by-technique test, plan trace; no plug-in states or audio in reports | New | OR-T T-15 | M11 (UI M14) | (OD-933) SPEC-064 §5.21 |
+| PLY-173 | User-created, reusable and shareable instrument profiles: create, copy, revise, export and import | New | OR-T T-16; OR-A PR 8 | M09 (UI M14) | (OD-933) [owner-decision] sharing terms (review L-5) |
+| PLY-174 | Performance MIDI export for the current sound setup (with key switches and controllers), separate from ordinary MIDI export, which never contains them | New | OR-A PR 2 | M09 | (OD-933) [owner-decision] default Q-64-05; SPEC-013 |
+| PLY-175 | Priority compatibility and acceptance-test targets: the owner's Kontakt 8, Straight Ahead Jazz Horns, Session Horns Pro, Steven Slate Drums, Shreddage 3 Stratus, SINE Player; compatibility matrix with every cell unverified until tested; compatibility never claimed before verification with the actual instrument | Rule | OR-T; OR-A Validation | M11 | (OD-933) test obligation; SPEC-064 Appendix A |
+| PLY-176 | No commercial library hard-coded; every library fact only in profiles, from authorised documentation or owner testing, never assumed | Rule | OR-T; OR-A Validation | M09 | (OD-933) SPEC-064-R-01, R-04 |
+| PLY-177 | No profile naming a commercial library, vendor or host shipped with Jubelle until the owner's licensing review | Rule | OR-T (monetisation rights) | M22 | (OD-933) [owner-decision] review L-4 |
 
 ### File handling (FIL)
 | ID | Feature | Current status | Source | Target | Flags |
