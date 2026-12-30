@@ -20,7 +20,8 @@ A structure that keeps a partition of elements into disjoint sets and answers wh
 
 ## Citations
 - T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 21 (§21.1 operations, §21.3 disjoint-set forests: union by rank and path compression). [verify citation] paid-only (OD-930: not relied on)
-- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §1.5 (case study: union-find; quick-find, quick-union, weighted quick-union, path compression). https://algs4.cs.princeton.edu/15uf/ *(verified by R-REFSET-001)*
+- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §1.5 (case study: union-find; quick-find, quick-union, weighted quick-union, path compression). https://algs4.cs.princeton.edu/15uf/ *(verified by R-REFSET-001)* [verified-1] for E05-D2 and E05-D3 only (A-REFSET-002, 29 Dec 2026, public site; it gives union by size and path compression in the main text but union by rank only as an exercise, and does not state the initialisation in words; see VERIFY-1)
 - R. E. Tarjan, "Efficiency of a good but not linear set union algorithm", *Journal of the ACM* 22(2):215–225, 1975.
 - R. E. Tarjan, J. van Leeuwen, "Worst-case analysis of set union algorithms", *Journal of the ACM* 31(2):245–281, 1984.
+- *(added by A-REFSET-002, REF-002)* Wikipedia, "Disjoint-set data structure", public web page, copy as served 29 Dec 2026 (stored copy of 14 Dec 2026), https://en.wikipedia.org/wiki/Disjoint-set_data_structure , passages on making sets, find, union, union by rank and by size, and path compression. [verified-1] for E05-D1, E05-D2, E05-D3, E05-D4 (A-REFSET-002; see VERIFY-1)
 - B. A. Galler, M. J. Fischer, "An improved equivalence algorithm", *Communications of the ACM* 7(5):301–303, 1964.

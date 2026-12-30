@@ -8,7 +8,7 @@ A binary heap stores a complete binary tree in an array so that every parent is 
 - **E06-D2** Sift up: compare with parent, exchange while out of order.
 - **E06-D3** Sift down: choose the child that is ordered first, compare, exchange while out of order.
 - **E06-D4** Insert = append then sift up; extract top = move last to root, shrink, sift down. Each sift needs the preceding placement (order dependency).
-- **E06-D5 Indexed:** a position map from item identifier to heap index, updated on every exchange; change-key = update the key then sift up or down from the item's position. Sedgewick and Wayne §2.4 (index priority queue).
+- **E06-D5 Indexed:** a position map from item identifier to heap index (the inverse of the heap array), updated on every exchange. Sedgewick and Wayne §2.4 (index priority queue, Exercise 5). *(Narrowed by A-REFSET-002, REF-002: the change-key procedure is E06-O9.)*
 - **E06-D6** In C++, `std::priority_queue`, `std::push_heap`, `std::pop_heap`, `std::make_heap` used as specified are X1 ([alg.heap.operations], [priority.queue]); the standard library's heap is a max-heap under `operator<`.
 
 ## Optional choices (always counted)
@@ -20,10 +20,11 @@ A binary heap stores a complete binary tree in an array so that every parent is 
 - **E06-O6** Tie-breaking between equal keys (by id, by insertion order, none).
 - **E06-O7** Behaviour on empty extract, duplicate insert, increase-key on a decrease-key operation, capacity limits; error mechanism.
 - **E06-O8** Lazy deletion instead of an index map; build by Floyd's method versus repeated insertion.
+- **E06-O9** *(was part of E06-D5; moved by A-REFSET-002, REF-002)* The change-key procedure of an indexed heap (update the key, then sift up or down from the item's position): the free source opened describes the position map but not a change-key procedure, so it is counted.
 
 ## Citations
 - T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, ch. 6 (§6.1 heaps, §6.2 maintaining the heap property, §6.3 building a heap, §6.5 priority queues). [verify citation] paid-only (OD-930: not relied on)
-- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §2.4 (priority queues: heap-based, index priority queue). https://algs4.cs.princeton.edu/24pq/ *(verified by R-REFSET-001)*
+- R. Sedgewick, K. Wayne, *Algorithms*, 4th ed., 2011, §2.4 (priority queues: heap-based, index priority queue). https://algs4.cs.princeton.edu/24pq/ *(verified by R-REFSET-001)* [verified-1] for E06-D1 to E06-D4 and the narrowed E06-D5 (A-REFSET-002, 29 Dec 2026, public site; see VERIFY-1)
 - D. E. Knuth, *The Art of Computer Programming*, vol. 3, 2nd ed., 1998, §5.2.3 (heaps in heapsort). [verify citation] paid-only (OD-930: not relied on)
-- ISO/IEC 14882:2020, [alg.heap.operations], [priority.queue]. https://eel.is/c++draft/alg.heap.operations
-- *(added by R-REFSET-001, OD-930)* Open Data Structures (Java edition), P. Morin, open textbook (CC BY), https://opendatastructures.org/ods-java/: §10.1 "BinaryHeap: An Implicit Binary Tree" (array-stored complete tree, children at 2i+1 and 2i+2, add then bubble up, remove by moving the last element to the root then trickling down past the smaller child). Checked by R-REFSET-001.
+- ISO/IEC 14882:2020, [alg.heap.operations], [priority.queue]. https://eel.is/c++draft/alg.heap.operations [verified-1] working draft at commit 52a6c452, 26.8.8 and 23.6.4, for E06-D6 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
+- *(added by R-REFSET-001, OD-930)* Open Data Structures (Java edition), P. Morin, open textbook (CC BY), https://opendatastructures.org/ods-java/: §10.1 "BinaryHeap: An Implicit Binary Tree" (array-stored complete tree, children at 2i+1 and 2i+2, add then bubble up, remove by moving the last element to the root then trickling down past the smaller child). Checked by R-REFSET-001. [verified-1] for E06-D1 to E06-D4 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
