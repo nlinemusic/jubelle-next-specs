@@ -32,6 +32,8 @@ Records where every document in this repository came from: who or what wrote it,
 | `specs/SPEC-900-performance-budgets.md` | ENV-A | A-SPEC-900 | `inputs/`, inventory, architecture, reviewed specs | R8 | Reviewed (agent), v0.2 |
 | `specs/SPEC-020-undo-journal-recovery.md` | ENV-A | A-SPEC-021 (renumbered), A-SPEC-020b | `inputs/`, inventory, architecture, SPEC-001, SPEC-010 | R4 | Reviewed (agent), v0.3 |
 | `specs/SPEC-021-editing-operations.md` | ENV-A | A-SPEC-020 (renumbered), A-SPEC-021b | `inputs/`, inventory, architecture, SPEC-001, SPEC-010, SPEC-020 | R5 | Reviewed (agent), v0.3 |
+| `scan/reference-set/REF-001/` | ENV-A | A-REFSET-001; check R-REFSET-001 | free public sources (OD-930) | R-REFSET-001 (`CHECK.md`) | frozen (finalised before first use, d577fa6); used by BS-002 |
+| `scan/reference-set/REF-002/` | ENV-A (copy of REF-001, narrowed only) | A-REFSET-002 (pass 1, `VERIFY-1.md`); R-REFSET-002-check2 (pass 2, `VERIFY-2.md`) | REF-001; free public sources opened by both checkers (OD-930, OD-932) | two independent passes, SPEC-906 v0.9 R-140 item 3 | frozen from first use; reference set for BS-003 |
 
 Further entries are added as each agent session completes (see below).
 
