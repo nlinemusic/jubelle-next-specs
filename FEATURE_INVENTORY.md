@@ -6,6 +6,7 @@
 **Changes (OD-933):** 30 Dec 2026, session A-ARTMAP-001 (fresh specification agent): the owner-requested articulation-to-key-switch playback (OD-933) and third-party instrument integration (OD-934) added as PLY-147 to PLY-177 (category 5), with the 23 Dec VST3 request (PLY-169, PLY-170); PLY-022, PLY-094, PLY-098 and PLY-122 updated; source keys OR-A, OR-T, OR-V; summary counts updated. Specified in `specs/SPEC-064-articulation-playback-mapping.md`. Every changed row is marked `(OD-933)`.
 **Changes (OD-936):** 30 Dec 2026, session A-ARTMAP-002 (fresh specification agent): the owner's decisions on SPEC-064 v0.1 recorded: PLY-178 (downloadable instrument profiles that configure the score; Jubelle ships no third-party plug-ins or content) added; the `[owner-decision]` flags of PLY-152, PLY-153, PLY-156, PLY-157, PLY-158, PLY-163 and PLY-174 marked decided; PLY-167, PLY-173 and PLY-177 notes updated; source key `OD-936`; summary counts updated. Every changed row is marked `(OD-936)`.
 **Changes (OD-937):** 30 Dec 2026, session A-FBG-001 (fresh specification agent): the owner-approved mixer feedback prevention (OD-937) added as PLY-179 to PLY-183 (category 5); PLY-004 and PLY-028 notes; source keys `OR-F`, `AP-F`; summary counts updated. Specified in `specs/SPEC-077-mixer-routing-and-feedback-prevention.md`. Every changed row is marked `(OD-937)`.
+**Changes (OD-942):** 30 Dec 2026, session A-TITLE-001 (fresh specification agent): the owner-requested imported title page (OD-942) added as ENG-115 to ENG-122 and FIL-054 to FIL-056 (category 5); source key `OR-TP`; summary counts updated. Reviewed in `reviews/TITLE-001-review.md`; storage in SPEC-010 §5.13.5. Every changed row is marked `(OD-942)`.
 
 ## Purpose and rules
 This is the complete functionality checklist for Jubelle Next. The owner does not want any feature forgotten (BR §3, §11.6). Every specification declares which IDs it covers (`specs/SPEC-000-process.md` §2), so every item here must eventually be claimed by a specification and a milestone.
@@ -35,6 +36,7 @@ This is the complete functionality checklist for Jubelle Next. The owner does no
 | `OD-936` | `DECISIONS.md` OD-936: the owner's answers of 30 Dec on SPEC-064 v0.1 and `architecture/ARTMAP-EARLY-DECISIONS.md`, `item n` = its numbered item (OD-936) |
 | `OR-F` | `inputs/user/2026-12-30 Owner request - Mixer feedback prevention.md` (owner, 30 Dec; OD-937): `n` = the n-th point of his "The system should" list; `scope` = his list of node kinds (OD-937) |
 | `AP-F` | `inputs/astra/feedback-guard/Jubelle-Feedback-Guard.md` and its mockup (Astra's proposal approved by the owner, OD-935, OD-937): `¶n` = its n-th paragraph, `case n` = its n-th acceptance case (OD-937) |
+| `OR-TP` | `inputs/user/2026-12-30 Owner request - Imported title page.md` (owner, 30 Dec; OD-942): `1` = his first message ("add a custom title page"), `2` = his answer ("import a title page, and that replaces the one in the score") (OD-942) |
 
 ### Status vocabulary (current Jubelle, as reported)
 | Status | Meaning |
@@ -81,18 +83,18 @@ Counts are by the group an item is listed in (ARR and CND include the kept `NOT-
 | Area | 1 Available | 2 Partial / needs improvement | 3 Previously planned | 4 Known bugs | 5 New | Total |
 |---|---|---|---|---|---|---|
 | Music notation and editing (NOT) | 61 | 3 | 0 | 0 | 7 | 71 |
-| Engraving and layout (ENG) | 69 | 26 | 2 | 0 | 10 | 107 |
+| Engraving and layout (ENG) | 69 | 26 | 2 | 0 | 18 (OD-942) | 115 (OD-942) |
 | Playback and audio (PLY) | 54 | 43 | 29 | 0 | 51 (OD-937) | 177 (OD-933, OD-936, OD-937) |
-| File handling (FIL) | 23 | 11 | 3 | 0 | 11 | 48 |
+| File handling (FIL) | 23 | 11 | 3 | 0 | 14 (OD-942) | 51 (OD-942) |
 | Application experience (APP) | 69 | 30 | 25 | 0 | 15 | 139 |
 | Workflow profiles (WFP) | 10 | 1 | 1 | 0 | 4 | 16 |
 | Arranging tools (ARR) | 75 | 4 | 7 | 0 | 2 | 88 |
 | Presentation and condensing (CND) | 3 | 0 | 69 | 0 | 1 | 73 |
 | Commercial infrastructure (COM) | 17 | 1 | 9 | 0 | 24 | 51 |
 | Known bugs (BUG) | 0 | 0 | 0 | 38 | 0 | 38 |
-| **Total** | **381** | **119** | **145** | **38** | **125** (OD-937) | **808** (OD-933, OD-936, OD-937) |
+| **Total** | **381** | **119** | **145** | **38** | ~~125~~ **136** (OD-937, OD-942) | ~~808~~ **819** (OD-933, OD-936, OD-937, OD-942) |
 
-Items carrying `[confirm]`: 199. Items carrying `[owner-decision]`: ~~57~~ ~~51~~ 53 *(OD-936: 7 decided, 1 added; OD-937: 2 added, PLY-181, PLY-182)*. Items marked `(added: professional baseline)`: 73. *(OD-933: 31 PLY rows added, 9 of them `[owner-decision]`; PLY-022 is now owner-requested.)*
+Items carrying `[confirm]`: ~~199~~ 200 *(OD-942: ENG-117)*. Items carrying `[owner-decision]`: ~~57~~ ~~51~~ ~~53~~ 57 *(OD-936: 7 decided, 1 added; OD-937: 2 added, PLY-181, PLY-182; OD-942: 4 added, ENG-115, ENG-116, ENG-119, ENG-121)*. Items marked `(added: professional baseline)`: 73. *(OD-933: 31 PLY rows added, 9 of them `[owner-decision]`; PLY-022 is now owner-requested.)*
 
 ---
 
@@ -930,6 +932,14 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | ENG-036 | Several movements ("flows") in one project, each with its own title and numbering | New | CR Textures | M? | (added: professional baseline) |
 | ENG-038 | Print preview; printing to system printers, with booklet and two-sided options | New | BR §3 | M? | (added: professional baseline) |
 | ENG-113 | Vector PDF with embedded (subset) fonts and document metadata; archival PDF option | New | BR §3 | M? | (added: professional baseline) |
+| ENG-115 | Import a title page from a file designed elsewhere: a PDF (first page, or a page the user chooses), PNG, JPEG or SVG; it **replaces** the generated title page of the full score | New | OR-TP 1, 2 | M08 (storage M03; UI M13, M15) | (OD-942) **owner-requested**; [owner-decision] formats at first, Q-TP-1 (recommended: all four; PDF waits for an approved library if none is approved in time); any PDF, SVG or image library compatible with proprietary distribution, decided at the licensing review `[owner]` (COM-013) |
+| ENG-116 | Parts: each part may show the score's imported page, its own imported file, or keep its generated title page (instrument and doublings, ENG-099); the full score and each part are separate (ENG-073) | New | OR-TP 2 | M08 | (OD-942) [owner-decision] Q-TP-2 (recommended: full score ticked, parts unticked with Select all) |
+| ENG-117 | The imported page replaces the generated one everywhere the page appears: screen, printing and print preview, PDF export, PNG and SVG page export, the file thumbnail; Jubelle draws no header, footer or page number on it; the music pages follow unchanged | New | OR-TP 2 | M08 | (OD-942) [confirm] page numbering and two-sided layout (SPEC-081) |
+| ENG-118 | Vector stays vector: PDF and SVG content goes into PDF export and printing as vector drawing with its own fonts, never rasterised; PNG and JPEG keep their original bytes and full resolution | New | OR-TP 2 | M08 (display-list item M05) | (OD-942) needs an "embedded page" item in SPEC-050/051 |
+| ENG-119 | Page size or orientation different from the layout's paper: Fit (whole page, centred), Fill (covers the page, crops, says so) or Centre at original size; never stretched or distorted; a plain warning naming both sizes whenever they differ; the choice is stored and re-applied when the paper size changes | New | OR-TP 2 | M08 | (OD-942) [owner-decision] default Q-TP-3 (recommended: Fit) |
+| ENG-120 | The generated title page and its data (title, subtitle, composer, arranger, lyricist, copyright, frames, alignment) are kept while hidden, and still follow metadata edits; "Remove imported title page" restores the original exactly; importing, replacing and removing are each one undo step | New | OR-TP 2 | M08 | (OD-942) |
+| ENG-121 | A layout with no separate title page (title printed above the first system): the imported page becomes a new page 1, and what happens to the heading above the music | New | OR-TP 2 | M08 | (OD-942) [owner-decision] Q-TP-4 (recommended: music starts on the next page; heading hidden, kept and restorable; option "Also keep the title above the music") |
+| ENG-122 | The imported page never carries scripts or active content: only the static drawing of the chosen page is used; scripts, actions, links, forms, annotations, attached files, media and external references are ignored, never run, never fetched (offline) and never written into an export | New | OR-TP 2; PD | M08 (reading rules M03) | (OD-942) SPEC-010-R-132 |
 
 ### Playback and audio (PLY)
 | ID | Feature | Current status | Source | Target | Flags |
@@ -1000,6 +1010,9 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | FIL-021 | MNX import and export when the standard is mature | New | CLEANROOM §1 | M? | (added: professional baseline) [owner-decision] |
 | FIL-023 | Optical music recognition (scanned PDF or images) | New | — | M? | (added: professional baseline) [owner-decision] scope |
 | FIL-025 | Version history / snapshots of a score | New | — | M? | (added: professional baseline) |
+| FIL-054 | The imported title page is embedded in the score file (original bytes; the score never depends on the original file); stored once by content hash however many layouts use it; its source file name (no folder path) and import date shown and saved | New | OR-TP 2 | M03 (storage), M08 | (OD-942) SPEC-010-R-130; file name only, never a path (SPEC-010-INV-03) |
+| FIL-055 | Large, damaged, encrypted or malformed files are refused safely with a plain message, limits checked before full reading, and the score is left unchanged; a damaged imported page in a saved file is reported, the generated title page is shown, and nothing is lost silently | New | OR-TP 2; PD; REQ Perf | M03 (limits, load), M08 | (OD-942) SPEC-010-R-131, R-133 |
+| FIL-056 | MusicXML and MIDI export are unaffected by an imported title page: the page is not exported, while title, subtitle, composer, arranger, lyricist and copyright are still exported from the score information (FIL-029); importing MusicXML or MIDI never creates an imported title page | New | OR-TP 2 | M04, M08 | (OD-942) |
 
 ### Application experience (APP)
 | ID | Feature | Current status | Source | Target | Flags |

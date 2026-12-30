@@ -108,6 +108,7 @@
 - **Before the format writer is implemented (OD-933):** the additive SPEC-001 v0.6 playback-setup changes recommended in `architecture/ARTMAP-EARLY-DECISIONS.md` (ED-02, ED-04, ED-08, ED-09, ED-12; ~~owner approval~~ *(OD-936)* approved in principle by the owner, OD-936 item 1) and SPEC-010's embedded-profile part (ED-05), so that plug-in instances, mixer channels, named states and profiles are saved without a later migration (SPEC-064 §5.17). This adds no M03 scope beyond serialising those objects.
 - *(OD-936)* **Written:** SPEC-001 v0.6 (R-223 to R-236, INV-053 to INV-058; additions only) and SPEC-010 v0.7 (R-123 to R-126, INV-13). Before the M03 format writer, a small M01 addition task adds the new model kinds, references and delete policies, validators, canonical-dump entries and test generators listed in SPEC-001 §0.1; M01 and M02 work in progress continues unchanged.
 - *(OD-937)* **Also before the format writer:** SPEC-001 v0.6 §5.15.13 (sends in their final form, the instrument-channel output, inactive routing records, SPEC-001-INV-059/060; ED-18 to ED-20, `[owner]` approval with v0.6) joins the same M01 addition task, with the routing guard as a pure function; M03 serialises them and runs the load-time routing guard (SPEC-010 §5.3.8, R-127 to R-129). Exit adds SPEC-010 T-63 to T-65 and SPEC-077 T-11, T-23. M02 is unaffected (undo needs no change, ED-23).
+- *(OD-942)* **Imported title pages, storage only:** the format writer and reader implement SPEC-010 §5.13.5 (R-130 to R-133, INV-15): `pdf`, `svg`, `png` and `jpg` asset parts with original bytes, the import limits and checks, the static-drawing-only reading rule and the D2 handling of a damaged imported page. No drawing of the page is needed in M03. The layout member `importedTitlePage` is provisional until SPEC-001's additive record exists (C-29); if that record is not ready, M03 still ships the asset rules, and the member is added at M08 with no migration (no format is released before M22). Exit adds SPEC-010 T-66 to T-68 (T-67 with the fuzz target).
 - **Depends on:** M01, M02.
 - **Exit criteria:**
   - fault-injection suite: kill at random points during save, journal append, checkpoint, rename and move; journal truncation at every byte of a sample; 0 lost committed transactions beyond the 1 s flush window, and 0 damaged saved files;
@@ -221,6 +222,7 @@
   - house styles per ensemble type (FB §X);
   - page sizes and US/A classes;
   - frames and title pages, with title alignment (FB §Z); flow titles and numbering (ENG-036); system dividers (ENG-031);
+  - *(OD-942)* **imported title pages** (owner-requested, ENG-115 to ENG-122, FIL-054 to FIL-056): import a PDF page (first or chosen), PNG, JPEG or SVG `[owner]` Q-TP-1; it replaces the generated title page of the full score and, by choice, of each part (Q-TP-2) on screen, in print and in PDF, PNG and SVG export; vector content stays vector in PDF export and printing; Fit, Fill or Centre with a warning on a size or orientation mismatch, never distorted (Q-TP-3); the generated title page and its data kept, removal restores it in one undo step; a layout without a separate title page handled by Q-TP-4; no active content; MusicXML and MIDI export unchanged with title metadata. The behaviour is specified in SPEC-081. It needs an approved PDF reader and SVG reader (licensing review `[owner]`), an additive SPEC-001 layout record (owner approval) and an "embedded page" display-list item in SPEC-050/051. The coordinator commissions all three before M08 starts (`reviews/TITLE-001-review.md` §6);
   - Apply Part Layout (owner's decisions, FB §AB);
   - page-turn optimisation (FB §W);
   - "Prepare parts" (tacet indications, part title pages with doublings, multimeasure-rest rules, cues);
@@ -228,14 +230,16 @@
   - Apply Part Layout for a range of bars (ENG-107);
   - the settings resolver (built in M06) extended to parts, custom layouts and passages.
 - **Inventory areas:** ENG (part extraction and linked parts, page templates, custom paper sizes, title pages), FIL (librarian export), APP (part preparation). FB §A (formats), §K, §S (score and parts), §W (page turns), §Z.
-- **SPECs:** SPEC-080 layouts and parts; SPEC-081 house styles, page formats and frames; SPEC-084 Apply Part Layout and part preparation; SPEC-085 page-turn optimisation.
-- **Depends on:** M07.
+- **SPECs:** SPEC-080 layouts and parts; SPEC-081 house styles, page formats and frames (*(OD-942)* including imported title pages); SPEC-084 Apply Part Layout and part preparation; SPEC-085 page-turn optimisation.
+- **Depends on:** M07. *(OD-942)* For imported title pages also: the licensing review's decision on PDF and SVG readers; SPEC-001's additive layout record; SPEC-050/051's embedded-page item (an addition to the M05 rendering module, made in M08 if M05 has finished).
 - **Exit criteria:**
   - parts never condensed and always complete (a test);
   - Apply Part Layout is one undo step, with reports;
   - page-turn solver golden cases, with "no good turn" warnings;
-  - title alignment within 0.1 mm on odd and even pages.
+  - title alignment within 0.1 mm on odd and even pages;
+  - *(OD-942)* imported title pages: for each accepted format, the exported PDF's first page draws the imported page and no generated title item (G9 and G3 records); a PDF or SVG import is vector in the exported PDF (no image primitive stands in for it); each mismatch mode on portrait-into-landscape and landscape-into-portrait pages keeps the aspect ratio exactly and shows the warning; import, replace and remove are each one undo step, and remove-then-undo gives a canonically equal document; score and parts use one stored asset; MusicXML and MIDI exports equal those of the same score without the import (SPEC-010 T-69); SPEC-010 T-66 to T-68 still pass; no exported file contains an action, script, form or attached file.
   - **Owner check:** a full Big Band score (11×17 landscape) and all its parts, as PDFs, from one of the owner's charts. The owner judges against their *I Just Might* layout (FB §A).
+  - *(OD-942)* **Owner check, imported title page:** the owner imports a title page of their own design (a PDF from their design program, and a PNG or JPEG) into that chart. He confirms that the PDF export's first page looks the same as his original, stays sharp at high zoom, and is not stretched, that the parts show what he chose, and that "Remove imported title page" brings back Jubelle's title page unchanged.
 - **Size:** L.
 
 #### M09: Playback interpretation
@@ -675,7 +679,7 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 36 | SPEC-074 | VST3 hosting | M11 |
 | 37 | SPEC-075 | Plug-in host process | M11 |
 | 38 | SPEC-080 | Layouts and parts | M08 |
-| 39 | SPEC-081 | House styles, page formats and frames | M08 |
+| 39 | SPEC-081 | House styles, page formats and frames *(OD-942: with imported title pages; storage already in SPEC-010 §5.13.5)* | M08 (storage M03) |
 | 40 | SPEC-084 | Apply Part Layout and part preparation | M08 |
 | 41 | SPEC-085 | Page-turn optimisation | M08 |
 | 42 | SPEC-090 | Application architecture and command system (**after DN-01**) | M12 |
@@ -868,6 +872,7 @@ Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's
 | ENG | engraving core, spacing, system and page layout (ENG-002 to ENG-004, ENG-006, ENG-021, ENG-024 to ENG-028, ENG-030, ENG-041, ENG-057, ENG-083 to ENG-085, ENG-091, ENG-112) | M06 |
 | ENG | markings placement, joint layout system, presets, text styles, lyrics spacing (ENG-005, ENG-007 to ENG-010, ENG-022, ENG-023, ENG-032 to ENG-034, ENG-042 to ENG-057, ENG-086 to ENG-090, ENG-109) | M07 (style UI M13) |
 | ENG | parts, page formats, house styles, Apply Part Layout, alignment, page turns, part preparation, flows, dividers (ENG-011 to ENG-014, ENG-020, ENG-029, ENG-031, ENG-035, ENG-036, ENG-058 to ENG-077, ENG-082, ENG-092 to ENG-101, ENG-107) | M08 (UIs M13) |
+| ENG, FIL | *(OD-942)* imported title pages (ENG-115 to ENG-122, FIL-054 to FIL-056) | M08; storage, limits and reading rules M03 (FIL-054, FIL-055, ENG-122); FIL-056 also M04; import interface M13, M15 |
 | ENG | printing and print preview (ENG-038) | M12 (options M15) |
 | PLY | interpretation: swing, tempo, repeats, articulations, jazz articulations, glissandos, dynamics, ornaments, tuning, humanisation (PLY-001, PLY-011 to PLY-017, PLY-022 to PLY-024, PLY-032 to PLY-034, PLY-036 to PLY-053 interpretation items, PLY-059, PLY-060, PLY-064 to PLY-069, PLY-079 to PLY-093, PLY-123 to PLY-129, PLY-139, PLY-143) | M09 (UI M13/M14) |
 | PLY | audio engine, sounds, levels, SoundFont/SFZ, MIDI I/O, effects, export, stems (PLY-002 to PLY-006, PLY-009, PLY-010, PLY-020, PLY-021, PLY-025, PLY-028, PLY-030, PLY-031, PLY-035, PLY-052, PLY-053, PLY-055, PLY-061 to PLY-063, PLY-074 to PLY-077, PLY-114, PLY-120, PLY-121, PLY-137, PLY-138) | M10 (UI M14/M15) |
@@ -978,3 +983,4 @@ These sections were screened into the brief after `FEATURE_INVENTORY.md` Draft 1
 | 0.3 + OD-933 | 30 Dec 2026 | session A-ARTMAP-001 (fresh specification agent, ENV-A) | Owner-requested instrument integration and articulation mapping (OD-933, OD-934): M09, M10, M11 and M14 scope, SPEC lists, exit criteria and owner checks; M03 note on the format items needed first; SPEC-064 added to §3 (order 26a); tempo recording renumbered SPEC-066 (`[coordinator]` confirm); §7a row. No milestone reordered. Every change marked *(OD-933)*. Status unchanged. |
 | 0.3 + OD-936 | 30 Dec 2026 | session A-ARTMAP-002 (fresh specification agent, ENV-A) | Owner decisions OD-936: M03 note (SPEC-001 v0.6 and SPEC-010 v0.7 written; small M01 addition task before the format writer); M09 and M11 scope for downloadable profiles (SPEC-064 §5.26); M14 automation scope decided and the downloadable-profile interface; M22 licensing review of downloadable profiles; SPEC-064 v0.2 in the order table; SPEC-066 confirmed; §7a PLY-178. Marked `(OD-936)`. |
 | 0.3 + OD-937 | 30 Dec 2026 | session A-FBG-001 (fresh specification agent, ENV-A) | Owner requirement OD-937 (mixer feedback prevention): M03 note (SPEC-001 v0.6 §5.15.13 and SPEC-010 §5.3.8 before the format writer; M02 unaffected); M10, M11, M12 and M14 scope, SPEC lists and exit criteria; M14 owner checks; SPEC-077 in §3 (order 30b). No milestone reordered, no size changed. Marked *(OD-937)*. Status unchanged. |
+| 0.3 + OD-942 | 30 Dec 2026 | session A-TITLE-001 (fresh specification agent, ENV-A) | Owner request OD-942 (imported title page): M08 scope, SPEC list, dependencies, exit criteria and an owner check; M03 note (SPEC-010 §5.13.5 storage before the format writer; T-66 to T-68); §3 SPEC-081 row; §7a row. No milestone reordered, no size changed. Marked *(OD-942)*. Status unchanged. |
