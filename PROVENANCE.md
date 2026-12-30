@@ -38,6 +38,7 @@ Records where every document in this repository came from: who or what wrote it,
 | `specs/SPEC-064-articulation-playback-mapping.md` | ENV-A | A-ARTMAP-001, A-ARTMAP-002 | owner requests OD-933, OD-934, OD-936 (verbatim in `inputs/user/`); inventory, architecture, specs | — | Draft v0.2 |
 | `specs/SPEC-077-mixer-routing-and-feedback-prevention.md` | ENV-A | A-FBG-001 | owner request OD-937; Astra proposal (`inputs/astra/feedback-guard/`); specs | — | Draft v0.1 |
 | `architecture/ARTMAP-EARLY-DECISIONS.md`, `reviews/ARTMAP-001-review.md` | ENV-A | A-ARTMAP-001, A-ARTMAP-002, A-FBG-001 | as above | — | Draft |
+| `specs/SPEC-906-provenance-and-similarity-scan.md` v0.8–v0.10 | ENV-A | A-906v08, A-906v09, A-906v10 | BS-001..BS-003 provisional scores, SCAN-RULES-REVIEW-002 | blind runs BS-002, BS-003 | v0.10 Approved (owner), OD-940 |
 
 Further entries are added as each agent session completes (see below).
 
