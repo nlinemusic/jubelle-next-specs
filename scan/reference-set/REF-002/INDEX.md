@@ -1,12 +1,22 @@
 # Reference set REF-002: index
 
-**Version:** REF-002 (see `VERSION`), made from a copy of REF-001 under SPEC-906 v0.9 R-140 item 3 by the citation-verification pass. **Pass 1:** session A-REFSET-002, 29–30 Dec 2026, record in `VERIFY-1.md`. **Pass 2:** an independent second checker re-opens every `[verified-1]` citation; until it has, no citation here counts as verified and no item is citable.
+**Version:** REF-002 (see `VERSION`), made from a copy of REF-001 under SPEC-906 v0.9 R-140 item 3 by the citation-verification pass. **Pass 1:** session A-REFSET-002, 29–30 Dec 2026, record in `VERIFY-1.md`. **Pass 2:** session R-REFSET-002-check2, 30 Dec 2026, record in `VERIFY-2.md`: every `[verified-1]` citation re-opened; confirmed ones are now `[verified]`. **Both passes are done.** REF-002 is complete and is frozen from its first use (SPEC-906 R-140 item 3: a committed version is not edited; corrections go in a new version).
 
 **Changes from REF-001 made by pass 1 (narrowing only; nothing widened, no exclusion added):**
 - Items moved whole to the always-counted (`On`) list, because no free source opened supports them: E01-D6 → E01-O14; E09-D2 → E09-O8; E14-D2 → E14-O8; E16-D1 → E16-O7; E17-D3 → E17-O9; E24-D3 → E24-O9; E26-D2 → E26-O8; E27-D3 → E27-O7.
 - Items narrowed, the unsupported part moved to a new `On` line: E06-D5 (change-key → E06-O9); E10-D3 (scan arrangement → E10-O8); E11-D3 (turn direction → E11-O8); E13-D2 (per-edge sign test → E13-O8); E15-D2 (formula expressions → E15-O9); E18-D2 (decoding → E18-O9); E19-D1 (library calls → E19-O6); E19-D2 (shift/mask, digit mapping, accumulation → E19-O7); E21-D2 (table generation → E21-O7); E25-D1 (day-count form → E25-O7); E28-D1 (four-byte limit → E28-O6); E28-D2 (decoding → E28-O7); E28-D3 (LEB128 arm → E28-O8).
 - Free sources added where the cited one failed (one per claim, each `[verified-1]`): Wikipedia pages for E02-D3, E05-D1–D4, E08-D4, E14-D1, E16-D2–D3, E20-D1, E28-D1–D2; the Unicode Character Database for E23-D1. Section titles corrected: E13 (ISO 32000-1 §8.5.3.3 "Filling"), E17 (Sederberg §2.3, §15.4), E21 (Williams §§8–11). Stable names added within the C++ draft: [class.copy.assign], [alg.any.of], [container.reqmts].
 - E18-O1 and E19-O2 unchanged (OD-932). E30-C2 cites no source; left as it was and flagged.
+
+**Changes made by pass 2 (narrowing only; nothing widened, no exclusion added; see `VERIFY-2.md`):**
+- Items moved whole to the always-counted (`On`) list: E14-D1 → E14-O9 (its only free citation, Wikipedia "Shoelace formula", failed pass 2: formula not readable in the copy served); E30-C2 → E30-O8 (no citation at all).
+- Items narrowed, the unsupported part moved to a new `On` line: E21-D2 (bitwise loop for reflected variants → E21-O8); E22-D2 (shift-and-mask, six-bits-at-a-time accumulation and order of checks → E22-O8); E31-C2 (choice among permitted parameter forms and the assignment return type → E31-O7).
+- Citations corrected: Williams (E21) now also cites §18 for the reflected table loop; RFC 4648 (E18-D1, E19-D1/D2) section notes: bit order and high-half-first are fixed by §9/§10, not stated in §4/§8. 53 `[verified-1]` marks became `[verified]`; one citation-item pair is `[verify-failed-2]` (Shoelace for E14-D1).
+- Untouched: E18-O1, E19-O2 (OD-932). E32-C2 cites nothing but excludes nothing of its own (it points to E29-C2): flagged, not moved.
+
+**Citable items in REF-002 (each has at least one `[verified]` free citation; also stated on each item's own line):** E01-D1–D5, D7; E02-D1–D3; E03-D1, D2, C1, C2; E05-D1–D4; E06-D1–D6; E07-D1–D3; E08-D1–D5; E09-D1, D3; E10-D1–D3; E11-D1–D3; E12-D1, D2; E13-D1–D3; E14-D3; E15-D1–D3; E16-D2, D3; E17-D1, D2, D4; E18-D1, D2; E19-D1, D2; E20-D1–D3; E21-D1–D3; E22-D1, D2; E23-D1; E24-D1, D2; E25-D1, D2; E26-D1; E27-D1, D2; E28-D1–D3; E29-C1–C3; E30-C1; E31-C1, C2; E32-C1; E33-D1, D2. E04 has no `Dn`/`Cn` item. Every `On` item is counted. No other item is citable.
+
+**Not yet in the closed status list.** Citations that support no item still carry REF-001's or pass 1's wording (`[verify citation]`, `paid-only (OD-930...)`, "title checked", or no mark) rather than R-140 item 3's `title-only` / `unverified` / `paid-only`. None of them can support an exclusion under either wording; renaming them is left to the coordinator (it would be a new version once REF-002 is in use).
 
 The REF-001 index follows unchanged; read item numbers in it against the entry files of this folder.
 
