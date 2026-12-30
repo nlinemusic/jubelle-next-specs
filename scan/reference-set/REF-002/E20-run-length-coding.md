@@ -16,6 +16,7 @@ Run-length coding replaces a run of repeated symbols by the symbol and a count. 
 - **E20-O5** Lookahead method (index scanning, pointers, state machine).
 
 ## Citations
-- Adobe Developers Association, *TIFF Revision 6.0*, Final, 3 June 1992, Section 9 "PackBits Compression". https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf [verify citation]
+- Adobe Developers Association, *TIFF Revision 6.0*, Final, 3 June 1992, Section 9 "PackBits Compression". https://www.itu.int/itudoc/itu-t/com16/tiff-fx/docs/tiff6.pdf [verified-1] Section 9 (p. 42) for E20-D2 and E20-D3; the copy opened names Aldus Corporation as publisher (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
 - Apple Computer, Technical Note TN1023, "Understanding PackBits", 1996. [verify citation]
+- *(added by A-REFSET-002, REF-002)* Wikipedia, "Run-length encoding", public web page, copy as served 29 Dec 2026 (stored copy of 4 Sep 2026), https://en.wikipedia.org/wiki/Run-length_encoding , opening description (a run of equal values stored as one value and its count; decoding repeats each value its count). [verified-1] for E20-D1 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
 - S. W. Golomb, "Run-length encodings", *IEEE Transactions on Information Theory* 12(3):399–401, 1966.
