@@ -197,3 +197,10 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | — | Sarwate 1988 (CACM) | — | not opened | — | — | Unmarked journal article, no free copy recorded: unverified. |
 | — | ITU-T V.41 | — | not opened | — | — | Supports no item on its own after D1 was checked against RevEng: unverified. |
 
+## E22 UTF-8
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E22-D1 | RFC 3629 (STD 63), Nov 2003 | RFC Editor copy, 29 Dec 2026 | https://www.rfc-editor.org/rfc/rfc3629 | 3 UTF-8 definition; 4 Syntax of UTF-8 Byte Sequences | yes | Range table with byte counts, lead prefixes and 10xxxxxx continuation; value bits placed with the lowest bit in the last octet working back, which puts the high bits first; surrogates, overlongs and values above 10FFFF excluded. |
+| E22-D2 | same | same | same | 3 | yes | Encoding: choose the octet count by range, set the prefix bits, fill the value bits. Decoding: the lead octet fixes the count, value bits are taken from each octet's x positions (six per continuation octet), and invalid sequences must be rejected (§3 examples, §4 grammar). Pass 2 should judge whether "six bits at a time" is stated closely enough. |
+| — | Unicode 15.1.0, ch. 3 §3.9 | — | not opened | — | — | Free PDF, but both items are carried by RFC 3629; not checked: unverified. |
+

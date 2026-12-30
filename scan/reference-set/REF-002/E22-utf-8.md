@@ -17,5 +17,5 @@ UTF-8 writes each Unicode scalar value (U+0000 to U+10FFFF, excluding the surrog
 - **E22-O7** Expression forms: masks written as hex versus binary literals versus shifts, order of range tests (ascending or descending).
 
 ## Citations
-- F. Yergeau, RFC 3629, *UTF-8, a transformation format of ISO 10646*, IETF, November 2003 (STD 63): §3 "UTF-8 definition", §4 "Syntax of UTF-8 Byte Sequences", §10 "Security Considerations". https://www.rfc-editor.org/rfc/rfc3629
+- F. Yergeau, RFC 3629, *UTF-8, a transformation format of ISO 10646*, IETF, November 2003 (STD 63): §3 "UTF-8 definition", §4 "Syntax of UTF-8 Byte Sequences", §10 "Security Considerations". https://www.rfc-editor.org/rfc/rfc3629 [verified-1] §3 and §4 for E22-D1 and E22-D2 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
 - The Unicode Consortium, *The Unicode Standard, Version 15.1.0*, 2023, ch. 3 "Conformance", §3.9 "Unicode Encoding Forms" (D92 UTF-8; Table 3-6 UTF-8 bit distribution; Table 3-7 well-formed UTF-8 byte sequences; U+FFFD substitution of maximal subparts). https://www.unicode.org/versions/Unicode15.1.0/ [verify citation]
