@@ -252,3 +252,38 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | E28-D3 | Google, Protocol Buffers "Encoding" | stored copy 30 Dec 2026 | https://protobuf.dev/programming-guides/encoding/ | Base 128 Varints; More Integer Types › Signed Integers | yes | Low group first with continuation bit; int32/int64 negatives in two's complement over ten bytes; sint32/sint64 ZigZag. The LEB128 arm rests on DWARF 5 (not opened): moved to E28-O8 (one citation per item). |
 | — | DWARF 5 §7.6 | — | not opened | — | — | unverified. |
 
+## E29 C++ ranges and iterators
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E29-C1 | C++ working draft | eel.is, commit 52a6c452 | https://eel.is/c++draft/iterator.requirements.general | 24.3.1 | yes | Ranges given as a beginning and an end iterator, half-open with a past-the-end value. |
+| E29-C2 | same | same | https://eel.is/c++draft/stmt.ranged ; /range.access ; /iterator.traits ; /container.requirements.general | 8.6.5; 25.3 (begin, end, cbegin, cend, size, empty, data); 24.3.2.3; 23.2.2.2 [container.reqmts] | yes | Range-for and ranges::begin/end look up members begin/end, else free functions by ADL; iterator_traits uses the member types; container requirements name value_type, iterator, const_iterator, difference_type and begin, end, cbegin, cend, size, empty (data is in [range.access]). |
+| E29-C3 | same | same | https://eel.is/c++draft/stmt.ranged | 8.6.5 | yes | Range-for is defined as the loop `for (; begin != end; ++begin)`, so both forms are the language's own. |
+| — | Stroustrup TC++PL 4e | — | not opened | — | — | paid-only. |
+
+## E30 C++ error styles
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E30-C1 | C++ working draft | eel.is, commit 52a6c452 | https://eel.is/c++draft/optional ; /expected ; /syserr ; /std.exceptions | 22.5; 22.8; 19.5 (19.5.4 error_code, errc in 19.5.2); 19.2 | yes | All the named types and members are specified there; the nine standard exception classes are in 19.2. |
+| E30-C2 | (no citation) | — | — | — | — | The item cites nothing: it rests on the quoted text alone. Not moved here (nothing to verify); flagged for the coordinator, see report. |
+| — | C++ Core Guidelines (I.10, E.2, E.3, F.20, F.21, E.25–E.28) | — | not opened | — | — | Back only `On` items: not checked. |
+
+## E31 C++ RAII
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E31-C1 | C++ Core Guidelines (source file) | stored copy 26 Oct 2026 | https://raw.githubusercontent.com/isocpp/CppCoreGuidelines/master/CppCoreGuidelines.md (published at https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) | R.1 Manage resources automatically using resource handles and RAII | yes | Says to acquire the resource in the constructor and release it in the destructor. E.6, C.20, C.21 not read. |
+| E31-C2 | C++ working draft | eel.is, commit 52a6c452 | https://eel.is/c++draft/class.copy.ctor ; /class.copy.assign ; /class.dtor ; /thread.lock.guard | 11.4.5.3; 11.4.6 (added stable name); 11.4.7; 32.6.5.2 | yes | Copy/move constructor and assignment forms, destructor takes no parameters; lock_guard calls lock() and unlock() and requires Cpp17BasicLockable. |
+| — | Stroustrup TC++PL 4e | — | not opened | — | — | paid-only. |
+
+## E32 C++ naming conventions
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E32-C1 | C++ Core Guidelines (source file) | stored copy 26 Oct 2026 | as E31 | NL.9 Use ALL_CAPS for macro names only; NL.10 Prefer underscore_style names | yes | NL.9 keeps ALL_CAPS for macros; NL.10 recommends underscore_style as the original C and C++ and standard-library style, as a default when there is a choice. NL.5, NL.8 not read. |
+| E32-C2 | (refers to E29-C2) | — | — | — | — | No own citation; it points to E29-C2, checked above. |
+
+## E33 Sequential search
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E33-D1 | Miller–Ranum, *Problem Solving with Algorithms and Data Structures using Python*, Runestone | page as served 30 Dec 2026 | https://runestone.academy/ns/books/published/pythonds/SortSearch/TheSequentialSearch.html | 6.3 The Sequential Search | yes | Starts at the first item, moves item to item until the target is found or items run out, then reports absent. |
+| E33-D2 | C++ working draft | eel.is, commit 52a6c452 | https://eel.is/c++draft/alg.find ; https://eel.is/c++draft/alg.any.of | 26.6.6 Find; 26.6.2 Any of (added stable name) | yes | find/find_if/find_if_not return the first match in [first, last) or last; any_of is in [alg.any.of]. |
+| — | Knuth TAOCP 3 | — | not opened | — | — | paid-only. |
+
