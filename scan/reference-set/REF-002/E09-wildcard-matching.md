@@ -5,7 +5,7 @@ A pattern of literal characters, `?` (any one character) and `*` (any run of cha
 
 ## Defining operations (X2), per method
 - **E09-D1 Semantics:** when the quoted text asks for `?`/`*` matching, or names POSIX pattern matching, the meaning of `?`, `*` and (if required) bracket expressions and escaping is X1 from POSIX XCU §2.13.
-- **E09-D2 Table method:** a Boolean table over pattern and string prefixes, its base cases (empty against empty is true; a pattern prefix of stars only matches the empty string), and the per-symbol recurrence above.
+- *(E09-D2 moved to E09-O8 by A-REFSET-002, REF-002: no free source cited or tried states the table method with its base cases; see VERIFY-1.)*
 - **E09-D3 Last-star method:** remember the last star's pattern position and the string position at which it began; on mismatch, resume after the star with the string position advanced by one; after the string ends, skip any remaining stars; succeed only if the pattern is then exhausted. Krauss 2008.
 
 ## Optional choices (always counted)
@@ -16,7 +16,8 @@ A pattern of literal characters, `?` (any one character) and `*` (any run of cha
 - **E09-O5** Escape character and its handling; bracket-expression support beyond what is required; behaviour on malformed patterns.
 - **E09-O6** Symbol unit (bytes versus code points).
 - **E09-O7** Return type, helper boundaries, pointer versus index iteration, use of sentinel terminators.
+- **E09-O8** *(was E09-D2; moved by A-REFSET-002, REF-002)* Table method: a Boolean table over pattern and string prefixes, its base cases (empty against empty is true; a pattern prefix of stars only matches the empty string), and the per-symbol recurrence of the summary. Counted: no verified free source.
 
 ## Citations
-- IEEE Std 1003.1-2017 (POSIX.1-2017; The Open Group Base Specifications Issue 7, 2018 edition), Shell and Utilities volume, §2.13 "Pattern Matching Notation"; System Interfaces volume, `fnmatch()`. https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_13 [verify citation]
-- K. J. Krauss, "Matching Wildcards: An Algorithm", *Dr. Dobb's Journal*, August 2008. https://www.drdobbs.com/cpp/matching-wildcards-an-algorithm/210200888 (publication located by web search in this session; content and date [verify citation])
+- IEEE Std 1003.1-2017 (POSIX.1-2017; The Open Group Base Specifications Issue 7, 2018 edition), Shell and Utilities volume, §2.13 "Pattern Matching Notation"; System Interfaces volume, `fnmatch()`. https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html#tag_18_13 [verified-1] §2.13 for E09-D1 (A-REFSET-002, 29 Dec 2026, 2018 edition online; `fnmatch()` page not opened; see VERIFY-1)
+- K. J. Krauss, "Matching Wildcards: An Algorithm", *Dr. Dobb's Journal*, August 2008. https://www.drdobbs.com/cpp/matching-wildcards-an-algorithm/210200888 (publication located by web search in this session; date [verify citation]: the copy opened shows no date and gives the author's first name only) [verified-1] content, for E09-D3 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)

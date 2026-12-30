@@ -5,7 +5,7 @@ Two segments intersect if and only if each segment's end points lie on opposite 
 
 ## Defining operations (X2)
 - **E15-D1 Segment test:** the four orientation tests (each segment's ends against the other's line), the straddle condition (opposite signs on both), and the collinear-endpoint case resolved by an on-segment (bounding-box) test. CLRS §33.1; O'Rourke §1.5 and §7.2.
-- **E15-D2 Intersection point:** the parametric form, the denominator as the cross product of the directions, the parameters as cross products of the offset between start points with each direction divided by the denominator, and the point as start plus parameter times direction. For segments, testing both parameters against the unit interval; whether its end points are included is E15-O1 *(narrowed by R-REFSET-001)*. Computing the parameters needs the denominator (order dependency).
+- **E15-D2 Intersection point:** the parametric form of both lines, the two parameters computed with a common denominator, and the point as start plus parameter times direction. For segments, testing both parameters against the unit interval; whether its end points are included is E15-O1 *(narrowed by R-REFSET-001)*. Computing the parameters needs the denominator (order dependency). The written form of the denominator and of the numerators (as cross products or otherwise) is E15-O9 *(narrowed by A-REFSET-002, REF-002)*.
 - **E15-D3** A zero denominator signals parallel lines; whether parallel-collinear overlap is reported is a counted choice (E15-O2) unless the quoted text says.
 
 ## Optional choices (always counted)
@@ -17,10 +17,11 @@ Two segments intersect if and only if each segment's end points lie on opposite 
 - **E15-O6** Line representation (two points, point and direction, implicit ax + by = c) and helper boundaries.
 - **E15-O7** Names (`intersect`, `segIntersect`, `denom`, `t`, `u`, `s`, `onSegment`).
 - **E15-O8** Order of the four orientation tests and early exits (bounding-box rejection first).
+- **E15-O9** *(added by A-REFSET-002, REF-002)* The expressions for the denominator (cross product of the directions) and for the parameters' numerators (cross products of the start-point offset with each direction): the free copies opened did not show these expressions in text, so they are counted.
 
 ## Citations
 - T. H. Cormen et al., *Introduction to Algorithms*, 3rd ed., MIT Press, 2009, §33.1 (line-segment properties: determining whether two segments intersect; ON-SEGMENT). [verify citation] paid-only (OD-930: not relied on)
 - J. O'Rourke, *Computational Geometry in C*, 2nd ed., 1998, §1.5 "Segment Intersection" and §7.2 "Segment-Segment Intersection". Section titles checked: https://www.science.smith.edu/~jorourke/books/cgc-dtoc.html
 - R. Goldman, "Intersection of two lines in three-space", in A. S. Glassner (ed.), *Graphics Gems*, Academic Press, 1990, p. 304. [verify citation] paid-only (OD-930: not relied on)
-- *(added by R-REFSET-001, OD-930)* cp-algorithms, "Check if two segments intersect", https://cp-algorithms.com/geometry/check-segments-intersection.html (orientation-sign tests of each segment's ends against the other; collinear case by overlap of projections), for E15-D1. Checked by R-REFSET-001.
-- *(added by R-REFSET-001, OD-930)* P. Bourke, "Points, lines, and planes" (intersection point of two line segments in two dimensions; parametric form, zero denominator for parallel lines), public web page, https://paulbourke.net/geometry/pointlineplane/ , for E15-D2 and E15-D3 [verify citation]
+- *(added by R-REFSET-001, OD-930)* cp-algorithms, "Check if two segments intersect", https://cp-algorithms.com/geometry/check-segments-intersection.html (orientation-sign tests of each segment's ends against the other; collinear case by overlap of projections), for E15-D1. Checked by R-REFSET-001. [verified-1] page as last updated 12 Aug 2026, for E15-D1 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
+- *(added by R-REFSET-001, OD-930)* P. Bourke, "Points, lines, and planes" (intersection point of two line segments in two dimensions; parametric form, zero denominator for parallel lines), public web page, https://paulbourke.net/geometry/pointlineplane/ , section "Intersection point of two line segments in 2 dimensions" (April 1989), for the narrowed E15-D2 and E15-D3 [verified-1] (A-REFSET-002, 29 Dec 2026; the formulas themselves are images and were not read; see VERIFY-1)

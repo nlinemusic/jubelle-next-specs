@@ -70,3 +70,55 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | E07-D1 | Open Data Structures 2.3 | online, 29 Dec 2026 | https://opendatastructures.org/ods-java/2_3_ArrayQueue_Array_Based_.html | 2.3 ArrayQueue | partial | Circular array with head and count and modular wrap, but it resizes, so not fixed capacity. Not relied on. |
 | — | Knuth TAOCP 1; CLRS 3e | — | not opened | — | — | paid-only. |
 
+## E08 Edit distance
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E08-D1, D2, D3, D5 | Erickson, *Algorithms* 1st ed. (2019), ch. 3 | chapter PDF as served (stored copy 28 Dec 2026; the PDF itself shows no edition) | https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf | §3.7 Edit Distance | yes | Prefix table with boundaries i and j, minimum of the three neighbours plus 1 with zero for equal letters, filled row by row, answer in the last cell; defines the distance by unit-cost edits and notes the name Levenshtein. |
+| E08-D4 | Wikipedia "Damerau–Levenshtein distance" (added; no free source was cited) | as served 29 Dec 2026 (stored copy 2 Nov 2026) | https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance | algorithm passages (OSA, then unrestricted); headings not visible in the copy read | yes | OSA adds one term from two cells back on both axes plus a cost when adjacent letters are swapped; the unrestricted (Lowrance–Wagner) distance is a different computation giving different results. |
+| — | Wagner–Fischer 1974, Lowrance–Wagner 1975 (JACM); Damerau 1964 (CACM); Levenshtein 1966; Ukkonen 1985 | — | not opened | — | — | Unmarked journal articles, no free copy recorded: unverified. |
+| — | CLRS 3e | — | not opened | — | — | paid-only. |
+
+## E09 Wildcard matching
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E09-D1 | POSIX.1-2017 / Open Group Base Specifications Issue 7, 2018 ed., XCU ch. 2 | online edition as served 29 Dec 2026 | https://pubs.opengroup.org/onlinepubs/9699919799/utilities/V3_chap02.html | 2.13 Pattern Matching Notation (2.13.1–2.13.3) | yes | `?` one character, `*` any string including empty, bracket expressions with `!` for negation, backslash escapes. The `fnmatch()` page was not opened. |
+| E09-D3 | Krauss, "Matching Wildcards: An Algorithm", Dr. Dobb's | page as served 29 Dec 2026 (no date shown on the copy) | https://www.drdobbs.com/cpp/matching-wildcards-an-algorithm/210200888 | the article (revised algorithm) | yes (content) | Keeps the place after the last star and the text place; on mismatch goes back there with the text place advanced by one; at end of text skips stars and matches only if the pattern is done. Date Aug 2008 not shown on the copy: still to check. |
+| E09-D2 | no free source cited; tried Wikipedia "Matching wildcards" | stored copy 12 Oct 2026 | https://en.wikipedia.org/wiki/Matching_wildcards | recursive definition passage | no | The definition's formula did not survive in the copy read; base cases not stated. Item moved to E09-O8. |
+
+## E10 Monotone-chain convex hull
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E10-D1, D2 | cp-algorithms "Convex Hull construction" (CC BY-SA) | page last updated 19 Sep 2026 | https://cp-algorithms.com/geometry/convex-hull.html | Monotone chain Algorithm | yes | Sorts by x then y; each chain is a stack that pops while the turn is not in the chain's direction. |
+| E10-D3 | same | same | same | same | partial | Upper and lower chains are joined at the extreme points without repeating them, but both are built in one forward pass, not a forward and a reverse scan. Item narrowed; scan arrangement is new E10-O8. |
+| — | Andrew 1979 (IPL) | — | not opened | — | — | Elsevier journal, treated as paid: unverified. |
+| — | O'Rourke, *Computational Geometry in C* | — | not opened | — | — | Book, no free copy: title-only (contents page). |
+| — | de Berg et al. | — | not opened | — | — | paid-only. |
+
+## E11 Graham's scan
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E11-D1, D2 | cp-algorithms "Convex Hull construction" | page last updated 19 Sep 2026 | https://cp-algorithms.com/geometry/convex-hull.html | Graham's scan Algorithm | yes | Anchor is the bottom-most point (smaller x on ties); others sorted by angle about it using the orientation test. |
+| E11-D3 | same | same | same | same | partial | Stack scan pops while the turn is not in the sort's direction, but the page sorts clockwise and keeps clockwise turns, not left turns. Item narrowed; direction is new E11-O8. |
+| — | Graham 1972 (IPL) | — | not opened | — | — | Elsevier journal, treated as paid: unverified. |
+| — | O'Rourke | — | not opened | — | — | title-only. |
+| — | CLRS 3e | — | not opened | — | — | paid-only. |
+
+## E12 Orientation predicate
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E12-D1 | cp-algorithms "Oriented area of a triangle" | page last updated 8 Jun 2022 | https://cp-algorithms.com/geometry/oriented-triangle-area.html | whole page | yes | Twice the signed area is a cross product of two edge vectors, equal to the item's expression; its sign is the turn test. |
+| E12-D2 | same | same | same | same | yes | Positive for counter-clockwise, negative for clockwise. The page does not state an axis direction; the item already limits the convention to y-up and counts the y-down sense. |
+| — | O'Rourke | — | not opened | — | — | title-only. |
+| — | Shewchuk 1997 (DCG, Springer) | — | not opened | — | — | treated as paid: unverified. |
+| — | CLRS; de Berg | — | not opened | — | — | paid-only. |
+
+## E15 Line and segment intersection
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E15-D1 | cp-algorithms "Check if two segments intersect" | page last updated 12 Aug 2026 | https://cp-algorithms.com/geometry/check-segments-intersection.html | whole page | yes | Checks each segment's ends lie on different sides of the other's line by cross-product signs; collinear case by overlap of projections on both axes. |
+| E15-D2 | Bourke, "Points, lines, and planes" | page as served 29 Dec 2026; section dated April 1989 | https://paulbourke.net/geometry/pointlineplane/ | Intersection point of two line segments in 2 dimensions | partial | Parametric lines, common denominator for both parameters, point = start + parameter × direction, segments need both parameters in [0,1]. The expressions are images and could not be read. Item narrowed; expressions are new E15-O9. |
+| E15-D2 | Wikipedia "Line–line intersection" (second source) | stored copy 4 Sep 2026 | https://en.wikipedia.org/wiki/Line%E2%80%93line_intersection | segment (t, u) passage, no heading visible | no | Unit-interval test and zero denominator stated, but the t and u formulas were not in the copy read. |
+| E15-D3 | Bourke | as above | as above | same section | yes | A zero denominator means parallel lines (coincident if numerators are also zero). |
+| — | O'Rourke | — | not opened | — | — | title-only. |
+| — | CLRS; Goldman | — | not opened | — | — | paid-only. |
+
