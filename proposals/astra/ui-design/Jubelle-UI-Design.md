@@ -2,7 +2,7 @@
 
 Design proposal for owner and coordinator review. No implementation or change to approved requirements.
 
-An arranger working on Trumpet 1 in bar 18 should be able to adjust the brass sound, hear the result and return to the same passage without finding it again. The two views share one transport and one rehearsal strip. They keep separate editing selections.
+An arranger working on Trumpet 1 in bar 18 should be able to adjust the brass sound, hear the result and return to the same passage without finding it again. The two views share a transport and playback position. They keep separate editing selections.
 
 ## Score · shape a phrase
 
@@ -14,11 +14,29 @@ The lower shelf holds duration, rest and accidental choices. Keep the active dur
 
 ## Mixer · audition the same passage
 
-![Brass send chooser with the Hall return path and Plate alternative](Jubelle-Mixer.png)
+![Thirteen visible strips with Trumpet 1 selected and a pinned stereo master](Jubelle-Mixer.png)
 
-On the first switch, bring the channel associated with the selected staff into view. Selecting the Brass bus then changes only the mixer inspector. Keep the master accessible while scrolling strips. Provide numeric entry for pan and gain, a unity reset and separate accessible names for mute and solo. A return to Score restores the selection, zoom and scroll position. Switching views never starts or stops playback.
+The owner chose a studio console workflow. Bring the selected staff’s channel into view on entry. Keep the stereo master pinned on the right and the row labels pinned on the left. Scroll the other strips together. All, Saxes, Brass, Rhythm and FX filter visibility only. Hidden channels keep playing. Returning to Score restores the original selection, zoom and scroll position.
 
-In this example Hall already feeds Brass. The user inspects the unavailable Hall destination and then selects Plate. Keep the explanation visible until the choice is confirmed or dismissed.
+### Working down a strip
+
+| Row | Interaction |
+| --- | --- |
+| Inserts | Show three slots initially. Open an occupied slot to edit the effect. Offer bypass, reorder and remove separately. Expand additional rows across the bank to maintain alignment. |
+| Sends | Show two slots initially. Each displays its destination and a purple level indicator. Open the level control for numeric gain, send mute and pre/post selection. Use the destination name to reroute. |
+| Output | Show the current bus or device. Expand truncated labels on focus. Display the full path to the device on request. |
+| Pan | Allow drag, fine adjustment, numeric entry and center reset. A signed value of −25 maps to L25 in Soundstage. One undo restores both views. |
+| Solo and mute | Show independent states and name the channel in each accessible label. Identify active solos outside the current filter. |
+| Gain and meters | Keep a long fader, signed dB field and independent signal meter visible together. Offer a unity reset, fine keyboard steps and a clearable peak indicator. Preserve the stereo master meter. |
+| Name | Use section color plus readable text. Show the full instrument and output identity on focus. Selecting a bus leaves the score selection intact. |
+
+At reduced height, collapse insert and send banks independently before shortening faders. Keep active slot counts visible. At reduced width allow horizontal scrolling. Soundstage and Mixer share pan values and transport state. Opening either view must not interrupt playback.
+
+### Routing and feedback protection
+
+In the pictured mix the eight horn channels feed Brass. Brass, Hall and Plate feed Mix Bus, then Master and hardware outputs 1–2. Empty slots show possible actions only. No send is active until confirmed.
+
+Open a temporary chooser beside the invoking slot. For a separate feedback test, start with Hall returning to Brass and no Brass send to Hall. The user inspects the unavailable Hall destination and then selects Plate. Keep the explanation visible until the choice is confirmed or dismissed.
 
 - Show the proposed Brass → Hall connection in magenta and the existing Hall → Brass path in a neutral color. Also label the proposed connection in text for nonvisual access.
 - Hall remains readable and inspectable, but cannot be applied. A mute or a send level of minus infinity does not make it safe.
@@ -32,8 +50,8 @@ Follow the screened feedback-prevention proposal and OD-937 for routing policy. 
 | Element | Proposed behavior |
 | --- | --- |
 | Header | Keep document, active view, play state and tempo in consistent positions. Use an underline and selected state for the active view. |
-| Rehearsal strip | Build labels from actual rehearsal marks. Show bar ranges on focus and disambiguate duplicate letters. With no marks, use bar numbers. Navigation reveals the section without changing the edit selection or seeking playback. A separate play action starts there. |
-| Right inspector | Aim for 300 logical pixels in Score and 400 in Mixer. At narrow widths collapse to a named drawer before reducing music legibility or fader precision. Keep an open routing decision accessible on resize. |
+| Score rehearsal strip | Build labels from actual rehearsal marks. Show bar ranges on focus and disambiguate duplicate letters. With no marks, use bar numbers. Navigation reveals the section without changing the edit selection or seeking playback. A separate play action starts there. |
+| Right inspector | Aim for 300 logical pixels in Score. Mixer uses a temporary chooser. At narrow widths collapse to a named drawer before reducing music legibility or fader precision. Keep an open routing decision accessible on resize. |
 | Keyboard | Tab between regions, arrow through peer controls, Enter to confirm and Escape to dismiss. Restore focus to the invoking control. Announce instrument, bar, control value, disabled reason and route path as applicable. |
 | Output | Selection borders, playhead, warning cards and inspector labels stay out of printed scores and exports. |
 
@@ -45,7 +63,12 @@ Use charcoal **#25252B** for the shell, magenta **#E600A9** for current actions 
 2. Play from B, switch to Mixer, inspect Brass and return. Verify uninterrupted playback, the same score viewport and the same selected staff and bar.
 3. With Hall feeding Brass, try the reverse send by keyboard. Verify the full explanation is announced. Cancel and verify the previous mix remains unchanged.
 4. Select Plate, then change its return to Brass before confirmation. Verify the stale choice cannot be applied.
-5. Repeat with a narrow window, 200% text scaling and color cues removed. Every action and warning must remain reachable and identifiable.
+5. Solo Trumpet 1 and filter to Rhythm. Confirm the hidden solo indicator and pinned master remain accessible. Clear the solo and confirm no routing changed.
+6. Repeat with a narrow window, 200% text scaling and color cues removed. Every action and warning must remain reachable and identifiable.
+
+## Engraving choices
+
+Offer four starting presets. Standard covers general publication including orchestral and session parts. Jazz uses a handwritten appearance. Broadway prioritizes cues and page turns. Lead Sheet prioritizes melody, lyrics and chord spacing. Allow saving a personal copy, import, export and choosing a default for new documents. Preview changes before applying them to existing work. These choices do not alter mixer state.
 
 ## Provenance and limits
 
