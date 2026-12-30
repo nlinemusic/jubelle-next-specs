@@ -3,12 +3,14 @@
 | Field | Value |
 |---|---|
 | Status | **Draft** (A-ARTMAP-001, 30 Dec 2026; OD-933, OD-934). Recommendations only: nothing here changes an approved or reviewed specification. |
-| Covers | the whole third-party instrument integration architecture of SPEC-064: intent and overrides, technique vocabulary, the plan event model and order, profile/instance/route/slot identity, the plug-in host process boundary, latency compensation, multi-output and mixer identity, state-chunk storage, profile storage and versioning, offline-render determinism, MIDI export separation, playback transposition and drum maps, automation, the "data, not code" rule, profile matching, process grouping |
+| Covers | *(OD-937, ED-18 to ED-23)* also the mixer routing and feedback-prevention architecture of SPEC-077; and the whole third-party instrument integration architecture of SPEC-064: intent and overrides, technique vocabulary, the plan event model and order, profile/instance/route/slot identity, the plug-in host process boundary, latency compensation, multi-output and mixer identity, state-chunk storage, profile storage and versioning, offline-render determinism, MIDI export separation, playback transposition and drum maps, automation, the "data, not code" rule, profile matching, process grouping |
 | Inputs | `reviews/ARTMAP-001-review.md`; SPEC-064 v0.1; SPEC-001 v0.5 (Approved); SPEC-002 v0.4, SPEC-010 v0.6, SPEC-013 v0.5, SPEC-901 v0.5; ARCHITECTURE v0.6; ROADMAP v0.3; DECISIONS (OD-922: M01 finishing, M02 started; M03 not started) |
 | What "touches written code" means | Implementation state is known here only from `DECISIONS.md`: M01 (score model, runtime incl. the audio boundary and settings) is written; M02 (editing) is in progress; M03 (native format, journal) and everything later is not written. No implementation code was read. Each entry says whether the change would touch M01–M03 code and how little. |
 
 ## Plain-language summary for the owner
 Most of the integration can be decided when M09–M11 are specified. **Five things should be settled before the file format is finished (M03)**, because the file format would otherwise have to be migrated later: where plug-in instances and mixer channels live (so several instruments can share one Kontakt and one instrument can have several outputs), how a plug-in's settings are stored (two pieces, not one), a "play this note as technique X" override, a playback transposition, and embedding profiles in the project. All five are **additions** to the approved score model; none changes or removes anything, and the code already written needs only small additions. Because SPEC-001 is owner-approved, these need your approval (ED-02, ED-04, ED-08, ED-09, ED-12). The rest are for the coordinator and the later specifications, and are listed so that nobody designs them differently by accident.
+
+*(OD-937)* **Mixer feedback prevention adds three more small items before M03** (ED-18 to ED-20): a rule in the score model that the mixer routing never contains a loop (so every edit, preset, Undo and Redo is checked by one rule), the final form of sends (destination, before or after the fader, level, on/off) plus an optional bus output for instrument channels, and a way to keep an unsafe connection from an opened project switched off instead of treating the project as damaged. All are additions to the approved model and need your approval; written code needs at most the shape of the existing "sends" field. ED-21 to ED-23 are for SPEC-070, SPEC-074 and the coordinator; SPEC-020 (undo) needs no change.
 
 ## Decision table (summary)
 | ID | Decision | Decide by | Cost if late | Touches M01–M03 code | Mark |
@@ -30,6 +32,12 @@ Most of the integration can be decided when M09–M11 are specified. **Five thin
 | ED-15 | Patch identity without parsing plug-in state | SPEC-074 (M11) | medium (licensing) | no | `[owner]` (licensing) |
 | ED-16 | One intent stage shared by built-in sounds and plug-ins | SPEC-062/063 (M09) | medium | no | `[coordinator]` |
 | ED-17 | Host-process grouping must allow per-instance isolation | SPEC-075 (M11) | medium | no | `[coordinator]` |
+| ED-18 | *(OD-937)* Routing acyclicity is a score-model invariant over one routing graph | **before M03** (M01 addition task) | high | small addition (M01 validator) | `[owner]` |
+| ED-19 | *(OD-937)* Sends get their concrete form; instrument channels get an optional output | **before M03** | medium | small addition (M01 model) | `[owner]` |
+| ED-20 | *(OD-937)* Unsafe saved routing is kept as inactive routing records; load guard, not damage | **before M03** | medium | small addition (M01 model); M03 loader not written | `[owner]` |
+| ED-21 | *(OD-937)* Sidechains, plug-in inputs and inserts are edges of the same graph; channel-level conservative nodes; the engine's topological order doubles as the check | SPEC-070 (M10), SPEC-074 (M11) | medium | no | `[coordinator]` |
+| ED-22 | *(OD-937)* Routing automation contributes every destination it can select | SPEC-070 (M10), with ED-13 | medium | no | `[coordinator]` |
+| ED-23 | *(OD-937)* Undo and redo need no special re-validation; the validator and the graph builder check every transaction | now (confirms SPEC-020 unchanged) | low | no | `[coordinator]` |
 
 ## The decisions
 
@@ -169,13 +177,64 @@ Most of the integration can be decided when M09–M11 are specified. **Five thin
 - **Alternatives:** per vendor only (one crash silences many instruments).
 - **Touches written code:** no.
 
+### ED-18 Routing acyclicity as a score-model invariant `[owner]` *(OD-937)*
+- **Decide:** "the routing graph has no cycle" is an invariant of the score model (SPEC-001-INV-059, over the derived graph of SPEC-001-R-239), generalising the existing INV-055 (mixer-channel outputs only) to plug-in output connections, instrument-channel outputs and sends, and, as later versions add their data, sidechains, plug-in inputs and routing automation. One guard implementation (a pure function) is used by the command layer (to explain a refusal), the incremental validator (backstop) and the engine's graph builder (before publishing) (SPEC-077-R-10, R-11).
+- **By:** the M01 addition task before the M03 format writer (the same task as ED-02/04/08/09/12).
+- **Cost if late:** high: without it, every path that changes routing (commands, shortcuts, scripts, presets, profile packages, undo, redo, journal replay, paste) would need its own check, and a path added later could forget it; a file written before the invariant could hold a loop that later versions would then have to treat as damage.
+- **Recommended:** as above. The check runs only when a transaction touches routing data, so it costs nothing for other edits (SPEC-077-P-07).
+- **Alternatives:** (a) check only in the mixer UI (rejected: OR-F 6 requires undo/redo and presets; scripts and shortcuts bypass the UI); (b) check only in the audio engine (rejected: the score could hold a loop that the engine then refuses to play, and the user would get no explanation at the time of the edit).
+- **Touches written code:** M01 validator: one invariant with a small graph search over channels and instances, plus test generators. M02's transactions and undo are unchanged (ED-23). No existing behaviour changes, because no M01–M02 command creates sends or bus routing yet `[confirm]` with the coordinator's M01 checklist.
+
+### ED-19 Sends and instrument-channel outputs in their final form `[owner]` *(OD-937)*
+- **Decide:** the "sends" that SPEC-001-R-152 (approved 0.5) names without a form become an ordered list of (target score mixer channel, tap pre/post-fader, level in dB or −∞, on) (SPEC-001-R-237); an instrument's own channel may name an output score mixer channel, absent = the main mix as now (SPEC-001-R-238).
+- **By:** **before M03** writes channel state.
+- **Cost if late:** medium: whatever ad hoc form M01/M03 gave sends would be written to files and need a migration; group buses for built-in instruments could not be expressed (OR-F names group buses).
+- **Recommended:** SPEC-001 v0.6 additions (written by A-FBG-001), serialised by SPEC-010-R-127.
+- **Alternatives:** (a) leave sends unspecified until SPEC-070 (rejected: M03 comes first); (b) route instruments to buses only through plug-in output connections (rejected: built-in sounds have none).
+- **Touches written code:** M01 model: if the channel state already holds sends in some form, that field takes the new shape (a value type change inside the playback setup, no structural change); one optional reference field on the instrument channel. Additive for documents (both default to the 0.5 meaning).
+
+### ED-20 Unsafe saved routing kept inactive, not treated as damage `[owner]` *(OD-937)*
+- **Decide:** a score-level list of **inactive routing records** (SPEC-001-R-240) keeps connections that would close a loop: created by the **load guard** (SPEC-077-R-33; SPEC-010-R-128), which runs before the full validator in a fixed, deterministic order (outputs before sends before sidechains), and by "Apply the rest" for presets; repaired by undoable commands. A file with a loop opens as an ordinary document with a notice (not D2, not "(repaired)"), keeping every score datum.
+- **By:** **before M03**: the loader and its outcomes (SPEC-010-R-58, R-59) are being implemented there.
+- **Cost if late:** medium: under SPEC-010 0.7 without this, a loop fails the full validator and the file goes to D2 ("Open what can be read", "(repaired)"), which treats an intact score as damaged and has no repair pass that keeps the connection (OR-F 5 asks for "repair without discarding score data").
+- **Recommended:** as above.
+- **Alternatives:** (a) a D2 repair pass that drops the closing connection (rejected: discards the user's routing, and "(repaired)" is alarming for an intact score); (b) an `inactive` flag on every send and output (works, but spreads the state over many objects and makes "active" a property every engine path must test; one list is easier to show, repair and test).
+- **Touches written code:** M01 model: one new object kind and its validator (SPEC-001-INV-060). M03 loader: not written; one pass between model build and the full validator.
+
+### ED-21 Sidechains and plug-in inputs in the same graph; conservative nodes `[coordinator]` *(OD-937)*
+- **Decide:** one routing graph for everything that can carry audio: sidechain inputs of built-in effects (SPEC-076) and plug-ins (SPEC-074) are edges from the feeding channel to the host node; a plug-in instance's every input feeds its every output (internals unknown); each channel is one node (SPEC-077-R-05, R-08). The engine's graph builder obtains its processing order from the same topological sort that checks for cycles (SPEC-077-R-18).
+- **By:** SPEC-070 (M10) and SPEC-074 (M11), which add the insert and sidechain data to SPEC-001-R-239 as a later additive change.
+- **Cost if late:** medium: a separate "sidechain dependency" check would duplicate the graph and could disagree with it; per-tap nodes chosen ad hoc could accept a loop.
+- **Recommended:** as above; a refinement to tap-level nodes only with the proof and oracle test of SPEC-077-R-08.
+- **Alternatives:** (a) ignore sidechains (rejected: OR-F scope; a sidechain loop can still feed back through the effect's output); (b) tap-level nodes from the start (more permissive, more complex; deferred).
+- **Touches written code:** no (inserts and sidechains are M10/M11 data).
+
+### ED-22 Routing automation counts every destination it can select `[coordinator]` *(OD-937)*
+- **Decide:** when automation (ED-13; data in M10, UI in M14) or any other time-varying control can switch a connection's destination, the routing graph contains an edge to **every** destination it can select, so the check is made once, when the automation is edited, and playback never switches into a loop (SPEC-077-R-05 item 7, T-17).
+- **By:** SPEC-070 (M10), with ED-13's data home.
+- **Cost if late:** medium: checking at play time would be on or near the audio thread and could only mute, not explain.
+- **Recommended:** as above. Automation of levels, pans and mutes adds no edges (SPEC-077-R-06).
+- **Alternatives:** check each automation point at play time (rejected, as above).
+- **Touches written code:** no.
+
+### ED-23 Undo and redo need no special re-validation `[coordinator]` *(OD-937)*
+- **Decide:** undo, redo, jumps and journal replay are SPEC-001 transactions already checked by the incremental validator (SPEC-020-R-06, R-07, R-09, §7.3), and they restore committed states, which satisfied SPEC-001-INV-059 when committed; so the history needs no routing logic of its own. Their routing reaches the engine like any other change (validated graph block, atomic swap at a buffer boundary, no interruption; SPEC-077-R-29). A refused change creates no step (SPEC-020-R-03). A step that would fail is a program error handled by SPEC-020-R-37.
+- **By:** now: it confirms that **SPEC-020 needs no change**.
+- **Cost if late:** low.
+- **Recommended:** as above.
+- **Alternatives:** a routing re-check inside the history manager (rejected: duplicates the validator; can disagree with it).
+- **Touches written code:** no (M02 undo code unchanged).
+
 ## What this means for current milestones
 - **M01, M02:** continue unchanged. The only M01 code affected is the playback-setup part of the score model, and only by additions (ED-02, ED-04, ED-08, ED-09, ED-12), once the owner approves SPEC-001 v0.6.
 - **M03:** SPEC-010's revision adds the embedded-profile part kind (ED-05) and the new objects' serialisation; do it in the same pass as the SPEC-001 v0.6 additions, before the format writer is implemented.
 - **M04:** no change; SPEC-013's third export mode is written before M09 (ED-11).
 - **M09–M11:** as allocated in SPEC-064 §10.
+- *(OD-937)* **M01 addition task, M03:** ED-18 to ED-20 add to the same M01 addition task: the send form, the instrument-channel output, the inactive-record kind, SPEC-001-INV-059/060 and the guard as a pure function (written against SPEC-001 v0.6 §5.15.13); M03 serialises them and runs the load guard (SPEC-010 §5.3.8). **Written M01–M02 code:** no behaviour changes; the only possible touch is the shape of the existing "sends" field if M01 already stores one (ED-19). M02 (transactions, undo) is unchanged (ED-23).
+- *(OD-937)* **M10–M14:** as allocated in SPEC-077 §10 (engine graph M10; sidechains and plug-in buses M11; command path and theme M12; mixer and routing view M14).
 
 ## Change log
 | Version | Date | Author | Change |
 |---|---|---|---|
 | 0.1 | 30 Dec 2026 | A-ARTMAP-001 (ENV-A) | First version, widened to the whole integration architecture by OD-934. |
+| 0.1 + OD-937 | 30 Dec 2026 | A-FBG-001 (ENV-A) | ED-18 to ED-23 for SPEC-077 (mixer feedback prevention, OD-937): routing acyclicity as a model invariant, send form and instrument-channel output, inactive routing records and the load guard, sidechains in one conservative graph, routing automation, undo and redo; table rows, milestone notes, Covers field. ED-01 to ED-17 unchanged. |
