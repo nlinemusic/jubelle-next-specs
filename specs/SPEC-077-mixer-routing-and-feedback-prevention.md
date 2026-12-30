@@ -316,8 +316,8 @@ All tests run first **without audio hardware**: the guard and the model rules as
 
 ## 11. Open questions
 **For the owner `[owner]`:**
-- **Q-77-01** When a saved project contains a loop, Jubelle turns off the **send or sidechain** that closes it in preference to a channel's **main output** (R-33), so your main signal flow survives. Is that the right preference? (Recommended: yes.)
-- **Q-77-02** When a preset brings a connection that would loop, should "Apply the rest" (keep that one connection off, R-31) be offered, or only Cancel and Choose another destination? (Recommended: offer it, with Cancel as the default.)
+- **Q-77-01** When a saved project contains a loop, Jubelle turns off the **send or sidechain** that closes it in preference to a channel's **main output** (R-33), so your main signal flow survives. Is that the right preference? (Recommended: yes.) **Answered 30 Dec 2026 (OD-938): yes.**
+- **Q-77-02** When a preset brings a connection that would loop, should "Apply the rest" (keep that one connection off, R-31) be offered, or only Cancel and Choose another destination? (Recommended: offer it, with Cancel as the default.) **Answered 30 Dec 2026 (OD-938): offer it, Cancel as default.**
 
 **To confirm with other specifications `[confirm]`:**
 - **Q-77-03** SPEC-070: whether to refine channels into tap-level nodes (R-08), which would allow a few harmless sidechain arrangements the conservative rule refuses.
