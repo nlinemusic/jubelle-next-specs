@@ -188,3 +188,12 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | — | Apple TN1023 | — | not opened | — | — | No URL recorded and the items are covered: unverified. |
 | — | Golomb 1966 (IEEE) | — | not opened | — | — | paid-only. |
 
+## E21 CRC-16
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E21-D1 | Cook, CRC RevEng catalogue, 16-bit | page last updated 11 Dec 2024, opened 29 Dec 2026 | https://reveng.sourceforge.io/crc-catalogue/16.htm | entries CRC-16/ARC, /IBM-3740, /XMODEM, /KERMIT, /MODBUS, /IBM-SDLC | yes | Width, poly, init, refin, refout, xorout and the aliases named in the item (CCITT-FALSE, X-25) all match. |
+| E21-D2 | Williams, "A Painless Guide to CRC Error Detection Algorithms", v3, 19 Aug 1993 | zlib.net mirror | https://zlib.net/crc_v3.txt | §8 simple, §9 table, §10 direct table, §11 reflected | partial | Bitwise shift with XOR of the poly when a one leaves the top; table indexed by top byte XOR input byte; reflected form shifts right with a reflected table. Computing table entries from the bitwise loop not confirmed: moved to E21-O7. Section range corrected to §§8–11. |
+| E21-D3 | same | same | same | §15 parameterised model | yes | INIT is the register's starting value; XOROUT is applied to the final value after any output reflection. |
+| — | Sarwate 1988 (CACM) | — | not opened | — | — | Unmarked journal article, no free copy recorded: unverified. |
+| — | ITU-T V.41 | — | not opened | — | — | Supports no item on its own after D1 was checked against RevEng: unverified. |
+
