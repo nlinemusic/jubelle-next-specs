@@ -204,3 +204,51 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | E22-D2 | same | same | same | 3 | yes | Encoding: choose the octet count by range, set the prefix bits, fill the value bits. Decoding: the lead octet fixes the count, value bits are taken from each octet's x positions (six per continuation octet), and invalid sequences must be rejected (§3 examples, §4 grammar). Pass 2 should judge whether "six bits at a time" is stated closely enough. |
 | — | Unicode 15.1.0, ch. 3 §3.9 | — | not opened | — | — | Free PDF, but both items are carried by RFC 3629; not checked: unverified. |
 
+## E23 Roman numerals
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E23-D1 | Unicode 15.1.0, ch. 22 §22.3 | — | https://www.unicode.org/versions/Unicode15.1.0/ch22.pdf | — | not opened | The site refuses automated fetching of the chapter PDF (robots). |
+| E23-D1 | Unicode Character Database 15.1.0, UnicodeData.txt (the "character database" the item names; added as its own citation) | file as served 30 Dec 2026 | https://www.unicode.org/Public/15.1.0/ucd/UnicodeData.txt | entries U+2160, 2164, 2169, 216C–216F | yes | Numeric values 1, 5, 10, 50, 100, 500, 1000, each a compatibility character for I, V, X, L, C, D, M. |
+| — | Chicago Manual 17e; Knuth TAOCP 2 | — | not opened | — | — | paid-only. |
+
+## E24 Gregorian calendar
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E24-D1 | Hinnant, "chrono-Compatible Low-Level Date Algorithms" | stored copy 29 Dec 2026 | https://howardhinnant.github.io/date_algorithms.html | is_leap; month-length tables; days_from_civil (eras) | yes | Leap rule with 4, 100, 400; common and leap month lengths; 400-year eras of 146 097 days. |
+| E24-D2 | same | same | same | days_from_civil | yes | Year shifted to start in March; era and year-of-era; day-of-year from the shifted month by a floor-division linear formula. |
+| E24-D3 | same | same | same | days_from_civil discussion | no | No summing form with y/4 − y/100 + y/400 over whole years; RFC 3339 opened too and has none. Moved to E24-O9. |
+| E24-D1 | RFC 3339 | July 2002 | https://www.rfc-editor.org/rfc/rfc3339 | Appendix C; §5.7 | partial | Leap rule and month lengths, no cycle. Not relied on. |
+| — | Reingold–Dershowitz 4e; ISO 8601-1:2019 | — | not opened | — | — | paid-only. |
+| — | Fliegel–Van Flandern 1968 (CACM) | — | not opened | — | — | Unmarked, no free copy recorded: unverified. |
+
+## E25 Day of week
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E25-D1 | RFC 3339 | July 2002 | https://www.rfc-editor.org/rfc/rfc3339 | Appendix B Day of the Week | partial | Zeller-style: month shifted so February is last (year decremented), century and year terms, sum modulo 7. The day-count arm of the item is not in this source; narrowed, day-count form is E25-O7. |
+| E25-D2 | WG14 N2310 (C17 draft, 6 Nov 2018) | PDF as served 29 Dec 2026 | https://www.open-std.org/jtc1/sc22/wg14/www/docs/n2310.pdf | 7.27.1 Components of time | yes | `tm_wday` is days since Sunday, range [0, 6]. |
+| — | Zeller 1887 | — | not opened | — | — | No free copy recorded: unverified. |
+| — | ISO/IEC 9899:2018; ISO 8601-1; Reingold–Dershowitz | — | not opened | — | — | paid-only (the draft above is the free copy). |
+
+## E26 ISO 8601 parsing
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E26-D1 | RFC 3339 | July 2002 | https://www.rfc-editor.org/rfc/rfc3339 | 5.6 Internet Date/Time Format; 5.7 Restrictions | yes | Grammar fixes field order, widths, separators, fraction after a period, Z or ±hh:mm; §5.7 gives day-by-month and leap limits, hour 00–23, second up to 60. |
+| E26-D2 | same | same | same | 5.6 | no | A grammar only; no reading procedure. No other free source cited. Moved to E26-O8. |
+| — | ISO 8601-1:2019 | — | not opened | — | — | paid-only. |
+
+## E27 Path normalisation
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E27-D1 | RFC 3986 (STD 66) | January 2005 | https://www.rfc-editor.org/rfc/rfc3986 | 5.2.4 Remove Dot Segments | yes | Input and output buffers with rules A–E. §6.2.2.3 not reached in the copy read (section exists under 6.2.2 in the RFC; pass 2 may check). |
+| E27-D2 | C++ working draft | eel.is, commit 52a6c452 | https://eel.is/c++draft/fs.path.generic ; https://eel.is/c++draft/fs.path.gen | 31.12.6.2 Generic pathname format; 31.12.6.5.11 Generation | yes | Normal-form steps; lexically_normal returns a path in normal form. |
+| E27-D3 | POSIX.1-2017 Base Definitions | 2018 ed. online | https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html | 4.13 Pathname Resolution | no | Resolves each name against its predecessor directory; no lexical stack method. No other free source cited. Moved to E27-O7. |
+
+## E28 Variable-length quantities
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E28-D1, D2 | SMF 1.0 (RP-001) | — | https://midi.org/standard-midi-files-specification | — | not opened | The PDF is offered only behind a members' download: not a free public copy. |
+| E28-D1 | Wikipedia "Variable-length quantity" (second source, added) | stored copy 21 Dec 2026 | https://en.wikipedia.org/wiki/Variable-length_quantity | general description (no headings) | partial | Seven value bits, top-bit continuation on all but the last, most significant group first. No four-byte limit stated: narrowed, limit is E28-O6. |
+| E28-D2 | same | same | same | worked example for 137 | partial | Groups taken from the low end and written with the lowest last, flag on the others. No decoding steps: narrowed, decoding is E28-O7. |
+| E28-D3 | Google, Protocol Buffers "Encoding" | stored copy 30 Dec 2026 | https://protobuf.dev/programming-guides/encoding/ | Base 128 Varints; More Integer Types › Signed Integers | yes | Low group first with continuation bit; int32/int64 negatives in two's complement over ten bytes; sint32/sint64 ZigZag. The LEB128 arm rests on DWARF 5 (not opened): moved to E28-O8 (one citation per item). |
+| — | DWARF 5 §7.6 | — | not opened | — | — | unverified. |
+
