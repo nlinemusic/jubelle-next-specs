@@ -105,7 +105,8 @@
   - the library index (SQLite).
 - **Inventory areas:** FIL (save, autosave, recovery, backups, format, versioning), APP (project management engine). REQ "Project Organization"; FB §G.
 - **SPECs (numbering per D-009):** SPEC-010 native project format, project folders and library (absorbs the former SPEC-011); SPEC-020's journal and recovery sections (the former SPEC-022).
-- **Before the format writer is implemented (OD-933):** the additive SPEC-001 v0.6 playback-setup changes recommended in `architecture/ARTMAP-EARLY-DECISIONS.md` (ED-02, ED-04, ED-08, ED-09, ED-12; owner approval) and SPEC-010's embedded-profile part (ED-05), so that plug-in instances, mixer channels, named states and profiles are saved without a later migration (SPEC-064 §5.17). This adds no M03 scope beyond serialising those objects.
+- **Before the format writer is implemented (OD-933):** the additive SPEC-001 v0.6 playback-setup changes recommended in `architecture/ARTMAP-EARLY-DECISIONS.md` (ED-02, ED-04, ED-08, ED-09, ED-12; ~~owner approval~~ *(OD-936)* approved in principle by the owner, OD-936 item 1) and SPEC-010's embedded-profile part (ED-05), so that plug-in instances, mixer channels, named states and profiles are saved without a later migration (SPEC-064 §5.17). This adds no M03 scope beyond serialising those objects.
+- *(OD-936)* **Written:** SPEC-001 v0.6 (R-223 to R-236, INV-053 to INV-058; additions only) and SPEC-010 v0.7 (R-123 to R-126, INV-13). Before the M03 format writer, a small M01 addition task adds the new model kinds, references and delete policies, validators, canonical-dump entries and test generators listed in SPEC-001 §0.1; M01 and M02 work in progress continues unchanged.
 - **Depends on:** M01, M02.
 - **Exit criteria:**
   - fault-injection suite: kill at random points during save, journal append, checkpoint, rename and move; journal truncation at every byte of a sample; 0 lost committed transactions beyond the 1 s flush window, and 0 damaged saved files;
@@ -256,6 +257,7 @@
   - *(OD-933)* the **playback plan** with its phase order, lead times, attack compensation, pre-roll and **switch-state tracking, reset and chase** (SPEC-064 §5.3, §5.8 to §5.10);
   - *(OD-933)* the **instrument-profile format** and the generic **mapping engine** (techniques, combinations, expression paths and response curves, playback transposition, lengths and legato, routes and slots, shared-route conflicts, drum maps, explanation of a note's playback, profile import and export), all plug-in independent and tested against synthetic traces and the **mock instrument** (SPEC-064 §5.4 to §5.16, §5.22);
   - *(OD-933)* the performance-MIDI-for-this-setup export mode, separate from ordinary MIDI export (SPEC-064 §5.23; SPEC-013 revision).
+  - *(OD-936)* **downloadable instrument profiles** (engine side): install with validation and provenance, versioning and updates that never overwrite the user's edits, removal that never changes a project, and loading a profile or package to configure a score in one undo step (SPEC-064 §5.26, R-122 to R-129); data only, nothing executed; no network contact unless the user starts it.
 - **Inventory areas:** PLY (all interpretation items), BUG (swing); *(OD-933)* PLY-022, PLY-098, PLY-122, PLY-147 to PLY-177 (engine parts). FB §C, §F (repeats), §R (glissandos, swing styles, Basie), §Y (swing requirements), §Z, §AB.
 - **SPECs:** SPEC-060 performance model and repeats; SPEC-061 tempo, recorded tempo and swing (after the owner-requested research into another professional application's published swing controls, done as black-box documentation reading); SPEC-062 articulations, ornaments and jazz articulations; SPEC-063 dynamics, expression maps and per-note expression; *(OD-933)* **SPEC-064 third-party instrument integration and articulation mapping** (owner-requested, OD-933, OD-934; its M09 requirements are tagged `[M09 → …]`, SPEC-064 §10).
 - **Depends on:** M02 (can start after M01 with a read-only model). Runs in parallel with M05–M08.
@@ -322,6 +324,7 @@
   - *(OD-933)* saving and restoring named plug-in states and profile pins; crash recovery with state restore and chase; per-instance isolation;
   - *(OD-933)* compatibility diagnostics and the troubleshooting test; plug-in processing on several cores (23 Dec request: "as fast as possible");
   - *(OD-933)* the compatibility matrix for the owner's libraries (SPEC-064 Appendix A), every cell "unverified" until verified with the actual instrument.
+  - *(OD-936)* loading a downloaded profile or package creates or reuses the plug-in instance it describes, also when the plug-in is not installed (marked, nothing sent; SPEC-064-R-129).
 
   CLAP and AU follow as extensions in M21, or earlier if the owner prioritises them.
 - **Inventory areas:** PLY (VST3, realistic playback, key switches, trims). FB §D, §E, §R (plug-in compatibility). *(OD-933)* PLY-147 to PLY-177 (plug-in parts); OR-V (23 Dec).
@@ -417,9 +420,9 @@
   - audio device preferences;
   - the swing marking options;
   - a status-bar line naming the sound source that plays the score, with details on hover (FB §AE; added by R2b);
-  - *(OD-933)* the interface of SPEC-064: instrument-profile and mapping editor (audition, manual entry, MIDI Learn, timing and curve controls, presets, per-project overrides, import and export), assignment of instruments to plug-in slots, output and mixer routing, automation if approved (Q-64-06), the "what this note plays as" view in Properties, and compatibility diagnostics.
+  - *(OD-933)* the interface of SPEC-064: instrument-profile and mapping editor (audition, manual entry, MIDI Learn, timing and curve controls, presets, per-project overrides, import and export), assignment of instruments to plug-in slots, output and mixer routing, ~~automation if approved (Q-64-06)~~ *(OD-936)* automation of mixer volume, pan and plug-in parameters (Q-64-06 decided), installing, updating, removing and loading downloadable profiles (SPEC-064 §5.26), the "what this note plays as" view in Properties, and compatibility diagnostics.
 - **Inventory areas:** PLY (mixer, controls, metronome, loop), APP (playback controls, mixer UI, timeline). FB §C, §Q, §T (Properties rows), §V, §W, §Z, §AB.
-- **SPECs:** SPEC-097 timeline and markers; SPEC-098 transport, mixer and playback UI; ~~SPEC-064~~ *(OD-933)* **SPEC-066** tempo recording (renumbered: SPEC-064 is the owner-requested instrument-integration specification; `[coordinator]` confirm).
+- **SPECs:** SPEC-097 timeline and markers; SPEC-098 transport, mixer and playback UI; ~~SPEC-064~~ *(OD-933)* **SPEC-066** tempo recording (renumbered: SPEC-064 is the owner-requested instrument-integration specification; ~~`[coordinator]` confirm~~ *(OD-936)* confirmed by the coordinator).
 - **Depends on:** M13, M09, M10, M11.
 - **Exit criteria:**
   - markers stay correct when bars are inserted, deleted or rearranged;
@@ -585,6 +588,7 @@
   - documentation;
   - the trademark search (LR-09);
   - the legal review list handed over;
+  - *(OD-936)* the owner's licensing review of downloadable instrument profiles (source, hosting, publisher, catalogue, use of library, vendor and host names, signing; SPEC-064-R-118, R-123, R-126, Q-64-07) before any profile is published; Jubelle ships no third-party plug-ins or content (SPEC-064-R-122);
   - a release only after the owner's approval (FB §U).
 - **Inventory areas:** all.
 - **SPECs:** none new.
@@ -647,7 +651,7 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 24 | SPEC-061 | Tempo, recorded tempo and swing | M09 |
 | 25 | SPEC-062 | Articulations, ornaments and jazz articulations | M09 |
 | 26 | SPEC-063 | Dynamics, expression maps and per-note expression | M09 |
-| 26a | SPEC-064 | Third-party instrument integration and articulation mapping (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-933)* | M09 (engine and profiles), M10 (delivery), M11 (plug-ins); its data-model and format items before M03 (ED-02, ED-04, ED-05, ED-08, ED-09, ED-12) |
+| 26a | SPEC-064 | Third-party instrument integration and articulation mapping (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-933)*; *(OD-936)* v0.2: downloadable profiles, decisions applied | M09 (engine and profiles), M10 (delivery), M11 (plug-ins); its data-model and format items before M03 (ED-02, ED-04, ED-05, ED-08, ED-09, ED-12) |
 | 27 | SPEC-070 | Audio engine and real-time rules | M10 (parallel track) |
 | 28 | SPEC-071 | Built-in sampler and sound set | M10 |
 | 29 | SPEC-072 | MIDI device I/O | M10 |
@@ -680,7 +684,7 @@ SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a f
 | 53 | SPEC-143 | Proofreading | M13 |
 | 54 | SPEC-097 | Timeline and markers | M14 |
 | 55 | SPEC-098 | Transport, mixer and playback UI | M14 |
-| 56 | ~~SPEC-064~~ SPEC-066 | Tempo recording (renumbered, OD-933; `[coordinator]` confirm) | M14 |
+| 56 | ~~SPEC-064~~ SPEC-066 | Tempo recording (renumbered, OD-933; *(OD-936)* confirmed by the coordinator) | M14 |
 | 57 | SPEC-095 | Projects and library UI | M15 |
 | 58 | SPEC-099 | Templates and house-style content | M15 |
 | 59 | SPEC-053 | Video export | M15 |
@@ -858,7 +862,7 @@ Based on `FEATURE_INVENTORY.md` Draft 1 (771 items). This table maps each area's
 | PLY | interpretation: swing, tempo, repeats, articulations, jazz articulations, glissandos, dynamics, ornaments, tuning, humanisation (PLY-001, PLY-011 to PLY-017, PLY-022 to PLY-024, PLY-032 to PLY-034, PLY-036 to PLY-053 interpretation items, PLY-059, PLY-060, PLY-064 to PLY-069, PLY-079 to PLY-093, PLY-123 to PLY-129, PLY-139, PLY-143) | M09 (UI M13/M14) |
 | PLY | audio engine, sounds, levels, SoundFont/SFZ, MIDI I/O, effects, export, stems (PLY-002 to PLY-006, PLY-009, PLY-010, PLY-020, PLY-021, PLY-025, PLY-028, PLY-030, PLY-031, PLY-035, PLY-052, PLY-053, PLY-055, PLY-061 to PLY-063, PLY-074 to PLY-077, PLY-114, PLY-120, PLY-121, PLY-137, PLY-138) | M10 (UI M14/M15) |
 | PLY | VST3 and plug-ins (PLY-008, PLY-054, PLY-094 to PLY-100, PLY-118, PLY-119, PLY-122, PLY-145, PLY-146) | M11 (UI M14) |
-| PLY | *(OD-933)* third-party instrument integration and articulation mapping (PLY-147 to PLY-177; with PLY-022, PLY-098, PLY-122): engine and profiles PLY-147, PLY-148, PLY-150 to PLY-156, PLY-159, PLY-161, PLY-162, PLY-164, PLY-165, PLY-173, PLY-174, PLY-176; delivery and graph PLY-158, PLY-160, PLY-163, PLY-168; plug-ins PLY-149, PLY-157, PLY-166, PLY-167, PLY-169 to PLY-172, PLY-175; release rule PLY-177 | M09; M10; M11 (UI M13/M14); PLY-167's saving M03; PLY-177 M22 |
+| PLY | *(OD-933)* third-party instrument integration and articulation mapping (PLY-147 to PLY-177; with PLY-022, PLY-098, PLY-122): engine and profiles PLY-147, PLY-148, PLY-150 to PLY-156, PLY-159, PLY-161, PLY-162, PLY-164, PLY-165, PLY-173, PLY-174, PLY-176; delivery and graph PLY-158, PLY-160, PLY-163, PLY-168; plug-ins PLY-149, PLY-157, PLY-166, PLY-167, PLY-169 to PLY-172, PLY-175; release rule PLY-177; *(OD-936)* downloadable profiles PLY-178 | M09; M10; M11 (UI M13/M14); PLY-167's saving M03; PLY-177 M22; *(OD-936)* PLY-178 M09 (engine), M11, UI M14, licensing review M22 |
 | PLY | transport, mixer, record tempo, timeline lane (PLY-026, PLY-027, PLY-029, PLY-057, PLY-070, PLY-072, PLY-073, PLY-130 to PLY-133, PLY-135, PLY-140, PLY-141) | M13 / M14 |
 | PLY | video export (PLY-019, PLY-101 to PLY-113) | M15 |
 | PLY | later: CLAP, AU (PLY-115, PLY-116) | M21 if prioritised, else M23 |
@@ -962,3 +966,4 @@ These sections were screened into the brief after `FEATURE_INVENTORY.md` Draft 1
 | 0.2 | 1 Dec 2026 | review session R2 (fresh agent) | from `reviews/ARCHITECTURE-review-R2.md`: critical path and duration corrected (M-1); minimal `present` and the settings resolver moved from M08 to M06 (M-2); unassigned inventory items placed in M06–M19 and the new M23 "Extensions after 1.0" (M-3); printing, workspaces, effects, tuning, audio tracks scheduled (M-4, M-5); provenance and similarity-scan work in M01 and the milestone gates (M-6); §7a inventory-ID mapping; D-009 SPEC numbering; new SPECs 052, 065, 076, 105, 906, 015, 016; M12 depends on M04, M17 on M09; screening task before M02; contradictions 13–15 |
 | 0.3 | 4 Dec 2026 | review session R2b (fresh agent, completing R2) | R2's v0.2 edits verified (all present and consistent); status set to "Reviewed (agent)" (no Blocker). R2b M-11: FB §AE–§AL traced (§7 rows, new §7b) because the inventory predates them; status-bar sound-source line (M14) and the updater packaging check (M20) added. Minor: §0 and M23 wording on professional-baseline items (m-27); M06's dependency on M04 clarified as exit-only (m-28); ARR-072's Timeline lane moved to M18 (m-29); non-aligned polymeter conditionally in M23 (m-30); SPEC-001 status in M01 (m-31); §7a note on Appendix A, ENG-103, APP-115 and unused numbers. |
 | 0.3 + OD-933 | 30 Dec 2026 | session A-ARTMAP-001 (fresh specification agent, ENV-A) | Owner-requested instrument integration and articulation mapping (OD-933, OD-934): M09, M10, M11 and M14 scope, SPEC lists, exit criteria and owner checks; M03 note on the format items needed first; SPEC-064 added to §3 (order 26a); tempo recording renumbered SPEC-066 (`[coordinator]` confirm); §7a row. No milestone reordered. Every change marked *(OD-933)*. Status unchanged. |
+| 0.3 + OD-936 | 30 Dec 2026 | session A-ARTMAP-002 (fresh specification agent, ENV-A) | Owner decisions OD-936: M03 note (SPEC-001 v0.6 and SPEC-010 v0.7 written; small M01 addition task before the format writer); M09 and M11 scope for downloadable profiles (SPEC-064 §5.26); M14 automation scope decided and the downloadable-profile interface; M22 licensing review of downloadable profiles; SPEC-064 v0.2 in the order table; SPEC-066 confirmed; §7a PLY-178. Marked `(OD-936)`. |
