@@ -64,6 +64,7 @@ Most of the integration can be decided when M09–M11 are specified. **Five thin
 - **Recommended:** as above.
 - **Alternatives:** (a) order by event kind only (current G5 wording; ambiguous for zero-lead switches); (b) give every switch a minimum lead of one tick (hides the problem, fails zero-lead patches).
 - **Touches written code:** none expected; the G5 dumper belongs to M09 `[confirm]` with the coordinator's M01 checklist.
+- *(A-ARTMAP-003, finding 7)* **Revised:** the key is (time; instance order; phase; event bus; channel; data order; source element ID; profile rule ID; action index): instance before phase, because routes of one instance can share state, and a final action index so no two events tie; every action has a phase (momentary starts in phase 2, non-zero-length switch note-offs in phase 1); plan order survives rounding to samples and ticks (SPEC-064-R-17).
 
 ### ED-04 Plug-in instance, route, slot and assignment identity `[owner]`
 - **Decide:** plug-in **instances** become project-level objects with stable IDs (plug-in identity, saved states, buses); **routes** are (instance, event bus, channel); **slots** are user-declared patches inside an instance bound to a profile; each score instrument's playback setup holds an **assignment** referring to slot(s), with overrides (SPEC-064-R-60 to R-64).
@@ -122,6 +123,7 @@ Most of the integration can be decided when M09–M11 are specified. **Five thin
 - **Cost if late:** medium: export and playback could diverge, which the owner's acceptance case forbids ("live and offline event order agree").
 - **Recommended:** as above; a test compares the plan dumps of a live run (fake device) and an export (SPEC-064 T-28).
 - **Alternatives:** a separate export planner (rejected: two code paths).
+- *(A-ARTMAP-003, finding 9)* **Revised:** the chase is defined from a common starting state (everything unknown) and is the same live and offline, except that program and bank changes already in place are not repeated; the target state is D1; unknown defaults and leads beyond the pre-roll cap get visible fallbacks (SPEC-064-R-58).
 - **Touches written code:** no.
 
 ### ED-11 MIDI export separation `[owner]` (default)
@@ -178,6 +180,7 @@ Most of the integration can be decided when M09–M11 are specified. **Five thin
 - **Cost if late:** medium.
 - **Recommended:** per instance by default `[confirm]` with SPEC-900 measurements (PB-080, PB-082), with grouping per plug-in available.
 - **Alternatives:** per vendor only (one crash silences many instruments).
+- *(A-ARTMAP-003, finding 12)* **Revised:** a crash or hang affects exactly one process group, which the interface shows; hangs are detected by missed block deadlines and a liveness check, the audio thread never waits (missing audio is silence for that group), host messages carry a generation number so late audio of an old host is discarded, and restarts are bounded (SPEC-064-R-100, R-101a).
 - **Touches written code:** no.
 
 ### ED-18 Routing acyclicity as a score-model invariant `[owner]` *(OD-937)*
@@ -213,6 +216,7 @@ Most of the integration can be decided when M09–M11 are specified. **Five thin
 - **Recommended:** as above; a refinement to tap-level nodes only with the proof and oracle test of SPEC-077-R-08.
 - **Alternatives:** (a) ignore sidechains (rejected: OR-F scope; a sidechain loop can still feed back through the effect's output); (b) tap-level nodes from the start (more permissive, more complex; deferred).
 - **Touches written code:** no (inserts and sidechains are M10/M11 data).
+- *(A-ARTMAP-003, finding 14)* **Revised:** the plug-in's internal dependency is implied by its single node, not written as an edge (no false self-loop); inserts live inside their channel and are never also instance nodes; ordinary audio inputs of instances are edges like sidechains (SPEC-077-R-05, R-08a).
 
 ### ED-22 Routing automation counts every destination it can select `[coordinator]` *(OD-937)*
 - **Decide:** when automation (ED-13; data in M10, UI in M14) or any other time-varying control can switch a connection's destination, the routing graph contains an edge to **every** destination it can select, so the check is made once, when the automation is edited, and playback never switches into a loop (SPEC-077-R-05 item 7, T-17).
