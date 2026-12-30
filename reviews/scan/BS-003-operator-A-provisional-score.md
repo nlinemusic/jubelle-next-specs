@@ -13,3 +13,6 @@
 **Operator's unclear points (summarised):** parameter order that follows sentence order but not a list; techniques REF-002 lists as optional; whether verb forms of a description word count under OC-1; OC-3 with no stated range; CT-5 before CT-5A; region boundary; error strings repeating the description's words under X1.
 
 **Verdict:** not passed. Detection stays complete; the false-alarm rate fell only from 91 to 88 of 111 between v0.8 and v0.9.
+
+## After the R-140 review and the owner's rulings (30 Dec 2026, OD-941)
+The 41 disputed items were reviewed by a fresh, independent reviewer (agreed with operator A on 30; 6 raised, none lowered; 5 unresolved on rule wording). The owner ruled "count it" on all five. Under SPEC-906 v0.10: **T-CLS met (120/120 planted copies F2/F3); honest controls accused 88/111 = 79.3 %, under the 90 % ceiling; no dispute open.** Provisional pass (operator A only; package B outstanding, R-147). Rule-wording points for the next revision: OC-3 and container element types; matched lines vs the enclosing function under CT-3; shared techniques and optional library calls under CT-3; no citable C++ member-order convention in REF-002.
