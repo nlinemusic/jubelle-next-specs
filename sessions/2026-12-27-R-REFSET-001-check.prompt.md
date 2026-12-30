@@ -1,8 +1,0 @@
-# R-REFSET-001: independent check of reference set REF-001 (fresh specification agent, ENV-A)
-Work only in `/home/claude/jubelle-next-specs`. Read `specs/SPEC-906-provenance-and-similarity-scan.md` (v0.7 approved; v0.8 draft §R-140 item 3 on the reference-set process) and everything under `scan/reference-set/REF-001/`. Never read any program's source code, the implementation repository, legacy material, memory stores or past conversations.
-
-**Task (the "second fresh agent checks it" step):**
-1. **Check every entry is narrow enough:** no `Dn`/`Cn` item may excuse a name, a value not fixed by a cited standard, a helper boundary, an order or an error policy that the cited source leaves open; move any such item to `On` (optional, counted). Never move an `On` item to `Dn`/`Cn`.
-2. **Verify citations against free public sources** (RFCs, the C++ Core Guidelines, cppreference.com, ISO/IEC public drafts such as the C++ working draft, publishers' public tables of contents, open textbooks, NIST, Unicode). For each `[verify citation]`: confirm it and remove the mark, or replace it with an equivalent free public source that states the same defining steps (cite it fully), or leave the mark and add `paid-only` if only a paid source supports it. Never copy source text; paraphrase.
-3. Write `scan/reference-set/REF-001/CHECK.md`: per entry, what you checked, what you changed and why, and the remaining `paid-only` items. Keep `VERSION` REF-001 but add a line "checked by R-REFSET-001, <date>".
-Web fetches may need approval; if refused, leave the mark. Commit to `main` (git pull --rebase first; trailer `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`) and push. Report ≤ 15 lines: entries changed, citations verified, replaced, still unverified or paid-only.
