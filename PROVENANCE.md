@@ -35,6 +35,9 @@ Records where every document in this repository came from: who or what wrote it,
 | `scan/reference-set/REF-001/` | ENV-A | A-REFSET-001; check R-REFSET-001 | free public sources (OD-930) | R-REFSET-001 (`CHECK.md`) | frozen (finalised before first use, d577fa6); used by BS-002 |
 | `scan/reference-set/REF-002/` | ENV-A (copy of REF-001, narrowed only) | A-REFSET-002 (pass 1, `VERIFY-1.md`); R-REFSET-002-check2 (pass 2, `VERIFY-2.md`) | REF-001; free public sources opened by both checkers (OD-930, OD-932) | two independent passes, SPEC-906 v0.9 R-140 item 3 | frozen from first use; reference set for BS-003 |
 | `inputs/astra/feedback-guard/*` | ENV-O (Astra, owner's GPT agent, OD-935) | branch `proposal/astra-feedback-guard` d90c2a6 | owner's request | `reviews/ASTRA-FEEDBACK-GUARD-screening.md` | owner-approved input (OD-937) |
+| `specs/SPEC-064-articulation-playback-mapping.md` | ENV-A | A-ARTMAP-001, A-ARTMAP-002 | owner requests OD-933, OD-934, OD-936 (verbatim in `inputs/user/`); inventory, architecture, specs | — | Draft v0.2 |
+| `specs/SPEC-077-mixer-routing-and-feedback-prevention.md` | ENV-A | A-FBG-001 | owner request OD-937; Astra proposal (`inputs/astra/feedback-guard/`); specs | — | Draft v0.1 |
+| `architecture/ARTMAP-EARLY-DECISIONS.md`, `reviews/ARTMAP-001-review.md` | ENV-A | A-ARTMAP-001, A-ARTMAP-002, A-FBG-001 | as above | — | Draft |
 
 Further entries are added as each agent session completes (see below).
 
