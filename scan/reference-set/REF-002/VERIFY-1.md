@@ -164,3 +164,18 @@ No `Dn` or `Cn` item (all moved to `On` by R-REFSET-001). Klee 1977 and CLRS: pa
 | E17-D4 | ISO 32000-1:2008, Adobe free copy | as published by Adobe | https://opensource.adobe.com/dc-acrobat-sdk-docs/pdfstandards/PDF32000_2008.pdf | 10.6.2 Flatness Tolerance | yes | The tolerance is the largest allowed device-pixel distance between the curve and its approximating segments, set by `i` or FL. §8.5.2.2 Cubic Bézier Curves also opened: defines the curve, no subdivision method. |
 | — | Farin 5e; Wang 1984 | — | not opened | — | — | paid-only. |
 
+## E18 Base64 (E18-O1 not changed, OD-932)
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E18-D1 | RFC 4648 | October 2006 (RFC Editor copy, 29 Dec 2026) | https://www.rfc-editor.org/rfc/rfc4648 | 3.2 Padding of Encoded Data; 4 Base 64 Encoding (Table 1); 5 URL and Filename Safe Alphabet (Table 2) | yes | Fixes both alphabets, `=` padding and its rules, and the left-to-right 6-bit split of each 24-bit group. |
+| E18-D2 | same | same | same | 4 | partial | Encoding steps (24-bit groups, four 6-bit indices, final one or two octets give two or three characters plus padding) stated; decoding steps not described. Decoding moved to new O. |
+| E18-D2 (decoding) | RFC 2045 (second source) | November 1996 | https://www.rfc-editor.org/rfc/rfc2045 | 6.8 Base64 Content-Transfer-Encoding | no | Also encoding only; says decoders ignore characters outside the alphabet. |
+
+## E19 Hex / base16 (E19-O2 not changed, OD-932)
+| Item | Source | Copy | URL | Section found | Confirmed | Reason |
+|---|---|---|---|---|---|---|
+| E19-D1 | RFC 4648 | October 2006 | https://www.rfc-editor.org/rfc/rfc4648#section-8 | 8 Base 16 Encoding (Table 5) | yes | Upper-case alphabet; each octet treated as two concatenated 4-bit groups taken left to right, so high half first. The library-call sentence rests on other standards; moved to E19-O6 (one citation must carry the whole item). |
+| E19-O6 (formerly in D1) | C++ working draft [charconv] | eel.is, commit 52a6c452 | https://eel.is/c++draft/charconv | 28.2 Primitive numeric conversions | yes (for from_chars/to_chars only) | Both take a base; to_chars writes lower-case digits. `%02x`, `std::hex`, `strtol` not checked. |
+| E19-D2 | RFC 4648 | as above | as above | 8 | partial | Splitting an octet into two 4-bit halves, high first, each to one digit. Shift-and-mask, digit ranges and ×16 accumulation rest only on Knuth (paid): moved to E19-O7. |
+| — | Knuth TAOCP 2 | — | not opened | — | — | paid-only. |
+

@@ -5,7 +5,7 @@ Base 64 turns each group of three bytes into four characters, each standing for 
 
 ## Defining operations and standard-fixed content
 - **E18-D1 (X1, standard):** the alphabet and its order (RFC 4648 §4, Table 1); the URL-safe alphabet (§5, Table 2); the padding character `=` and the padding rules (§3.2, §4); most-significant-bit-first bit order within the 24-bit group (§4). These are X1 only when the quoted text or the format requires base 64 per RFC 4648 (or that variant).
-- **E18-D2 (X2):** grouping input into 24-bit units, splitting each into four 6-bit indices into the alphabet, and handling a final group of one or two bytes by producing two or three characters plus padding. Decoding: mapping each character back to its 6-bit value and reassembling bytes.
+- **E18-D2 (X2):** grouping input into 24-bit units, splitting each into four 6-bit indices into the alphabet, and handling a final group of one or two bytes by producing two or three characters plus padding. Decoding steps are E18-O9 *(narrowed by A-REFSET-002, REF-002)*.
 
 ## Optional choices (always counted)
 - **E18-O1** Representation of the alphabet: one string literal, an array of characters, split literals, a computed mapping; the **name** of the table; its subdivision; any terminator or sentinel (RFC 4648 leaves all of these free; see SPEC-906's own X1 example).
@@ -16,7 +16,8 @@ Base 64 turns each group of three bytes into four characters, each standing for 
 - **E18-O6** Loop structure: main loop over full groups then a tail, or a single loop with a bit accumulator; the shift and mask expressions' arrangement.
 - **E18-O7** Output allocation (precomputed length formula form, `reserve`, append), return type, error reporting.
 - **E18-O8** Names of functions and variables (`encode`, `b64encode`, `toBase64`, `acc`, `bits`).
+- **E18-O9** *(was part of E18-D2; moved by A-REFSET-002, REF-002)* Decoding steps: mapping each character back to its 6-bit value and reassembling bytes. RFC 4648 §4 and RFC 2045 §6.8 describe only encoding (and which characters a decoder rejects or ignores), so the decoding steps are counted.
 
 ## Citations
-- S. Josefsson, RFC 4648, *The Base16, Base32, and Base64 Data Encodings*, IETF, October 2006: §3.2 (padding), §3.3 (non-alphabet characters), §3.5 (canonical encoding), §4 (base 64), §5 (base 64 URL and filename safe), §10 (test vectors). https://www.rfc-editor.org/rfc/rfc4648
-- N. Freed, N. Borenstein, RFC 2045, *MIME Part One*, IETF, November 1996, §6.8 (Base64 Content-Transfer-Encoding; line length). https://www.rfc-editor.org/rfc/rfc2045
+- S. Josefsson, RFC 4648, *The Base16, Base32, and Base64 Data Encodings*, IETF, October 2006: §3.2 (padding), §3.3 (non-alphabet characters), §3.5 (canonical encoding), §4 (base 64), §5 (base 64 URL and filename safe), §10 (test vectors). https://www.rfc-editor.org/rfc/rfc4648 [verified-1] §3.2, §4, §5 for E18-D1 and the narrowed E18-D2 (A-REFSET-002, 29 Dec 2026; see VERIFY-1)
+- N. Freed, N. Borenstein, RFC 2045, *MIME Part One*, IETF, November 1996, §6.8 (Base64 Content-Transfer-Encoding; line length). https://www.rfc-editor.org/rfc/rfc2045 (A-REFSET-002: §6.8 opened; it describes encoding only and supports no further D item)
