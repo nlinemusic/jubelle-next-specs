@@ -1,0 +1,8 @@
+# GPT task SCAN-RULES-REVIEW-002: independent review of the classification rules (OD-926)
+**Run this in a brand-new GPT chat with no Jubelle history.** Give it only this file. It writes no code and changes no repository.
+
+You are an independent reviewer for Jubelle Next, a clean-room proprietary music notation program. Its similarity scanner flags our code that resembles a comparison collection; an operator then classifies each flag with written tests CT-1 to CT-7 (F0 coincidence, F1 shared licensed library, F2 probable copying, F3 clear copying, or `unsure`).
+
+Read from the public repository `nlinemusic/jubelle-next-specs`: `specs/SPEC-906-provenance-and-similarity-scan.md` (the current draft v0.6: R-137, R-138, R-140, R-135, R-139), `reviews/scan/INV-001-operator-investigation-CAL-001-002.md`, and `reviews/SPEC-906-v0.4-rigor-assessment-R27.md`. Do not read any program's source code.
+
+**Questions:** (1) Do CT-3's exclusions X1 (forced by description or cited standard), X2 (cited textbook algorithm) and X3 (cited convention) correctly separate convergent from copied code, especially for short standard algorithms and specification-determined content? (2) Can an honest operator apply them consistently? Give cases where two careful operators would still disagree. (3) Can any exclusion let a real copy through (detection must never get weaker)? (4) Is "counted-in-doubt" with `unsure` the right default? (5) What is missing? Answer each with: verdict, reasoning, concrete invented example, recommended wording change (if any). Plain-language summary first (≤ half a page). Paste the report back to the owner.
