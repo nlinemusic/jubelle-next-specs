@@ -41,7 +41,7 @@ Records where every document in this repository came from: who or what wrote it,
 | `specs/SPEC-906-provenance-and-similarity-scan.md` v0.8–v0.10 | ENV-A | A-906v08, A-906v09, A-906v10 | BS-001..BS-003 provisional scores, SCAN-RULES-REVIEW-002 | blind runs BS-002, BS-003 | v0.10 Approved (owner), OD-940 |
 | `reviews/SPEC-REVIEW-GPT-001.md` | ENV-O (fresh GPT chat, owner-run) | task `handoff/astra/SPEC-REVIEW-GPT-001.md` | SPEC-064 v0.2, SPEC-077 v0.1, ARTMAP-EARLY-DECISIONS, owner requests | screened by the coordinator (text only, no code or vendor data) | outside review; 4 Blocker, 17 Major, 1 Minor |
 | `reviews/SPEC-REVIEW-GPT-001-disposition.md`; SPEC-064 v0.3, SPEC-077 v0.2, SPEC-001 v0.6 §5.15.14, SPEC-010 v0.7 §5.3.9 | ENV-A | A-ARTMAP-003 | SPEC-REVIEW-GPT-001 | owner answers OD-945 | Draft |
-| `specs/SPEC-060-performance-model-and-repeats.md`, `specs/SPEC-070-audio-engine-and-real-time-rules.md`, `architecture/FIRST-SOUND-PLAN.md` | ENV-A | A-PLAY-001 | roadmap M09/M10, SPEC-001/002/064/077, owner requests; no web | R-PLAY-001 (commissioned) | Draft v0.1 |
+| `specs/SPEC-060-performance-model-and-repeats.md`, `specs/SPEC-070-audio-engine-and-real-time-rules.md`, `architecture/FIRST-SOUND-PLAN.md` | ENV-A | A-PLAY-001 | roadmap M09/M10, SPEC-001/002/064/077, owner requests; no web | R-PLAY-001 (`reviews/SPEC-060-070-review-R-PLAY-001.md`) | Reviewed (agent) v0.2 |
 
 Further entries are added as each agent session completes (see below).
 
