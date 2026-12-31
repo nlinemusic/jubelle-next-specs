@@ -1,0 +1,9 @@
+# Work package WP-M06-ACCIDENTALS-001 (Dot): spelling and courtesy-accidental engine, headless
+**Owner-authorised outside work (OD-948). Claude coordinates, reviews, integrates and scans.**
+
+**Spec:** `specs/SPEC-040-spelling-courtesy-accidentals.md` in `nlinemusic/jubelle-next-specs` (Reviewed (agent): work is provisional). Read also SPEC-001 (pitch, keys, measures), SPEC-900 and SPEC-901.
+**Repository and branch:** `nlinemusic/jubelle-next`, new branch `impl/m06-dot-accidentals`, from `cand/m01` (`f9084a2`). New module `src/accidentals/` and `tests/accidentals/`; do not edit other modules (read the model through its public headers, `ObjectRef` included).
+
+**Scope (headless, no engraving or drawing):** which accidental each note shows, from key signature, earlier notes in the bar and voice/staff rules, ties across barlines, grace notes, octave rules, cautionary/courtesy rules and their style options, transposing instruments (written vs sounding), and enharmonic spelling for note input and transposition as SPEC-040 defines; a deterministic engine with a golden-case table (at least 300 cases, each citing its requirement ID) and a property test (seeded, ≥ 10⁵ in Release) for invariants such as "a note never shows an accidental that changes its pitch".
+
+**Rules:** clean-room: never use or recall MuseScore's or any other notation program's code or test data; public music-theory knowledge only, written in your own words. Every commit: trailers `Implements: SPEC-040-R-…`, `Authored-In: ENV-I`, `AI-Agent: GPT`, `Jubelle-Session: WP-M06-ACCIDENTALS-001`, `Co-Authored-By: Dot (GPT) <noreply@openai.com>`; PROVENANCE entries; guard and `provenance.py check --tier pr` pass. Push only your branch; no merges; no force-push. Report to the owner: branch, commit, requirement IDs, tests, `[confirm]` items (style defaults the owner should hear about).
