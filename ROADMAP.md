@@ -263,6 +263,7 @@
   - *(OD-933)* the **instrument-profile format** and the generic **mapping engine** (techniques, combinations, expression paths and response curves, playback transposition, lengths and legato, routes and slots, shared-route conflicts, drum maps, explanation of a note's playback, profile import and export), all plug-in independent and tested against synthetic traces and the **mock instrument** (SPEC-064 §5.4 to §5.16, §5.22);
   - *(OD-933)* the performance-MIDI-for-this-setup export mode, separate from ordinary MIDI export (SPEC-064 §5.23; SPEC-013 revision).
   - *(OD-936)* **downloadable instrument profiles** (engine side): install with validation and provenance, versioning and updates that never overwrite the user's edits, removal that never changes a project, and loading a profile or package to configure a score in one undo step (SPEC-064 §5.26, R-122 to R-129); data only, nothing executed; no network contact unless the user starts it.
+  - *(A-PLAY-001)* **First-sound slice, part 1** (`architecture/FIRST-SOUND-PLAN.md`, steps FS-0 to FS-3): playback order, tempo map from printed marks, ties, tuplets, grace notes, transposing instruments, basic lengths and loudness, the plan for built-in sounds and the event dump (SPEC-060's requirements marked [FS]). It starts as soon as M01's read-only model allows and is the first work of M09, not a separate milestone.
 - **Inventory areas:** PLY (all interpretation items), BUG (swing); *(OD-933)* PLY-022, PLY-098, PLY-122, PLY-147 to PLY-177 (engine parts). FB §C, §F (repeats), §R (glissandos, swing styles, Basie), §Y (swing requirements), §Z, §AB.
 - **SPECs:** SPEC-060 performance model and repeats; SPEC-061 tempo, recorded tempo and swing (after the owner-requested research into another professional application's published swing controls, done as black-box documentation reading); SPEC-062 articulations, ornaments and jazz articulations; SPEC-063 dynamics, expression maps and per-note expression; *(OD-933)* **SPEC-064 third-party instrument integration and articulation mapping** (owner-requested, OD-933, OD-934; its M09 requirements are tagged `[M09 → …]`, SPEC-064 §10).
 - **Depends on:** M02 (can start after M01 with a read-only model). Runs in parallel with M05–M08.
@@ -297,6 +298,7 @@
   - hybrid audio: cached renders of unchanged regions where invalidation is provable (PLY-137; ARCH §5.9);
   - *(OD-933)* delivery of SPEC-064 plans: per-route event blocks in phase order, pre-roll and chase on start, seek, loop and repeat, stop and route-change release; latency compensation in the graph; mixer channels independent of instruments, fed by several outputs; identical plans for live playback and offline export (SPEC-064 §5.8, §5.10, §5.12, §5.18).
   - *(OD-937)* **feedback prevention in the engine** (SPEC-077): the routing graph including built-in sidechains and routing-automation destinations; graph blocks built off the audio thread, checked for loops, stamped with their revision and retried when routing changed; published all at once at a buffer boundary without interrupting playback; the defence-in-depth refusal; no audition of an unvalidated route.
+  - *(A-PLAY-001)* **First-sound slice, part 2** (`architecture/FIRST-SOUND-PLAN.md`, steps FS-4 to FS-9): the real-time base with test devices, a built-in tone generator, instrument channels, main mix and limiter, offline rendering to WAV (**milestone A** of the slice), then transport and one sound-card adapter for live playback (**milestone B**; the adapter's library is `[owner]` Q-70-01). SPEC-070's requirements marked [FS].
 - **Inventory areas:** PLY (engine, mixer engine, SoundFont, MIDI I/O, audio export, stems), FIL (WAV, FLAC, MP3, Ogg), BUG (export quality, BL-007). FB §D, §J (audio), §R (stems).
 - **SPECs:** SPEC-070 audio engine and real-time rules; SPEC-071 built-in sampler and sound set; SPEC-072 MIDI device I/O; SPEC-073 audio export and stems; SPEC-076 built-in effects (added by R2); *(OD-937)* SPEC-077 mixer routing and feedback prevention (engine parts).
 - **Depends on:** M01 (core). Integrates with M09 for score playback. Can start early, in parallel.
@@ -309,6 +311,7 @@
   - time to first sound ≤ 150 ms;
   - *(OD-933)* SPEC-064 T-21 (latency alignment), T-22 (attack offset with pre-roll), T-25 (multi-output stems), T-28 (live = offline plan) and T-34 (MIDI Learn from the fake MIDI device) pass with the mock instrument.
   - *(OD-937)* SPEC-077 T-01 to T-06, T-07 (built-in sidechains), T-08, T-09 (with playback), T-13, T-14, T-16 to T-18, T-21 and T-22 pass with the fake audio device; targets SPEC-077-P-01, P-02 and P-04 met on MIX-L.
+  - *(A-PLAY-001)* the first-sound slice's own checks (FIRST-SOUND-PLAN §5) come earlier and replace none of these criteria.
   - **Owner check:** a listening test: the owner's 40-bar big band chart and a ballad (FB §AC: tone, dynamics pp–ff, falls, swing, blend); export files open in the owner's usual player.
 - **Size:** L.
 
@@ -635,93 +638,93 @@
 ## 3. Specification schedule (in writing order)
 SPEC numbers follow `specs/SPEC-000-process.md` §1. Each SPEC is written by a fresh agent, reviewed by another fresh agent, then sent to the owner. A SPEC should be at "Reviewed (agent)" at least one milestone before implementation needs it.
 
-| Order | SPEC | Title | Needed by |
-|---|---|---|---|
-| 1 | SPEC-001 | Score data model (in progress, A3) | M01 |
-| 2 | SPEC-002 | Engine runtime: snapshots, threads, reclamation, errors, logging | M01 |
-| 3 | SPEC-900 | Performance budgets and benchmark protocol | M01 |
-| 4 | SPEC-901 | Test strategy, corpus and golden formats | M01 |
-| 4a | SPEC-906 | Provenance records and similarity scan (added by R2) | M01 |
-| 5 | SPEC-020 | Transactions, undo and change sets, journal and recovery (D-009: absorbs SPEC-022) | M02 (journal and recovery parts: M03) |
-| 6 | SPEC-021 | Editing operations | M02 |
-| 7 | SPEC-023 | Selection, clipboard and Find and Select | M02 |
-| 8 | SPEC-141 | Linked passages | M02 |
-| 9 | SPEC-010 | Native project format, project folders and library (D-009: absorbs SPEC-011) | M03 |
-| 10 | ~~SPEC-022~~ | merged into SPEC-020 (D-009); number not reused | — |
-| 11 | ~~SPEC-011~~ | merged into SPEC-010 (D-009); number not reused | — |
-| 12 | SPEC-012 | MusicXML import and export | M04 |
-| 13 | SPEC-013 | MIDI files | M04 |
-| 14 | SPEC-031 | Music fonts, SMuFL and text | M05 |
-| 15 | SPEC-050 | Display list and rendering | M05 |
-| 16 | SPEC-051 | PDF, SVG and PNG output | M05 |
-| 17 | SPEC-030 | Engraving overview and style model | M06 |
-| 18 | SPEC-032 | Pipeline, caching and incremental layout | M06 |
-| 19 | SPEC-040 | Spelling and courtesy accidentals | M06 |
-| 20 | SPEC-033 | Notes, chords, accidentals and rhythm shaping | M06 |
-| 21 | SPEC-034 | Horizontal spacing and line breaking | M06 |
-| 22 | SPEC-035 | Vertical and page layout | M06 |
-| 23 | SPEC-060 | Performance model and repeats | M09 (parallel track) |
-| 24 | SPEC-061 | Tempo, recorded tempo and swing | M09 |
-| 25 | SPEC-062 | Articulations, ornaments and jazz articulations | M09 |
-| 26 | SPEC-063 | Dynamics, expression maps and per-note expression | M09 |
-| 26a | SPEC-064 | Third-party instrument integration and articulation mapping (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-933)*; *(OD-936)* v0.2: downloadable profiles, decisions applied | M09 (engine and profiles), M10 (delivery), M11 (plug-ins); its data-model and format items before M03 (ED-02, ED-04, ED-05, ED-08, ED-09, ED-12) |
-| 27 | SPEC-070 | Audio engine and real-time rules | M10 (parallel track) |
-| 28 | SPEC-071 | Built-in sampler and sound set | M10 |
-| 29 | SPEC-072 | MIDI device I/O | M10 |
-| 30 | SPEC-073 | Audio export and stems | M10 |
-| 30a | SPEC-076 | Built-in effects (added by R2) | M10 |
-| 30b | SPEC-077 | Mixer routing and feedback prevention (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-937)* | M10 (engine graph), M11 (sidechains, plug-in buses), M12 and M14 (interface, refined in SPEC-090, SPEC-105, SPEC-098); its model and format items before M03 (ED-18 to ED-20; SPEC-001 v0.6 §5.15.13, SPEC-010 §5.3.8) |
-| 31 | SPEC-036 | Curves and spanners | M07 |
-| 32 | SPEC-037 | Markings and text placement | M07 |
-| 33 | SPEC-038 | Joint layout system | M07 |
-| 34 | SPEC-039 | Lyrics, chord symbols and fretboards | M07 |
-| 35 | SPEC-041 | Tablature, percussion and slash notation | M07 |
-| 36 | SPEC-074 | VST3 hosting | M11 |
-| 37 | SPEC-075 | Plug-in host process | M11 |
-| 38 | SPEC-080 | Layouts and parts | M08 |
-| 39 | SPEC-081 | House styles, page formats and frames *(OD-942: with imported title pages; storage already in SPEC-010 §5.13.5)* | M08 (storage M03) |
-| 40 | SPEC-084 | Apply Part Layout and part preparation | M08 |
-| 41 | SPEC-085 | Page-turn optimisation | M08 |
-| 42 | SPEC-090 | Application architecture and command system (**after DN-01**) | M12 |
-| 43 | SPEC-091 | Score canvas and views | M12 |
-| 43a | SPEC-052 | Printing and print preview (added by R2) | M12 |
-| 43b | SPEC-105 | Workspaces and customisation (added by R2) | M12 |
-| 44 | SPEC-902 | Accessibility | M12 |
-| 45 | SPEC-903 | Localisation | M12 |
-| 46 | SPEC-120 | Installers and packaging | M12 |
-| 47 | SPEC-123 | Crash reporting and diagnostics | M12 |
-| 48 | SPEC-125 | Release process and notices | M12 |
-| 49 | SPEC-092 | Workflow profiles and shortcuts | M13 |
-| 50 | SPEC-093 | Note input | M13 |
-| 51 | SPEC-094 | Palettes and properties | M13 |
-| 52 | SPEC-096 | Selection and Find and Select UI | M13 |
-| 53 | SPEC-143 | Proofreading | M13 |
-| 54 | SPEC-097 | Timeline and markers | M14 |
-| 55 | SPEC-098 | Transport, mixer and playback UI | M14 |
-| 56 | ~~SPEC-064~~ SPEC-066 | Tempo recording (renumbered, OD-933; *(OD-936)* confirmed by the coordinator) | M14 |
-| 57 | SPEC-095 | Projects and library UI | M15 |
-| 58 | SPEC-099 | Templates and house-style content | M15 |
-| 59 | SPEC-053 | Video export | M15 |
-| 60 | SPEC-054 | Librarian export | M15 |
-| 61 | SPEC-104 | Publishing (YouTube) | M15 |
-| 62 | SPEC-082 | Condensing behaviour | M16 |
-| 63 | SPEC-083 | Condensing editing and UI | M16 |
-| 64 | SPEC-140 | Chord identification | M17 |
-| 65 | SPEC-144 | Arranging utilities | M17 |
-| 66 | SPEC-142 | Big Band Harmony | M18 |
-| 67 | SPEC-100 | Learning Center and help | M19 |
-| 68 | SPEC-101 | Report a Bug | M19 |
-| 69 | SPEC-102 | Onboarding | M19 |
-| 70 | SPEC-110 | Scripting API and sandbox | M19 |
-| 71 | SPEC-904 | Security | M19 |
-| 72 | SPEC-121 | Updater | M20 |
-| 73 | SPEC-122 | Licensing and activation (after DN-08) | M20 |
-| 74 | SPEC-124 | Telemetry and privacy | M20 |
-| 75 | SPEC-905 | Platform parity checklist | M21 |
-| 76 | SPEC-065 | Audio tracks (added by R2) | M23 |
-| 77 | SPEC-015 | MNX (added by R2) | M23 |
-| 78 | SPEC-016 | Optical music recognition (added by R2) | M23 |
-| opt | SPEC-014 | MuseScore-format black-box study (only if DN-04 ≠ a) | MX-01 |
+| Order | SPEC | Title | Needed by | Status, 31 Dec 2026 *(A-PLAY-001)* |
+|---|---|---|---|---|
+| 1 | SPEC-001 | Score data model (in progress, A3) | M01 | v0.5 Approved (owner, OD-912); v0.6 additions Draft |
+| 2 | SPEC-002 | Engine runtime: snapshots, threads, reclamation, errors, logging | M01 | Reviewed (agent), v0.4 |
+| 3 | SPEC-900 | Performance budgets and benchmark protocol | M01 | Reviewed (agent), v0.6 |
+| 4 | SPEC-901 | Test strategy, corpus and golden formats | M01 | Reviewed (agent), v0.5 |
+| 4a | SPEC-906 | Provenance records and similarity scan (added by R2) | M01 | Approved (owner), v0.10 (OD-940) |
+| 5 | SPEC-020 | Transactions, undo and change sets, journal and recovery (D-009: absorbs SPEC-022) | M02 (journal and recovery parts: M03) | Reviewed (agent), v0.7 |
+| 6 | SPEC-021 | Editing operations | M02 | Reviewed (agent), v0.8 |
+| 7 | SPEC-023 | Selection, clipboard and Find and Select | M02 | Reviewed (agent), v0.4 |
+| 8 | SPEC-141 | Linked passages | M02 | Reviewed (agent), v0.4 |
+| 9 | SPEC-010 | Native project format, project folders and library (D-009: absorbs SPEC-011) | M03 | Reviewed (agent) to v0.6; v0.7 additions Draft |
+| 10 | ~~SPEC-022~~ | merged into SPEC-020 (D-009); number not reused | — | merged |
+| 11 | ~~SPEC-011~~ | merged into SPEC-010 (D-009); number not reused | — | merged |
+| 12 | SPEC-012 | MusicXML import and export | M04 | Reviewed (agent), v0.5 |
+| 13 | SPEC-013 | MIDI files | M04 | Reviewed (agent), v0.5 |
+| 14 | SPEC-031 | Music fonts, SMuFL and text | M05 | Reviewed (agent), v0.4 |
+| 15 | SPEC-050 | Display list and rendering | M05 | Reviewed (agent), v0.4 |
+| 16 | SPEC-051 | PDF, SVG and PNG output | M05 | Reviewed (agent), v0.2 |
+| 17 | SPEC-030 | Engraving overview and style model | M06 | Reviewed (agent), v0.4 |
+| 18 | SPEC-032 | Pipeline, caching and incremental layout | M06 | Reviewed (agent), v0.3 |
+| 19 | SPEC-040 | Spelling and courtesy accidentals | M06 | Reviewed (agent), v0.3 |
+| 20 | SPEC-033 | Notes, chords, accidentals and rhythm shaping | M06 | Reviewed (agent), v0.3 |
+| 21 | SPEC-034 | Horizontal spacing and line breaking | M06 | Reviewed (agent), v0.3 |
+| 22 | SPEC-035 | Vertical and page layout | M06 | Reviewed (agent), v0.4 |
+| 23 | SPEC-060 | Performance model and repeats | M09 (parallel track); its [FS] part first (first-sound slice) | **Draft v0.1 (31 Dec 2026); review needed** |
+| 24 | SPEC-061 | Tempo, recorded tempo and swing | M09 | Not written |
+| 25 | SPEC-062 | Articulations, ornaments and jazz articulations | M09 | Not written |
+| 26 | SPEC-063 | Dynamics, expression maps and per-note expression | M09 | Not written |
+| 26a | SPEC-064 | Third-party instrument integration and articulation mapping (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-933)*; *(OD-936)* v0.2: downloadable profiles, decisions applied | M09 (engine and profiles), M10 (delivery), M11 (plug-ins); its data-model and format items before M03 (ED-02, ED-04, ED-05, ED-08, ED-09, ED-12) | Draft v0.3 |
+| 27 | SPEC-070 | Audio engine and real-time rules | M10 (parallel track); its [FS] part first (first-sound slice) | **Draft v0.1 (31 Dec 2026); review needed** |
+| 28 | SPEC-071 | Built-in sampler and sound set | M10 | Not written |
+| 29 | SPEC-072 | MIDI device I/O | M10 | Not written |
+| 30 | SPEC-073 | Audio export and stems | M10 | Not written |
+| 30a | SPEC-076 | Built-in effects (added by R2) | M10 | Not written |
+| 30b | SPEC-077 | Mixer routing and feedback prevention (owner-requested; Draft v0.1 written 30 Dec 2026) *(OD-937)* | M10 (engine graph), M11 (sidechains, plug-in buses), M12 and M14 (interface, refined in SPEC-090, SPEC-105, SPEC-098); its model and format items before M03 (ED-18 to ED-20; SPEC-001 v0.6 §5.15.13, SPEC-010 §5.3.8) | Draft v0.2 |
+| 31 | SPEC-036 | Curves and spanners | M07 | Not written |
+| 32 | SPEC-037 | Markings and text placement | M07 | Not written |
+| 33 | SPEC-038 | Joint layout system | M07 | Not written |
+| 34 | SPEC-039 | Lyrics, chord symbols and fretboards | M07 | Not written |
+| 35 | SPEC-041 | Tablature, percussion and slash notation | M07 | Not written |
+| 36 | SPEC-074 | VST3 hosting | M11 | Not written |
+| 37 | SPEC-075 | Plug-in host process | M11 | Not written |
+| 38 | SPEC-080 | Layouts and parts | M08 | Not written |
+| 39 | SPEC-081 | House styles, page formats and frames *(OD-942: with imported title pages; storage already in SPEC-010 §5.13.5)* | M08 (storage M03) | Not written |
+| 40 | SPEC-084 | Apply Part Layout and part preparation | M08 | Not written |
+| 41 | SPEC-085 | Page-turn optimisation | M08 | Not written |
+| 42 | SPEC-090 | Application architecture and command system (**after DN-01**) | M12 | Not written |
+| 43 | SPEC-091 | Score canvas and views | M12 | Not written |
+| 43a | SPEC-052 | Printing and print preview (added by R2) | M12 | Not written |
+| 43b | SPEC-105 | Workspaces and customisation (added by R2) | M12 | Not written |
+| 44 | SPEC-902 | Accessibility | M12 | Not written |
+| 45 | SPEC-903 | Localisation | M12 | Not written |
+| 46 | SPEC-120 | Installers and packaging | M12 | Not written |
+| 47 | SPEC-123 | Crash reporting and diagnostics | M12 | Not written |
+| 48 | SPEC-125 | Release process and notices | M12 | Not written |
+| 49 | SPEC-092 | Workflow profiles and shortcuts | M13 | Not written |
+| 50 | SPEC-093 | Note input | M13 | Not written |
+| 51 | SPEC-094 | Palettes and properties | M13 | Not written |
+| 52 | SPEC-096 | Selection and Find and Select UI | M13 | Not written |
+| 53 | SPEC-143 | Proofreading | M13 | Not written |
+| 54 | SPEC-097 | Timeline and markers | M14 | Not written |
+| 55 | SPEC-098 | Transport, mixer and playback UI | M14 | Not written |
+| 56 | ~~SPEC-064~~ SPEC-066 | Tempo recording (renumbered, OD-933; *(OD-936)* confirmed by the coordinator) | M14 | Not written |
+| 57 | SPEC-095 | Projects and library UI | M15 | Not written |
+| 58 | SPEC-099 | Templates and house-style content | M15 | Not written |
+| 59 | SPEC-053 | Video export | M15 | Not written |
+| 60 | SPEC-054 | Librarian export | M15 | Not written |
+| 61 | SPEC-104 | Publishing (YouTube) | M15 | Not written |
+| 62 | SPEC-082 | Condensing behaviour | M16 | Not written |
+| 63 | SPEC-083 | Condensing editing and UI | M16 | Not written |
+| 64 | SPEC-140 | Chord identification | M17 | Not written |
+| 65 | SPEC-144 | Arranging utilities | M17 | Not written |
+| 66 | SPEC-142 | Big Band Harmony | M18 | Not written |
+| 67 | SPEC-100 | Learning Center and help | M19 | Not written |
+| 68 | SPEC-101 | Report a Bug | M19 | Not written |
+| 69 | SPEC-102 | Onboarding | M19 | Not written |
+| 70 | SPEC-110 | Scripting API and sandbox | M19 | Not written |
+| 71 | SPEC-904 | Security | M19 | Not written |
+| 72 | SPEC-121 | Updater | M20 | Not written |
+| 73 | SPEC-122 | Licensing and activation (after DN-08) | M20 | Not written |
+| 74 | SPEC-124 | Telemetry and privacy | M20 | Not written |
+| 75 | SPEC-905 | Platform parity checklist | M21 | Not written |
+| 76 | SPEC-065 | Audio tracks (added by R2) | M23 | Not written |
+| 77 | SPEC-015 | MNX (added by R2) | M23 | Not written |
+| 78 | SPEC-016 | Optical music recognition (added by R2) | M23 | Not written |
+| opt | SPEC-014 | MuseScore-format black-box study (only if DN-04 ≠ a) | MX-01 | Not written |
 
 **Notes:**
 - SPEC-082 (condensing) may be drafted early, because the screened requirements are detailed and the owner approved the behaviour on 18 Nov. Its model hooks must be in SPEC-001 anyway.
@@ -984,3 +987,4 @@ These sections were screened into the brief after `FEATURE_INVENTORY.md` Draft 1
 | 0.3 + OD-936 | 30 Dec 2026 | session A-ARTMAP-002 (fresh specification agent, ENV-A) | Owner decisions OD-936: M03 note (SPEC-001 v0.6 and SPEC-010 v0.7 written; small M01 addition task before the format writer); M09 and M11 scope for downloadable profiles (SPEC-064 §5.26); M14 automation scope decided and the downloadable-profile interface; M22 licensing review of downloadable profiles; SPEC-064 v0.2 in the order table; SPEC-066 confirmed; §7a PLY-178. Marked `(OD-936)`. |
 | 0.3 + OD-937 | 30 Dec 2026 | session A-FBG-001 (fresh specification agent, ENV-A) | Owner requirement OD-937 (mixer feedback prevention): M03 note (SPEC-001 v0.6 §5.15.13 and SPEC-010 §5.3.8 before the format writer; M02 unaffected); M10, M11, M12 and M14 scope, SPEC lists and exit criteria; M14 owner checks; SPEC-077 in §3 (order 30b). No milestone reordered, no size changed. Marked *(OD-937)*. Status unchanged. |
 | 0.3 + OD-942 | 30 Dec 2026 | session A-TITLE-001 (fresh specification agent, ENV-A) | Owner request OD-942 (imported title page): M08 scope, SPEC list, dependencies, exit criteria and an owner check; M03 note (SPEC-010 §5.13.5 storage before the format writer; T-66 to T-68); §3 SPEC-081 row; §7a row. No milestone reordered, no size changed. Marked *(OD-942)*. Status unchanged. |
+| 0.3 + A-PLAY-001 | 31 Dec 2026 | session A-PLAY-001 (fresh specification agent, ENV-A) | First-sound slice added inside M09 (steps FS-0 to FS-3) and M10 (steps FS-4 to FS-9), planned in `architecture/FIRST-SOUND-PLAN.md`; SPEC-060 and SPEC-070 written (Draft v0.1); a status column in the §3 order table, taken from each specification's header. No milestone reordered, no size or exit criterion changed. Marked *(A-PLAY-001)*. Status unchanged. |

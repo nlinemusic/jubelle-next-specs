@@ -225,7 +225,7 @@ Lengths in this requirement are computed in plan units and divided with the rema
 ### 5.5 Basic note lengths
 **SPEC-060-R-37** **Written end and sounding end.** Each attack MUST keep both its nominal end (written) and its sounding end. Lengths MUST change only the sounding end, except as R-23 and R-35 say. Every attack MUST sound for at least 10 ms `[confirm]`. [FS]
 
-**SPEC-060-R-38** **Ordinary notes.** A note with no length mark and no slur to the next note MUST end before its nominal end by 5 % of its length, at most 30 ms. A note slurred to the next note, or followed by nothing in its phrase but its tie, MUST sound for its full length. No overlap is created: a library that needs one declares it (SPEC-064-R-51). `[confirm]` SPEC-062 [FS]
+**SPEC-060-R-38** **Ordinary notes.** A note with no length mark and no slur to the next note MUST end before its nominal end by 5 % of its length, at most 30 ms. A note slurred to the next note MUST sound for its full length. No overlap is created: a library that needs one declares it (SPEC-064-R-51). `[confirm]` SPEC-062 [FS]
 
 **SPEC-060-R-39** **Notes with length marks.** The length percentage MUST be the one the model resolves through the levels element → passage → instrument → score → built-in default (SPEC-001-R-134 to R-137), with its source kept for explanation. This specification supplies only the built-in defaults of R-46. The percentage applies to the attack's nominal length. A note held by a fermata keeps its full length. [FS: built-in defaults and element, instrument and score levels; M09: passages]
 

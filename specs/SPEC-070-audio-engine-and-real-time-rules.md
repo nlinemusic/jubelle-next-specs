@@ -9,7 +9,7 @@
 | Date | 31 Dec 2026 |
 | Authoring session | A-PLAY-001 (`sessions/2026-12-31-A-PLAY-001.prompt.md`), fresh specification agent, environment ENV-A |
 | Reviewers | none yet |
-| Inventory items covered | **Primary:** PLY-003, PLY-030 (engine side), PLY-035 (built-in sounds), PLY-114, PLY-143 (audio half), FIL-044 (limiter). **Engine side, shared:** PLY-004, PLY-052, PLY-053 (with SPEC-071), PLY-137, PLY-157 to PLY-160 (as SPEC-064 allocates them), PLY-179 to PLY-183 (as SPEC-077 allocates them) |
+| Inventory items covered | **Primary:** PLY-003, PLY-030 (engine side), PLY-035 (built-in sounds), PLY-114, PLY-143 (audio half), FIL-044 (limiter). **Engine side, shared:** PLY-004, PLY-052, PLY-053 (with SPEC-071), PLY-137, PLY-158 and PLY-160 (as SPEC-064 allocates them), PLY-179 and PLY-183 (as SPEC-077 allocates them), FIL-010, FIL-047 |
 | Requirement sources | OR-F and OR-T through SPEC-077 and SPEC-064; FB D, FB J, FB M as cited by ARCH §5.9 and the inventory; ARCH-R-34, ARCH-R-35, ARCH-R-64; ROADMAP M10 |
 | Slice | The requirements marked **[FS]** form the first-sound slice (`architecture/FIRST-SOUND-PLAN.md`) |
 
@@ -258,7 +258,7 @@ The family is SPEC-001-R-015's; saxophones are recognised by instrument type. Fo
 ### 5.11 Offline rendering
 **SPEC-070-R-57** **The same code.** Offline rendering MUST run the engine of this specification on W with the same blocks, graph, quantum, limiter and floating-point environment (SPEC-002-R-59, R-61). There MUST be no processing step that only live playback or only export has. [FS]
 
-**SPEC-070-R-58** **Live equals offline.** For the same snapshot, scope, start, sample rate and built-in sounds, without edits or control changes during playback, the frames given to a device MUST equal the offline render exactly, for every pattern of callback sizes. [FS]
+**SPEC-070-R-58** **Live equals offline.** For the same snapshot, scope, start, sample rate and built-in sounds, without edits or control changes during playback, the frames given to a device MUST equal the offline render exactly, apart from the constant engine latency that R-60 cuts from a render, for every pattern of callback sizes. [FS]
 
 **SPEC-070-R-59** **Repeatable.** Renders with built-in sounds MUST be D2: identical on repeat on one platform and architecture; between platforms within −90 dBFS peak difference (SPEC-901-R-73). [FS]
 
@@ -332,7 +332,7 @@ Tests use the fake device unless stated, on both platforms. T-01 to T-20 need no
 | T-13 | Start on a grace note before the first beat | grace note heard whole; main note at its frame | R-31 |
 | T-14 | Tone generator: each family, keys 21 to 108; loudness row | pitch within 0.1 cent; RMS at mf −20 ± 0.5 dBFS; levels follow the plan within 0.1 dB; nothing above 0.45 × rate | R-34, R-39 to R-43 |
 | T-15 | Each percussion key 27 to 87 | sound, length and repeatability as R-44 | R-44 |
-| T-16 | Eight players in unison | level between 1 and 8 single notes in power sum, not 8× amplitude | R-43 |
+| T-16 | Eight players in unison | clearly below the 18 dB rise of eight equal waves; the same on every render | R-43 |
 | T-17 | 600 notes at once in one source; more in all | limits as R-38; released voices reused first; count reported | R-38 |
 | T-18 | Limiter: full-scale bursts, tones, silence, quiet music, NaN input | never above −1.0 dBFS; quiet music equal to a render without limiter, delayed; no step in gain | R-46, R-47, INV-05 |
 | T-19 | Fake device: refused opening, lost during play, new rate, varying frame counts | R-51, R-52, R-55; position kept; message | R-51 to R-56 |

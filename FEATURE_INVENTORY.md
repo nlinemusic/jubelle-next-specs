@@ -7,6 +7,7 @@
 **Changes (OD-936):** 30 Dec 2026, session A-ARTMAP-002 (fresh specification agent): the owner's decisions on SPEC-064 v0.1 recorded: PLY-178 (downloadable instrument profiles that configure the score; Jubelle ships no third-party plug-ins or content) added; the `[owner-decision]` flags of PLY-152, PLY-153, PLY-156, PLY-157, PLY-158, PLY-163 and PLY-174 marked decided; PLY-167, PLY-173 and PLY-177 notes updated; source key `OD-936`; summary counts updated. Every changed row is marked `(OD-936)`.
 **Changes (OD-937):** 30 Dec 2026, session A-FBG-001 (fresh specification agent): the owner-approved mixer feedback prevention (OD-937) added as PLY-179 to PLY-183 (category 5); PLY-004 and PLY-028 notes; source keys `OR-F`, `AP-F`; summary counts updated. Specified in `specs/SPEC-077-mixer-routing-and-feedback-prevention.md`. Every changed row is marked `(OD-937)`.
 **Changes (OD-942):** 30 Dec 2026, session A-TITLE-001 (fresh specification agent): the owner-requested imported title page (OD-942) added as ENG-115 to ENG-122 and FIL-054 to FIL-056 (category 5); source key `OR-TP`; summary counts updated. Reviewed in `reviews/TITLE-001-review.md`; storage in SPEC-010 §5.13.5. Every changed row is marked `(OD-942)`.
+**Changes (A-PLAY-001):** 31 Dec 2026, session A-PLAY-001 (fresh specification agent): notes of PLY-003, PLY-011, PLY-017, PLY-030, PLY-033, PLY-035, PLY-051, PLY-069, PLY-114, PLY-143 and FIL-044 now cite `specs/SPEC-060-performance-model-and-repeats.md` and `specs/SPEC-070-audio-engine-and-real-time-rules.md` (both Draft). No item, category, status or count changed.
 
 ## Purpose and rules
 This is the complete functionality checklist for Jubelle Next. The owner does not want any feature forgotten (BR §3, §11.6). Every specification declares which IDs it covers (`specs/SPEC-000-process.md` §2), so every item here must eventually be claimed by a specification and a milestone.
@@ -242,7 +243,7 @@ Everything here must exist in Jubelle Next, re-specified and re-implemented inde
 ### Playback and audio (PLY)
 | ID | Feature | Current status | Source | Target | Flags |
 |---|---|---|---|---|---|
-| PLY-003 | Playback engine | Inherited? | BR §1; BR §3 | M? | [confirm] |
+| PLY-003 | Playback engine | Inherited? | BR §1; BR §3 | M? | [confirm]; (A-PLAY-001) SPEC-070 |
 | PLY-004 | Mixer: volume, pan, mute, solo per instrument; VST3 effects as mixer channels | Inherited? | BR §3; FB R | M? | [confirm]; (OD-937) routing never loops: PLY-179 |
 | PLY-005 | Sound selection per instrument | Inherited? | BR §3 | M? | [confirm] |
 | PLY-006 | SoundFont playback (SF2, SF3) | Impl | BR §3; FB E; FB R | M? | |
@@ -252,7 +253,7 @@ Everything here must exist in Jubelle Next, re-specified and re-implemented inde
 | PLY-055 | SFZ libraries through an SFZ player plug-in | Impl | FB E; FB AC | M? | |
 | PLY-009 | MIDI input (note entry; tempo tapping by MIDI key or sustain pedal) | Inherited? | BR §3; FB Q | M? | [confirm] |
 | PLY-010 | MIDI output to external devices | Inherited? | BR §3 | M? | [confirm] |
-| PLY-011 | Tempo playback: tempo marks, changes, ritardando/accelerando, fermatas | Inherited? | BR §3 | M? | [confirm] |
+| PLY-011 | Tempo playback: tempo marks, changes, ritardando/accelerando, fermatas | Inherited? | BR §3 | M? | [confirm]; (A-PLAY-001) SPEC-060 (recorded tempo: SPEC-061) |
 | PLY-012 | Dynamics playback ppp–fff by decibels and instrument family; VST3 instruments follow the same steps | Impl | BR §3; FB C | M? | |
 | PLY-015 | Expression playback: hairpins, sustained-note dynamics, expression and technique text that changes sound | Inherited? | BR §3; REQ ArtPlay | M? | [confirm] |
 | PLY-052 | Even built-in levels: perceived loudness at three pitches, acoustic roles, ensemble trim, safety limiter | Impl | FB D | M? | |
@@ -274,11 +275,11 @@ Everything here must exist in Jubelle Next, re-specified and re-implemented inde
 | PLY-039 | Playback of other jazz articulations (bend, lift/rip, smear, flip, valve trill, scoop, plop), on the same principles as falls | Impl? | FB C; FB X | M? | [confirm] which are built |
 | PLY-040 | Jazz turn plays a real turn (upper, main, lower, main) into the note, timed to the swing at a tempo-linked speed; adjustable speed, width (half or whole steps), start (on or before the beat) | Impl | REQ ArtPlay; FB C; FB AB; FB T | M? | decided (owner): P3 |
 | PLY-037 | Automatic swing marking when swing is on: text only / text plus equation (two eighths = triplet quarter and eighth, in the music font) / custom description; placed just above the first tempo marking (or at the start); updates with the swing; removed when swing is off; recognised so never duplicated; can be switched off | Impl | REQ SwingMark; FB C; FB AB | M? | |
-| PLY-051 | Playback repeat controls: "Play this repeat" per repeated section and volta; when off, playback goes straight on and the printed repeat signs stay | Impl | REQ §5 Repeats; FB F; FB AB | M? | |
+| PLY-051 | Playback repeat controls: "Play this repeat" per repeated section and volta; when off, playback goes straight on and the printed repeat signs stay | Impl | REQ §5 Repeats; FB F; FB AB | M? | (A-PLAY-001) SPEC-060 §5.2 (engine) |
 | PLY-067 | Playback › Repeats… dialog: every repeated section (bars, rehearsal letters) with a checkbox; Play all, Play none | Impl | FB AB; FB F | M? | |
 | PLY-068 | Properties "Repeat playback" section on any repeat barline, volta, jump (D.C., D.S.) or marker (Segno, Coda), with everything the dialog offers | Impl | FB Y; FB T | M? | |
-| PLY-069 | D.C. and D.S. jumps keep their own "play repeats" option | Impl | FB AB | M? | |
-| PLY-017 | Repeats and navigation marks played back correctly | Inherited? | BR §3 | M? | [confirm] |
+| PLY-069 | D.C. and D.S. jumps keep their own "play repeats" option | Impl | FB AB | M? | (A-PLAY-001) SPEC-060-R-13 (engine) |
+| PLY-017 | Repeats and navigation marks played back correctly | Inherited? | BR §3 | M? | [confirm]; (A-PLAY-001) SPEC-060 |
 | PLY-057 | Record tempo… (Playback menu), tapping only: space bar or any key, mouse click, MIDI key or sustain pedal; playback then follows the rubato | Impl | FB Q; FB R; FB V | M? | decided (owner): tapping only |
 | PLY-070 | Recorded tempo: correct single points in a list; one Undo removes the whole recording; remove the recording | Impl | FB Q; FB R | M? | |
 | PLY-071 | "Follow me" on/off (tap-driven playback) | Impl | FB Q; FB R | M? | [confirm] P6D placed follow-me "later, reliability first" (PLY-134) |
@@ -605,7 +606,7 @@ Each item exists in some form in current Jubelle but is incomplete, defective, o
 | PLY-111 | Video handles repeats, D.C., D.S., Coda and To Coda | Impl? | REQ Video | M? | [confirm] |
 | PLY-112 | Video resolution, frame rate and audio quality customisable; rendered in the background | Impl? | REQ Video | M? | [confirm] |
 | PLY-113 | Video export built in: normal menus, no plug-in, no external video application, encoder included | Impl | REQ Video; FB R | M? | [owner-decision] encoder for Jubelle Next (OD-12, LR-10) |
-| PLY-114 | Limiter latency of a few milliseconds, with audio and video kept in step | Impl? | FB J | M? | [confirm] |
+| PLY-114 | Limiter latency of a few milliseconds, with audio and video kept in step | Impl? | FB J | M? | [confirm]; (A-PLAY-001) SPEC-070-R-50, R-60 |
 
 ### File handling (FIL)
 | ID | Feature | Current status | Source | Target | Flags |
@@ -615,7 +616,7 @@ Each item exists in some form in current Jubelle but is incomplete, defective, o
 | FIL-041 | "Bit depth" (WAV, FLAC) and "Bit rate" (MP3, OGG, AAC) labelled separately, each shown only for its formats | Defective | FB R | M? | BUG-021. [confirm] owner's list "16, 24, 48, 96" read as bit depth + sample rate |
 | FIL-042 | Exported files actually have the chosen bit depth and sample rate, checked automatically | Not impl | FB R; FB AD | M? | BUG-022 |
 | FIL-043 | Velocity-driven instruments don't sound darker in export than in the base program | Defective | FB J | M? | BUG-023 |
-| FIL-044 | Safety limiter never crackles: look-ahead, smooth release, never above −1 dBFS, quiet music untouched | Defective | FB J | M? | BUG-024 |
+| FIL-044 | Safety limiter never crackles: look-ahead, smooth release, never above −1 dBFS, quiet music untouched | Defective | FB J | M? | BUG-024; (A-PLAY-001) SPEC-070 §5.8 |
 | FIL-045 | 16-bit exports dithered, repeatably | Defective | FB J | M? | BUG-025 |
 | FIL-046 | Exports never clip | Defective | FB J | M? | BUG-026 |
 | FIL-047 | Repeated exports of the same score are identical | Defective | FB J | M? | BUG-027 |
@@ -944,7 +945,7 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 ### Playback and audio (PLY)
 | ID | Feature | Current status | Source | Target | Flags |
 |---|---|---|---|---|---|
-| PLY-143 | Independent playback and audio engine | New | BR §1; BR §7 | M? | |
+| PLY-143 | Independent playback and audio engine | New | BR §1; BR §7 | M? | (A-PLAY-001) SPEC-060, SPEC-070 |
 | PLY-021 | Jubelle Next's own default sound set covering every template instrument (the base program's set is not reused) | New | FB AC; BR §1 | M? | [owner-decision] which library (DN-06, OD-07) |
 | PLY-145 | VST3 hosting on macOS as well as Windows | New | BR §1; BR §3 | M? | |
 | PLY-146 | Plug-in isolation: a crashing plug-in cannot crash Jubelle or lose the score | New | PD | M? | (added: professional baseline) |
@@ -952,10 +953,10 @@ Items new to Jubelle Next: the independent engine and application the owner's 1 
 | PLY-023 | Humanisation (timing and velocity variation), off by default | New | FB Y | M? | (added: professional baseline). FB Y asks for a tight ensemble with no random timing |
 | PLY-028 | Effects per channel and master: reverb, EQ, compression | New | — | M? | (added: professional baseline) [confirm] partly inherited; (OD-937) sidechain inputs are routing edges (PLY-179) |
 | PLY-029 | Real-time and step-time MIDI recording | New | BR §3 | M? | (added: professional baseline) |
-| PLY-030 | Audio device, buffer size and sample-rate settings; WASAPI and Core Audio; ASIO | New | — | M? | (added: professional baseline) [owner-decision] ASIO (DN-05) |
+| PLY-030 | Audio device, buffer size and sample-rate settings; WASAPI and Core Audio; ASIO | New | — | M? | (added: professional baseline) [owner-decision] ASIO (DN-05); (A-PLAY-001) SPEC-070 §5.10 (engine) |
 | PLY-032 | Tuning systems and temperaments | New | — | M? | (added: professional baseline) |
-| PLY-033 | Playback of ornaments, trills, tremolos, arpeggios and grace notes | New | — | M? | (added: professional baseline) [confirm] inherited |
-| PLY-035 | Faster-than-real-time offline rendering, including plug-ins | New | — | M? | (added: professional baseline) |
+| PLY-033 | Playback of ornaments, trills, tremolos, arpeggios and grace notes | New | — | M? | (added: professional baseline) [confirm] inherited; (A-PLAY-001) grace notes SPEC-060; the rest SPEC-062 |
+| PLY-035 | Faster-than-real-time offline rendering, including plug-ins | New | — | M? | (added: professional baseline); (A-PLAY-001) SPEC-070 §5.11 (plug-ins: SPEC-075) |
 | PLY-144 | MIDI 2.0 input and output where feasible | New | CLEANROOM §1 | M? | (added: professional baseline) |
 | PLY-018 | Audio synchronisation: a score aligned to an audio track | New | BR §3 | M? | "where feasible"; [owner-decision] scope |
 | PLY-147 | Write the articulation and the instrument performs it: written articulations translated automatically into library key switches and playback instructions through a chosen instrument profile; no custom scripts, hidden staves, grace notes or manual key-switch programming | New | OR-A (message; PR workflow); OR-T T-2 | M09, M11 | (OD-933) owner-requested; SPEC-064 |
