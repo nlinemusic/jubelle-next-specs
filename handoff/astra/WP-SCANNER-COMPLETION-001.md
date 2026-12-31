@@ -47,7 +47,7 @@ In priority order. W1 to W3 block the first real scan.
 
 ## 4. Known defects and calibration issues
 1. **Published seeds can rebuild sealed answer keys.** The builders are public and each set's seed is committed in its `SEALED.md`. The coordinator confirmed that a committed seed reproduces a sealed key exactly. Operators were confined to their package folders, but the seal rests on instructions, not on secrecy. Future sets must commit only a fingerprint of the seed until every operator has finished. **Never run a builder with a committed seed.**
-2. **False-alarm tripwires (R-136).** L-TOK on honest controls: 13.84 per 1,000 lines against a provisional 5.0. L-HASH: 2 matches against a ceiling of zero, which counts as the hard cap. An independent investigation is running. It is not yours to resolve by changing settings (R-135).
+2. **False-alarm tripwires (R-136).** L-TOK on honest controls: 13.84 per 1,000 lines against a provisional 5.0. L-HASH: 2 matches against a ceiling of zero, which counts as the hard cap. The independent investigation found ordinary convergence and no fault; the owner set the ceilings (section 7). Do not change settings to reduce these numbers (R-135).
 3. **Any edit to a `.py` file in `tools/simscan/` changes the tool hash and voids the calibration in force** (R-109). Prefer a separate folder. Where a scanner edit is unavoidable, batch such edits into one commit and say so.
 4. `cal009.py` adds the newest control set to the scanner's table at run time rather than by editing the scanner. Accepted as a stopgap.
 5. The provenance ledger (`provenance/sessions.json`) does not exist yet, so checks PV-05, PV-17 and PV-18 are skipped. Not part of this package.
@@ -67,13 +67,16 @@ After acceptance, people or sessions other than Astra do the rest: repeat the af
 ## 6. Owner decisions that bind this work
 OD-926 (keep detection sensitivity; fresh independent control authors) · OD-930 (free public sources only) · OD-939 and OD-940 (v0.10: calibration passes on detection; every F2/F3 reviewed or rewritten; merging allowed after the first real scan once every flag is reviewed) · OD-941 (five ambiguous items counted) · OD-944 (rehearsal rulings) · OD-949 (this reassignment). Full text: `DECISIONS.md` in `nlinemusic/jubelle-next-specs`.
 
-## 7. Decisions still needed (not Astra's)
-| Decision | Who | When |
-|---|---|---|
-| False-alarm ceiling for L-TOK, and what to do about the two L-HASH matches | owner | after the independent investigation reports |
-| Any BS-004m item the reviewer leaves unresolved | owner | same time |
-| Rule questions in W6 | owner, through SPEC-906 v0.11 | next specification revision |
-| Who can be the second operator (R-139 item 6): the rule wants a model family other than the code authors', and both Claude and GPT now write Jubelle code | owner | before a calibration can lose its "provisional" label |
+## 7. Decisions (updated 31 Dec, OD-950)
+| Decision | Result |
+|---|---|
+| L-TOK false-alarm ceiling | 16.4 per 1,000 lines for control (a); the provisional 5.0 has ended |
+| L-HASH | ceiling stays zero; the two investigated matches are accepted, any other reopens the question |
+| BS-004m | no dispute open; the coordinator supplies the result for CAL-010 |
+| Second operator (R-139 item 6) | a GPT operator is allowed, only in a fresh chat with no Jubelle history |
+| Rule questions in W6 | still open, through SPEC-906 v0.11 |
+
+CAL-010 (W3) records these ceilings and cites OD-950 and the R-136 investigation. No detection setting changes.
 
 ## 8. Isolation rules
 **Never open, fetch or ask for:** `tests/tools/simscan/blind/` in any commit; any `blind/*` branch; answer keys, operator answers or reviews; the quarantined branches `impl/m01-t05-platform` and `impl/m01-t06-model-structure`; the repository `nlinemusic/stavelle`; any MuseScore source or other notation program's source; any real comparison corpus or real scan output. If you see any of these by accident, stop and tell the owner.
